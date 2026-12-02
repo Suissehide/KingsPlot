@@ -1,5 +1,5 @@
-import { type Building, buildings } from '@kingsplot/data'
-import { isSupported } from '@kingsplot/engine'
+import { type Building, buildings, type Plot, plots, type Relic, relics } from '@kingsplot/data'
+import { isSupported, type RunCatalog } from '@kingsplot/engine'
 
 /** Bâtiments que le moteur sait simuler (les autres lèveraient une erreur en combat). */
 export const playableBuildings: readonly Building[] = buildings.filter((b) => isSupported(b.id))
@@ -42,4 +42,53 @@ export const TRIGGER_LABELS = {
   passive: 'Passif',
   combatStart: 'Début de combat',
   roundEnd: 'Fin de manche',
+} as const
+
+export const RARITY_LABELS = {
+  common: 'Commun',
+  rare: 'Rare',
+  epic: 'Épique',
+  legendary: 'Légendaire',
+} as const
+
+/** Contenu de la run (bâtiments, parcelles, reliques) tel que le moteur l'attend. */
+export const runCatalog: RunCatalog = { buildings, plots, relics }
+
+const plotById = new Map(plots.map((p) => [p.id, p]))
+export function plotDef(id: string): Plot {
+  const plot = plotById.get(id)
+  if (!plot) throw new Error(`Parcelle inconnue : ${id}`)
+  return plot
+}
+
+const relicById = new Map(relics.map((r) => [r.id, r]))
+export function relicDef(id: string): Relic {
+  const relic = relicById.get(id)
+  if (!relic) throw new Error(`Relique inconnue : ${id}`)
+  return relic
+}
+
+/** Couleur de sol d'une parcelle : jeton `terrain.<slug>` quand il existe, prairie sinon. */
+const TERRAIN_TOKENS = new Set(['village-square', 'meadow', 'dirt-road', 'fertile-field'])
+export function plotColor(plotId: string): string {
+  const slug = plotDef(plotId)
+    .name.toLowerCase()
+    .replace(/[^a-z]+/g, '-')
+  return `var(--kp-color-terrain-${TERRAIN_TOKENS.has(slug) ? slug : 'meadow'})`
+}
+
+/** Identité des factions (GDD §3), affichée au choix du royaume. */
+export const FACTION_PITCH = {
+  crown: "Économie d'Or, Moral, armée régulière.",
+  dwarves: 'Rangée du bas, Pierre et Or, canons qui ignorent l’Armure.',
+  elves: 'Bosquets, critiques, précision, Bois.',
+  necropolis: 'Peste, cimetières, vol de ressources, magie.',
+} as const
+
+export const RELIC_SOURCE_LABELS = {
+  shop: 'Boutique',
+  elite: 'Élite',
+  boss: 'Boss',
+  event: 'Événement',
+  finalBoss: 'Boss final',
 } as const

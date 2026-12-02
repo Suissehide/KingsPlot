@@ -1,0 +1,147 @@
+.sheet {
+  padding: var(--kp-space-lg);
+  border: var(--kp-border-frame) solid var(--kp-color-ui-ink);
+  border-radius: 0 var(--kp-radius-panel) var(--kp-radius-panel) var(--kp-radius-panel);
+  background: var(--kp-color-ui-parchment);
+  box-shadow: var(--kp-shadow-panel);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kp-space-md);
+  margin-bottom: var(--kp-space-md);
+}
+
+.tokens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--kp-space-sm);
+}
+
+.bonuses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--kp-space-sm);
+}
+
+.bonus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kp-space-md);
+  padding: 10px 14px;
+  border: 1.5px solid var(--kp-color-ui-ink-soft);
+  border-radius: var(--kp-radius-plate);
+  background: var(--kp-color-ui-parchment-inset);
+}
+
+.bonusText {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.bonusText strong {
+  display: block;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 18px;
+}
+
+.bonusText small {
+  color: var(--kp-color-ui-ink-muted);
+}
+
+.pips {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pip,
+.pipOn {
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--kp-color-ui-ink);
+  background: var(--kp-color-ui-parchment);
+}
+
+.pipOn {
+  background: var(--kp-color-ui-brass);
+}
+
+.maxed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--kp-color-feedback-valid);
+}
+
+.codex {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--kp-space-lg);
+  align-items: start;
+}
+
+.relics {
+  grid-column: 1 / -1;
+}
+
+.defs {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.defs dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.defs dd {
+  margin: 0 0 0 26px;
+}
+
+.rules {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+
+.relicGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--kp-space-lg) var(--kp-space-md);
+  padding-bottom: var(--kp-space-md);
+}
+
+.relicGrid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.soon {
+  opacity: 0.6;
+}
+
+.soonLabel {
+  font-weight: 700;
+  color: var(--kp-color-ui-ink-muted);
+}
+
+.side {
+  position: sticky;
+  top: var(--kp-space-md);
+}
