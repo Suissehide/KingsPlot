@@ -14,7 +14,10 @@
       "!**/.next",
       "!**/.turbo",
       "!**/next-env.d.ts",
-      "!packages/data/src/generated"
+      "!packages/data/src/generated",
+      "!design/ui/reference",
+      "!design/ui/icons",
+      "!design/ui/tokens.css"
     ]
   },
   "formatter": {
