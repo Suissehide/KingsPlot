@@ -124,7 +124,10 @@ describe('stats effectives', () => {
   })
 
   it('refuse un bâtiment absent de la bibliothèque', () => {
-    expect(() => kingdom([at('B113', 0, 0)])).toThrow(/non pris en charge/)
+    const { B113: _, ...partial } = EFFECTS
+    expect(() => computeKingdom([at('B113', 0, 0)], defs, partial, DEFAULT_RULES)).toThrow(
+      /non pris en charge/,
+    )
   })
 
   it('ordonne les Actifs par position (ligne puis colonne)', () => {

@@ -1,16 +1,41 @@
-import type {
-  Action,
-  Condition,
-  Effect,
-  EffectLibrary,
-  Selector,
-  StatMod,
+import {
+  type Action,
+  type Condition,
+  type Effect,
+  type EffectLibrary,
+  type KingdomMod,
+  type Scaling,
+  type Selector,
+  STATUSES,
+  type StatMod,
+  type Status,
 } from '../effects/types.js'
 import { Board, type PlacedFootprint, type Placement } from '../grid/grid.js'
 import type { CombatRules } from '../rules.js'
-import { type BuildingDef, RESOURCES, type Resource, type ResourceAmount } from '../types.js'
+import {
+  type BuildingDef,
+  RESOURCES,
+  type Resource,
+  type ResourceAmount,
+  type Tag,
+} from '../types.js'
 
 export type DefLookup = (buildingId: string) => BuildingDef
+
+/**
+ * Action prête pour le combat : montants mis à l'échelle, sélecteurs résolus en `uids` (les
+ * positions ne changent pas pendant un combat).
+ */
+export type RuntimeAction =
+  | Exclude<Action, { type: 'empower' | 'triggerBuildings' | 'chance' }>
+  | { type: 'empower'; amount: number; uids: readonly string[] }
+  | { type: 'triggerBuildings'; uids: readonly string[] }
+  | {
+      type: 'chance'
+      p: number
+      success: readonly RuntimeAction[]
+      failure: readonly RuntimeAction[]
+    }
 
 /** Stats effectives d'un bâtiment Actif, une fois position, auras et effets appliqués. */
 export interface ActiveStats {
@@ -21,9 +46,13 @@ export interface ActiveStats {
   costs: ResourceAmount[]
   attack: AttackStats | null
   /** Actions à chaque déclenchement payé. */
-  onTrigger: Action[]
+  onTrigger: RuntimeAction[]
   /** Actions à chaque frappe qui touche. */
-  onHit: Action[]
+  onHit: RuntimeAction[]
+  /** Actions à chaque critique. */
+  onCrit: RuntimeAction[]
+  /** Actions à chaque raté. */
+  onMiss: RuntimeAction[]
 }
 
 export interface AttackStats {
@@ -31,10 +60,28 @@ export interface AttackStats {
   damageMax: number
   damageFlat: number
   damagePct: number
+  magicDamagePct: number
   accuracy: number
   critChance: number
+  critMultiplierBonus: number
+  missAccuracy: number
   magic: boolean
+  magicCanCrit: boolean
   ignoreArmor: boolean
+  /** Part de l'Armure ennemie ignorée (0 à 1). */
+  armorPierce: number
+  ignoreSmoke: boolean
+  firstHitCrits: boolean
+  critVsStatus: { status: Status; value: number }[]
+  damagePerEnemyStatus: { status: Status; value: number }[]
+}
+
+/** Défenses et soins du royaume entier. */
+export interface KingdomDefense {
+  healingPct: number
+  incomingDamageFlat: number
+  armorBlocksMagic: boolean
+  statusResist: Record<Status, number>
 }
 
 /** Tout ce qu'il faut pour initialiser un royaume en combat. */
@@ -43,8 +90,13 @@ export interface KingdomSetup {
   maxHp: number
   /** Production totale par seconde, hors régénération de base. */
   production: Record<Resource, number>
+  /** Stock maximal en plus de celui des règles. */
+  maxStockBonus: Record<Resource, number>
+  defense: KingdomDefense
   /** Actions de début de combat, dans l'ordre stable des bâtiments. */
-  combatStart: { uid: string; action: Action }[]
+  combatStart: { uid: string; action: RuntimeAction }[]
+  /** Réactions aux critiques ennemis. */
+  onEnemyCrit: { uid: string; action: RuntimeAction }[]
   /** Bâtiments Actifs, dans l'ordre stable (par position : ligne puis colonne). */
   actives: ActiveStats[]
 }
@@ -53,20 +105,33 @@ function byPosition(a: PlacedFootprint, b: PlacedFootprint): number {
   return a.origin.y - b.origin.y || a.origin.x - b.origin.x || (a.uid < b.uid ? -1 : 1)
 }
 
+function pool(board: Board, uid: string, sel: Selector): PlacedFootprint[] {
+  switch (sel.area) {
+    case 'adjacent':
+      return board.adjacent(uid)
+    case 'radius':
+      return board.withinRadius(uid, sel.radius ?? 1)
+    case 'sameRow':
+      return board.sameRow(uid)
+    case 'sameColumn':
+      return board.sameColumn(uid)
+    case 'above':
+      return board.above(uid)
+    case 'grid':
+      return board.items.filter((o) => o.uid !== uid)
+  }
+}
+
 function select(board: Board, uid: string, sel: Selector, defOf: DefLookup): PlacedFootprint[] {
-  const pool =
-    sel.area === 'adjacent'
-      ? board.adjacent(uid)
-      : sel.area === 'radius'
-        ? board.withinRadius(uid, sel.radius ?? 1)
-        : sel.area === 'sameRow'
-          ? board.sameRow(uid)
-          : sel.area === 'sameColumn'
-            ? board.sameColumn(uid)
-            : board.items.filter((o) => o.uid !== uid)
-  return pool.filter((o) => {
+  return pool(board, uid, sel).filter((o) => {
+    const def = defOf(o.buildingId)
     if (sel.buildingId !== undefined && o.buildingId !== sel.buildingId) return false
-    if (sel.tag !== undefined && !defOf(o.buildingId).tags.includes(sel.tag)) return false
+    if (sel.buildingIds !== undefined && !sel.buildingIds.includes(o.buildingId)) return false
+    if (sel.tag !== undefined && !def.tags.includes(sel.tag)) return false
+    if (sel.anyTag !== undefined && !sel.anyTag.some((t) => def.tags.includes(t))) return false
+    if (sel.faction !== undefined && def.faction !== sel.faction) return false
+    if (sel.notFaction !== undefined && def.faction === sel.notFaction) return false
+    if (sel.where !== undefined && !holds(board, o.uid, sel.where)) return false
     return true
   })
 }
@@ -79,45 +144,102 @@ function holds(board: Board, uid: string, when: Condition | undefined): boolean 
 }
 
 /** Multiplicateur d'un effet mis à l'échelle (0 si la condition est fausse). */
-function scale(
-  board: Board,
-  uid: string,
-  e: { when?: Condition; per?: Selector; max?: number },
-  defOf: DefLookup,
-): number {
+function scale(board: Board, uid: string, e: Scaling, defOf: DefLookup): number {
   if (!holds(board, uid, e.when)) return 0
-  if (e.per === undefined) return 1
-  const n = select(board, uid, e.per, defOf).length
+  let n = 1
+  if (e.per !== undefined) n = select(board, uid, e.per, defOf).length
+  else if (e.perDistinctTag) {
+    const tags = new Set<Tag>()
+    for (const o of board.items) for (const t of defOf(o.buildingId).tags) tags.add(t)
+    n = tags.size
+  }
   return e.max === undefined ? n : Math.min(n, e.max)
 }
 
-function scaleAction(action: Action, k: number): Action {
-  return { ...action, amount: action.amount * k }
+/** Met une action à l'échelle `k` et résout ses sélecteurs depuis la source `uid`. */
+function resolve(
+  action: Action,
+  k: number,
+  board: Board,
+  uid: string,
+  defOf: DefLookup,
+): RuntimeAction {
+  switch (action.type) {
+    case 'empower':
+      return {
+        type: 'empower',
+        amount: action.amount * k,
+        uids: select(board, uid, action.target, defOf).map((o) => o.uid),
+      }
+    case 'triggerBuildings':
+      return {
+        type: 'triggerBuildings',
+        uids: select(board, uid, action.target, defOf).map((o) => o.uid),
+      }
+    case 'chance':
+      return {
+        type: 'chance',
+        p: action.p,
+        success: action.success.map((a) => resolve(a, k, board, uid, defOf)),
+        failure: (action.failure ?? []).map((a) => resolve(a, k, board, uid, defOf)),
+      }
+    default:
+      return 'amount' in action ? { ...action, amount: action.amount * k } : action
+  }
 }
 
 interface ModAccumulator {
   damageFlat: number
   damagePct: number
+  magicDamagePct: number
   cooldownPct: number
   accuracy: number
   critChance: number
+  critMultiplier: number
+  missAccuracy: number
+  productionPct: number
+  payHighestOnly: number
+  magicCanCrit: number
+  ignoreSmoke: number
   costReduction: Record<Resource, number>
+  costFloor: Record<Resource, number>
 }
 
 function emptyMods(): ModAccumulator {
   return {
     damageFlat: 0,
     damagePct: 0,
+    magicDamagePct: 0,
     cooldownPct: 0,
     accuracy: 0,
     critChance: 0,
+    critMultiplier: 0,
+    missAccuracy: 0,
+    productionPct: 0,
+    payHighestOnly: 0,
+    magicCanCrit: 0,
+    ignoreSmoke: 0,
     costReduction: { food: 0, gold: 0, wood: 0, stone: 0 },
+    costFloor: { food: 0, gold: 0, wood: 0, stone: 0 },
   }
 }
 
 function addMod(acc: ModAccumulator, mod: StatMod, k: number): void {
-  if (mod.stat === 'costReduction') acc.costReduction[mod.resource] += mod.value * k
-  else acc[mod.stat] += mod.value * k
+  if (k === 0) return
+  if (mod.stat === 'costReduction') {
+    acc.costReduction[mod.resource] += mod.value * k
+    if (mod.min !== undefined) {
+      acc.costFloor[mod.resource] = Math.max(acc.costFloor[mod.resource], mod.min)
+    }
+  } else acc[mod.stat] += mod.value * k
+}
+
+function addKingdomMod(d: KingdomDefense, mod: KingdomMod, k: number): void {
+  if (k === 0) return
+  if (mod.stat === 'statusResist') {
+    d.statusResist[mod.status] = Math.min(1, d.statusResist[mod.status] + mod.value * k)
+  } else if (mod.stat === 'armorBlocksMagic') d.armorBlocksMagic = true
+  else d[mod.stat] += mod.value * k
 }
 
 /** Effets d'un bâtiment ; lève une erreur s'il n'est pas encore pris en charge. */
@@ -129,9 +251,32 @@ export function effectsOf(buildingId: string, library: EffectLibrary): readonly 
   return effects
 }
 
+/** Effets répétés par l'écho (Obelisk) : ceux qui modifient des stats en continu. */
+const PASSIVE_KINDS = new Set<Effect['kind']>([
+  'aura',
+  'selfMod',
+  'kingdom',
+  'maxHp',
+  'maxStock',
+  'production',
+])
+
+interface Extra {
+  onTrigger: RuntimeAction[]
+  onHit: RuntimeAction[]
+  onCrit: RuntimeAction[]
+  onMiss: RuntimeAction[]
+  magic: boolean
+  ignoreArmor: boolean
+  armorPierce: number
+  firstHitCrits: boolean
+  critVsStatus: { status: Status; value: number }[]
+  damagePerEnemyStatus: { status: Status; value: number }[]
+}
+
 /**
- * Calcule les stats effectives d'un royaume : PV max, production, actions de début de combat
- * et stats de chaque bâtiment Actif selon sa position et les auras.
+ * Calcule les stats effectives d'un royaume : PV max, production, défenses, actions de début
+ * de combat et stats de chaque bâtiment Actif selon sa position et les auras.
  */
 export function computeKingdom(
   placements: readonly Placement[],
@@ -142,78 +287,172 @@ export function computeKingdom(
   const board = Board.create(placements, (id) => defOf(id).shape)
   const ordered = [...board.items].sort(byPosition)
 
-  const mods = new Map<string, ModAccumulator>(ordered.map((p) => [p.uid, emptyMods()]))
-  const production: Record<Resource, number> = { food: 0, gold: 0, wood: 0, stone: 0 }
-  const combatStart: KingdomSetup['combatStart'] = []
-  const extra = new Map<
-    string,
-    { onTrigger: Action[]; onHit: Action[]; magic: boolean; ignoreArmor: boolean }
-  >(ordered.map((p) => [p.uid, { onTrigger: [], onHit: [], magic: false, ignoreArmor: false }]))
-  let maxHp = rules.baseHp
-
-  // 1. Stats génériques du tableur et effets de chaque source.
+  // 0. Bâtiments inactifs (condition non remplie) et échos.
+  const inactive = new Set<string>()
+  const echoes = new Map<string, number>()
   for (const p of ordered) {
-    const def = defOf(p.buildingId)
-    const self = need(extra, p.uid)
-    maxHp += def.maxHp ?? 0
-    for (const rate of def.production) production[rate.resource] += rate.perSecond
-    if (def.trigger === 'combatStart' && def.armor) {
-      combatStart.push({ uid: p.uid, action: { type: 'gainArmor', amount: def.armor } })
-    }
-
     for (const e of effectsOf(p.buildingId, library)) {
-      switch (e.kind) {
-        case 'aura': {
-          const k = scale(board, p.uid, e, defOf)
-          if (k === 0) break
-          for (const t of select(board, p.uid, e.target, defOf)) addMod(need(mods, t.uid), e.mod, k)
-          break
-        }
-        case 'selfMod':
-          addMod(need(mods, p.uid), e.mod, scale(board, p.uid, e, defOf))
-          break
-        case 'maxHp':
-          maxHp += e.value * scale(board, p.uid, e, defOf)
-          break
-        case 'production':
-          production[e.resource] += e.perSecond * scale(board, p.uid, e, defOf)
-          break
-        case 'combatStart': {
-          const k = scale(board, p.uid, e, defOf)
-          if (k > 0) combatStart.push({ uid: p.uid, action: scaleAction(e.action, k) })
-          break
-        }
-        case 'onTrigger':
-          self.onTrigger.push(e.action)
-          break
-        case 'onHit':
-          self.onHit.push(e.action)
-          break
-        case 'damageType':
-          if (e.magic) self.magic = true
-          if (e.ignoreArmor) self.ignoreArmor = true
-          break
+      if (e.kind === 'requires' && scale(board, p.uid, e, defOf) === 0) inactive.add(p.uid)
+    }
+  }
+  for (const p of ordered) {
+    if (inactive.has(p.uid)) continue
+    for (const e of effectsOf(p.buildingId, library)) {
+      if (e.kind !== 'echo') continue
+      for (const t of select(board, p.uid, e.target, defOf)) {
+        echoes.set(t.uid, (echoes.get(t.uid) ?? 0) + 1)
       }
     }
   }
 
-  // 2. Stats effectives des bâtiments Actifs.
+  const mods = new Map<string, ModAccumulator>(ordered.map((p) => [p.uid, emptyMods()]))
+  const ownProduction = new Map<string, Record<Resource, number>>(
+    ordered.map((p) => [p.uid, { food: 0, gold: 0, wood: 0, stone: 0 }]),
+  )
+  const maxStockBonus: Record<Resource, number> = { food: 0, gold: 0, wood: 0, stone: 0 }
+  const defense: KingdomDefense = {
+    healingPct: 0,
+    incomingDamageFlat: 0,
+    armorBlocksMagic: false,
+    statusResist: Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<Status, number>,
+  }
+  const combatStart: KingdomSetup['combatStart'] = []
+  const onEnemyCrit: KingdomSetup['onEnemyCrit'] = []
+  const extra = new Map<string, Extra>(
+    ordered.map((p) => [
+      p.uid,
+      {
+        onTrigger: [],
+        onHit: [],
+        onCrit: [],
+        onMiss: [],
+        magic: false,
+        ignoreArmor: false,
+        armorPierce: 0,
+        firstHitCrits: false,
+        critVsStatus: [],
+        damagePerEnemyStatus: [],
+      },
+    ]),
+  )
+  let maxHp = rules.baseHp
+
+  // 1. Stats génériques du tableur et effets de chaque source.
+  for (const p of ordered) {
+    if (inactive.has(p.uid)) continue
+    const def = defOf(p.buildingId)
+    const self = need(extra, p.uid)
+    const own = need(ownProduction, p.uid)
+    maxHp += def.maxHp ?? 0
+    for (const rate of def.production) own[rate.resource] += rate.perSecond
+    if (def.trigger === 'combatStart' && def.armor) {
+      combatStart.push({ uid: p.uid, action: { type: 'gainArmor', amount: def.armor } })
+    }
+
+    const repeat = 1 + (echoes.get(p.uid) ?? 0)
+    for (const e of effectsOf(p.buildingId, library)) {
+      const times = PASSIVE_KINDS.has(e.kind) ? repeat : 1
+      for (let i = 0; i < times; i++) {
+        applyEffect(e, p, self, own)
+      }
+    }
+  }
+
+  function applyEffect(
+    e: Effect,
+    p: PlacedFootprint,
+    self: Extra,
+    own: Record<Resource, number>,
+  ): void {
+    switch (e.kind) {
+      case 'aura': {
+        const k = scale(board, p.uid, e, defOf)
+        if (k === 0) break
+        for (const t of select(board, p.uid, e.target, defOf)) addMod(need(mods, t.uid), e.mod, k)
+        break
+      }
+      case 'selfMod':
+        addMod(need(mods, p.uid), e.mod, scale(board, p.uid, e, defOf))
+        break
+      case 'kingdom':
+        addKingdomMod(defense, e.mod, scale(board, p.uid, e, defOf))
+        break
+      case 'maxHp':
+        maxHp += e.value * scale(board, p.uid, e, defOf)
+        break
+      case 'maxStock':
+        maxStockBonus[e.resource] += e.value * scale(board, p.uid, e, defOf)
+        break
+      case 'production':
+        own[e.resource] += e.perSecond * scale(board, p.uid, e, defOf)
+        break
+      case 'combatStart':
+      case 'onTrigger':
+      case 'onHit': {
+        const k = scale(board, p.uid, e, defOf)
+        if (k === 0) break
+        const action = resolve(e.action, k, board, p.uid, defOf)
+        if (e.kind === 'combatStart') combatStart.push({ uid: p.uid, action })
+        else self[e.kind].push(action)
+        break
+      }
+      case 'onCrit':
+      case 'onMiss':
+        self[e.kind].push(resolve(e.action, 1, board, p.uid, defOf))
+        break
+      case 'onEnemyCrit':
+        onEnemyCrit.push({ uid: p.uid, action: resolve(e.action, 1, board, p.uid, defOf) })
+        break
+      case 'damageType':
+        if (e.magic) self.magic = true
+        if (e.ignoreArmor) self.ignoreArmor = true
+        if (e.armorPierce) self.armorPierce = Math.min(1, self.armorPierce + e.armorPierce)
+        break
+      case 'critVsStatus':
+        self.critVsStatus.push({ status: e.status, value: e.value })
+        break
+      case 'damagePerEnemyStatus':
+        self.damagePerEnemyStatus.push({ status: e.status, value: e.value })
+        break
+      case 'firstHitCrits':
+        self.firstHitCrits = true
+        break
+      case 'requires':
+      case 'echo':
+        break
+    }
+  }
+
+  // 2. Production (bonus en pourcentage du bâtiment, jamais négative par bâtiment).
+  const production: Record<Resource, number> = { food: 0, gold: 0, wood: 0, stone: 0 }
+  for (const p of ordered) {
+    if (inactive.has(p.uid)) continue
+    const factor = 1 + need(mods, p.uid).productionPct
+    const own = need(ownProduction, p.uid)
+    for (const r of RESOURCES) production[r] += Math.max(0, own[r] * factor)
+  }
+
+  // 3. Stats effectives des bâtiments Actifs.
   const actives: ActiveStats[] = []
   for (const p of ordered) {
     const def = defOf(p.buildingId)
-    if (def.trigger !== 'active') continue
+    if (def.trigger !== 'active' || inactive.has(p.uid)) continue
     if (def.cooldown === null || def.cooldown <= 0) {
       throw new Error(`Bâtiment Actif ${def.id} sans cooldown`)
     }
     const m = need(mods, p.uid)
     const x = need(extra, p.uid)
     const factor = Math.max(rules.minCooldownFactor, 1 + m.cooldownPct)
-    const costs = def.costs
+    let costs = def.costs
       .map((c) => ({
         resource: c.resource,
-        amount: Math.max(0, c.amount - m.costReduction[c.resource]),
+        amount: Math.max(m.costFloor[c.resource], c.amount - m.costReduction[c.resource], 0),
       }))
       .filter((c) => c.amount > 0)
+    if (m.payHighestOnly > 0 && costs.length > 1) {
+      const highest = costs.reduce((best, c) => (c.amount > best.amount ? c : best))
+      costs = [highest]
+    }
 
     const hasDamage = def.damageMax !== null && def.damageMax > 0
     const attack: AttackStats | null = hasDamage
@@ -222,15 +461,24 @@ export function computeKingdom(
           damageMax: def.damageMax ?? 0,
           damageFlat: m.damageFlat,
           damagePct: m.damagePct,
+          magicDamagePct: m.magicDamagePct,
           accuracy: (def.accuracy ?? 1) + m.accuracy,
           critChance: (def.critChance ?? 0) + m.critChance,
+          critMultiplierBonus: m.critMultiplier,
+          missAccuracy: m.missAccuracy,
           magic: x.magic,
+          magicCanCrit: m.magicCanCrit > 0,
           ignoreArmor: x.ignoreArmor,
+          armorPierce: x.armorPierce,
+          ignoreSmoke: m.ignoreSmoke > 0,
+          firstHitCrits: x.firstHitCrits,
+          critVsStatus: x.critVsStatus,
+          damagePerEnemyStatus: x.damagePerEnemyStatus,
         }
       : null
 
     // Soin et Armure du tableur : à chaque frappe pour un attaquant, sinon à chaque déclenchement.
-    const generic: Action[] = []
+    const generic: RuntimeAction[] = []
     if (def.heal) generic.push({ type: 'heal', amount: def.heal })
     if (def.armor) generic.push({ type: 'gainArmor', amount: def.armor })
 
@@ -242,11 +490,22 @@ export function computeKingdom(
       attack,
       onTrigger: hasDamage ? [...x.onTrigger] : [...generic, ...x.onTrigger],
       onHit: hasDamage ? [...generic, ...x.onHit] : [...x.onHit],
+      onCrit: [...x.onCrit],
+      onMiss: [...x.onMiss],
     })
   }
 
   for (const r of RESOURCES) production[r] = round6(production[r])
-  return { board, maxHp, production, combatStart, actives }
+  return {
+    board,
+    maxHp,
+    production,
+    maxStockBonus,
+    defense,
+    combatStart,
+    onEnemyCrit,
+    actives,
+  }
 }
 
 /** Arrondi à 1e-6 pour neutraliser le bruit des sommes de flottants (0,1 + 0,2…). */
