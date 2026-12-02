@@ -1,21 +1,36 @@
-import type { CombatEvent, CombatResult, KingdomSnapshot, Side } from '@kingsplot/engine'
+import type { CombatEvent, CombatResult, KingdomSnapshot, Resource, Side } from '@kingsplot/engine'
 
 /** Événements d'un bâtiment qui le font clignoter pendant la lecture. */
 export type BuildingFlash = 'trigger' | 'hit' | 'crit' | 'miss' | 'skipped'
+
+/** Chiffre de dégâts affiché sur le royaume touché (pas de trait de tir, DESIGN.md §8). */
+export interface Impact {
+  key: string
+  target: Side
+  amount: number
+  crit: boolean
+  /** Ticks écoulés depuis l'impact, pour l'animation. */
+  age: number
+}
 
 export interface PlaybackFrame {
   tick: number
   kingdoms: Record<Side, KingdomSnapshot>
   /** Dernier événement visible de chaque bâtiment (uid → type), sur la fenêtre de clignotement. */
   flashes: Map<string, BuildingFlash>
+  /** Ressources manquantes des bâtiments qui viennent de sauter leur tour (uid → ressources). */
+  shortages: Map<string, Resource[]>
   /** Événements notables récents, du plus récent au plus ancien. */
   log: CombatEvent[]
+  impacts: Impact[]
   finished: boolean
 }
 
 /** Fenêtre de clignotement d'un bâtiment après son action, en ticks (0,3 s). */
 const FLASH_TICKS = 3
 const LOG_SIZE = 8
+/** Durée d'affichage d'un chiffre de dégâts, en ticks (0,8 s). */
+const IMPACT_TICKS = 8
 
 const LOGGED: ReadonlySet<CombatEvent['type']> = new Set([
   'hit',
@@ -57,10 +72,18 @@ export class Playback {
     if (!kingdoms) throw new Error('Journal sans état initial (combatStart)')
 
     const flashes = new Map<string, BuildingFlash>()
+    const shortages = new Map<string, Resource[]>()
     for (let i = Math.max(0, t - FLASH_TICKS + 1); i <= t; i++) {
       for (const event of this.byTick[i] ?? []) {
         const flash = toFlash(event)
         if (flash && 'uid' in event && event.uid) flashes.set(event.uid, flash)
+      }
+    }
+    // L'étiquette « Manque de … » reste une seconde, plus lisible qu'un clignotement
+    for (let i = Math.max(0, t - 9); i <= t; i++) {
+      for (const event of this.byTick[i] ?? []) {
+        if (event.type === 'skipped') shortages.set(event.uid, event.missing)
+        else if (event.type === 'trigger') shortages.delete(event.uid)
       }
     }
 
@@ -73,7 +96,31 @@ export class Playback {
       }
     }
 
-    return { tick: t, kingdoms, flashes, log, finished: t >= this.totalTicks }
+    const impacts: Impact[] = []
+    for (let i = Math.max(0, t - IMPACT_TICKS + 1); i <= t; i++) {
+      ;(this.byTick[i] ?? []).forEach((event, j) => {
+        if (event.type === 'hit' && event.hpDamage + event.absorbed > 0) {
+          const target = event.side === 'A' ? 'B' : 'A'
+          impacts.push({
+            key: `${i}-${j}`,
+            target,
+            amount: event.hpDamage,
+            crit: event.crit,
+            age: t - i,
+          })
+        } else if (event.type === 'burn' && event.damage > 0) {
+          impacts.push({
+            key: `${i}-${j}`,
+            target: event.side,
+            amount: event.damage,
+            crit: false,
+            age: t - i,
+          })
+        }
+      })
+    }
+
+    return { tick: t, kingdoms, flashes, shortages, log, impacts, finished: t >= this.totalTicks }
   }
 }
 
