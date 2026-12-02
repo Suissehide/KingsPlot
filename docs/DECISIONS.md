@@ -1,0 +1,46 @@
+# KingsPlot — Journal des décisions
+
+Format : ID · décision · raison · statut (✅ actée, 🟡 proposée, à confirmer).
+
+## Design
+
+| ID | Décision | Raison | Statut |
+|---|---|---|---|
+| G-01 | Thème médiéval « petit royaume » ; noms de contenu en anglais ; bâtiments inspirés d'Age of Empires II | thème lisible, grande variété de bâtiments, cohérent pour l'export | ✅ |
+| G-02 | Grille 9×6 (format Backpack Brawl mobile) | tient en portrait sur mobile | ✅ |
+| G-03 | Uniquement des bâtiments, pas d'unités | cohérence avec la grille et le placement | ✅ |
+| G-04 | Parcelles = « sacs » : on achète de la place, on la place et on la déplace avec ses bâtiments | équivalent des sacs de Backpack Battles, et ajoute un choix de placement | ✅ |
+| G-05 | Combat automatique : cooldown par bâtiment, précision, critique, dégâts min–max (modèle Backpack Battles) | profondeur avec des règles simples | ✅ |
+| G-06 | 4 ressources de combat (Nourriture, Or, Bois, Pierre) consommées à chaque déclenchement et produites pendant le combat | équivalent de l'endurance de Backpack Battles ; crée la tension entre économie et force | ✅ |
+| G-07 | Un bâtiment peut coûter deux ressources ; il ne se déclenche que s'il peut payer les deux | identité des Épiques et Légendaires | ✅ |
+| G-08 | Monnaie de run séparée (Sceaux) pour acheter, relancer, réserver et revendre | sépare l'économie de boutique de l'économie de combat | ✅ |
+| G-09 | Run à vies : 5 vies, 10 victoires | tolère les combats perdus sur un mauvais tirage | ✅ |
+| G-10 | Méta : contenu à débloquer, bonus permanents, niveaux de bâtiment permanents avec coffres (modèle Clash Royale) | rétention ; Léo accepte la progression verticale | ✅ |
+| G-11 | 4 factions (Couronne, Nains, Elfes, Nécropole), environ 12 bâtiments chacune, plus des neutres | variété de builds, rejouabilité | ✅ |
+| G-12 | Fusion de doublons (niveaux 2 et 3) en plus des évolutions par recette | donne de la valeur à la réserve et des choix en boutique | 🟡 |
+| G-13 | Solo d'abord (adversaires générés), asynchrone ensuite (ghosts), 1v1 en direct plus tard | réduit le périmètre du MVP | ✅ |
+
+## Technique
+
+| ID | Décision | Raison | Statut |
+|---|---|---|---|
+| D-01 | TypeScript, monorepo pnpm, Vite + React pour le client | stack web standard ; **à aligner avec Lucko** | 🟡 |
+| D-02 | Three.js pour le plateau (react-three-fiber possible si l'UI React s'y prête) | prototype déjà en Three.js r187 ; modèles GLB | ✅ Three.js / 🟡 R3F |
+| D-03 | Moteur de règles en TS pur, déterministe (RNG seedé, pas fixe de 100 ms), qui produit un journal d'événements | rejouable, testable, réutilisable côté serveur et simulateur | ✅ |
+| D-04 | Contenu piloté par les données : le tableur xlsx est la source de vérité, compilé en JSON validé ; effets = bibliothèque paramétrée en code | équilibrage sans toucher au code ; les effets complexes restent typés | ✅ |
+| D-05 | Sauvegarde locale (IndexedDB) en V1, serveur Fastify + Prisma + Postgres en V2 | MVP hors ligne | 🟡 |
+| D-06 | Assets 3D : image trois-quarts face (Z-Image Turbo) → TRELLIS.2 → gltf-transform (≈ 1 Mo/GLB) | meilleure qualité constatée ; Pixal3D déformait les modèles depuis la vue isométrique | ✅ |
+| D-07 | Reliques en icônes 2D, pas en 3D | affichées dans l'interface seulement | ✅ |
+| D-08 | Caméra orthographique | lisibilité de la grille | ✅ |
+
+## Abandonné (pour mémoire)
+- Sprites 2D isométriques ou de face assemblés : murs en diagonale, éclairage incohérent à la rotation.
+- img2img sur maquettes grises : rendu de mauvaise qualité.
+- Checkpoints SDXL (Illustrious) : incohérents d'une image à l'autre.
+- Rendu de sprites via Blender : remplacé par la 3D temps réel.
+- Unités (Ballista, Catapult) : remplacées par des bâtiments (Ballista Tower, Bastion).
+- Or, bois, pierre comme monnaies d'achat : remplacés par les Sceaux ; ce sont maintenant des ressources de combat.
+
+## Répartition du travail
+- **Session « équilibrage + assets »** : chiffres du tableur, prompts, génération ComfyUI, modèles 3D.
+- **Sessions d'implémentation** (ce dépôt) : code. Elles ne modifient pas les valeurs d'équilibrage sans le signaler ; elles signalent les incohérences de données.
