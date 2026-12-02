@@ -38,6 +38,10 @@ export interface CombatRules {
   critMultiplier: number
   /** Cooldown effectif minimal, en fraction du cooldown de base. */
   minCooldownFactor: number
+  /** Bonus de stats par niveau de fusion au-delà du premier (provisoire, GDD §4 : +50 %). */
+  levelBonus: number
+  /** Bonus de stats par niveau permanent au-delà du premier (GDD §5 : +5 %). */
+  permanentLevelBonus: number
   /** Intervalle des événements `snapshot` du journal, en ticks (0 pour les désactiver). */
   snapshotEveryTicks: number
 }
@@ -61,5 +65,7 @@ export const DEFAULT_RULES: CombatRules = {
   fervorSpeed: 0.02,
   critMultiplier: 2,
   minCooldownFactor: 0.2,
+  levelBonus: 0.5,
+  permanentLevelBonus: 0.05,
   snapshotEveryTicks: 10,
 }

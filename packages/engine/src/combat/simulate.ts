@@ -1,5 +1,11 @@
 import { EFFECTS } from '../effects/library.js'
-import { type EffectLibrary, NEGATIVE_STATUSES, STATUSES, type Status } from '../effects/types.js'
+import {
+  type EffectLibrary,
+  type GlobalEffect,
+  NEGATIVE_STATUSES,
+  STATUSES,
+  type Status,
+} from '../effects/types.js'
 import type { Placement } from '../grid/grid.js'
 import { Rng } from '../rng/rng.js'
 import { type CombatRules, DEFAULT_RULES } from '../rules.js'
@@ -19,6 +25,8 @@ const MILLI = 1000
 
 export interface KingdomInput {
   placements: readonly Placement[]
+  /** Effets du royaume entier (reliques). */
+  effects?: readonly GlobalEffect[]
 }
 
 export interface CombatInput {
@@ -99,8 +107,8 @@ export function simulateCombat(input: CombatInput): CombatResult {
   const events: CombatEvent[] = []
 
   const setup: Record<Side, KingdomSetup> = {
-    A: computeKingdom(input.a.placements, input.defs, library, rules),
-    B: computeKingdom(input.b.placements, input.defs, library, rules),
+    A: computeKingdom(input.a.placements, input.defs, library, rules, input.a.effects),
+    B: computeKingdom(input.b.placements, input.defs, library, rules, input.b.effects),
   }
   const k: Record<Side, KingdomState> = {
     A: initKingdom('A', setup.A, rules),
@@ -191,7 +199,7 @@ function initKingdom(side: Side, setup: KingdomSetup, rules: CombatRules): Kingd
   const statuses = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<Status, number>
   const buildings: BuildingState[] = setup.actives.map((stats) => ({
     stats,
-    progressMs: 0,
+    progressMs: Math.round(stats.cooldownMs * setup.defense.startCharge),
     missed: false,
     hasHit: false,
   }))
@@ -437,6 +445,9 @@ function applyAction(action: RuntimeAction, ctx: Ctx): void {
     }
     case 'gainResource':
       gain(self, action.resource, Math.round(action.amount * MILLI), ctx)
+      return
+    case 'drainResource':
+      gain(enemy, action.resource, -Math.round(action.amount * MILLI), ctx)
       return
     case 'gainResourcePct':
       gain(self, action.resource, Math.floor(self.stock[action.resource] * action.pct), ctx)
