@@ -1,0 +1,266 @@
+[
+  {
+    "id": "R01",
+    "name": "Leather Purse",
+    "effectText": "+1 Sceau après chaque combat.",
+    "rarity": "common",
+    "source": "shop",
+    "category": "economy"
+  },
+  {
+    "id": "R02",
+    "name": "Loaded Die",
+    "effectText": "Le premier reroll de chaque manche est gratuit.",
+    "rarity": "common",
+    "source": "shop",
+    "category": "economy"
+  },
+  {
+    "id": "R03",
+    "name": "Crown of Thorns",
+    "effectText": "+15 % de dégâts ; −15 PV max.",
+    "rarity": "rare",
+    "source": "elite",
+    "category": "combat"
+  },
+  {
+    "id": "R04",
+    "name": "Builder's Seal",
+    "effectText": "Les bâtiments Communs coûtent 1 Sceau de moins.",
+    "rarity": "rare",
+    "source": "shop",
+    "category": "economy"
+  },
+  {
+    "id": "R05",
+    "name": "Kingdom Map",
+    "effectText": "La grille gagne 1 colonne.",
+    "rarity": "epic",
+    "source": "boss",
+    "category": "placement"
+  },
+  {
+    "id": "R06",
+    "name": "Cornerstone",
+    "effectText": "Les bâtiments posés dans un coin de la grille ont +50 % d'effet.",
+    "rarity": "rare",
+    "source": "elite",
+    "category": "placement"
+  },
+  {
+    "id": "R07",
+    "name": "War Horn",
+    "effectText": "Début de combat : +3 Moral global.",
+    "rarity": "common",
+    "source": "event",
+    "category": "combat"
+  },
+  {
+    "id": "R08",
+    "name": "Ancient Grimoire",
+    "effectText": "Les Arcanes ont −15 % de cooldown.",
+    "rarity": "rare",
+    "source": "elite",
+    "category": "tags"
+  },
+  {
+    "id": "R09",
+    "name": "Blessed Chalice",
+    "effectText": "Les soins sont augmentés de 20 %.",
+    "rarity": "rare",
+    "source": "shop",
+    "category": "tags"
+  },
+  {
+    "id": "R10",
+    "name": "Family Shield",
+    "effectText": "Début de combat : +15 Armure.",
+    "rarity": "common",
+    "source": "shop",
+    "category": "combat"
+  },
+  {
+    "id": "R11",
+    "name": "Eternal Torch",
+    "effectText": "Chaque attaque a 15 % de chance d'appliquer 1 Brûlure.",
+    "rarity": "rare",
+    "source": "elite",
+    "category": "combat"
+  },
+  {
+    "id": "R12",
+    "name": "Plague Vial",
+    "effectText": "Début de combat : applique 3 Peste à l'ennemi.",
+    "rarity": "common",
+    "source": "event",
+    "category": "combat"
+  },
+  {
+    "id": "R13",
+    "name": "Reaper's Scythe",
+    "effectText": "Les Fermes produisent +50 %.",
+    "rarity": "common",
+    "source": "shop",
+    "category": "tags"
+  },
+  {
+    "id": "R14",
+    "name": "Treasury Key",
+    "effectText": "Début de combat : +5 Or ; stock max d'Or +10.",
+    "rarity": "rare",
+    "source": "boss",
+    "category": "economy"
+  },
+  {
+    "id": "R15",
+    "name": "Architect's Blueprint",
+    "effectText": "Toutes les recettes d'évolution sont visibles dès le début.",
+    "rarity": "common",
+    "source": "event",
+    "category": "meta"
+  },
+  {
+    "id": "R16",
+    "name": "Hourglass",
+    "effectText": "Le combat commence avec tous les cooldowns à moitié chargés.",
+    "rarity": "epic",
+    "source": "boss",
+    "category": "combat"
+  },
+  {
+    "id": "R17",
+    "name": "King's Standard",
+    "effectText": "Les Militaires ont +1 dégât.",
+    "rarity": "rare",
+    "source": "elite",
+    "category": "tags"
+  },
+  {
+    "id": "R18",
+    "name": "Moonstone",
+    "effectText": "Les bâtiments Sacrés et Nature soignent +1 PV.",
+    "rarity": "rare",
+    "source": "shop",
+    "category": "tags"
+  },
+  {
+    "id": "R19",
+    "name": "Hunting Horn",
+    "effectText": "Pendant les 5 premières secondes, vos attaques font +30 % de dégâts.",
+    "rarity": "rare",
+    "source": "elite",
+    "category": "combat"
+  },
+  {
+    "id": "R20",
+    "name": "Mortar and Pestle",
+    "effectText": "Chaque Peste appliquée ajoute 1 charge de plus.",
+    "rarity": "rare",
+    "source": "shop",
+    "category": "combat"
+  },
+  {
+    "id": "R21",
+    "name": "Bottomless Bag",
+    "effectText": "La boutique propose 1 bâtiment de plus.",
+    "rarity": "epic",
+    "source": "boss",
+    "category": "economy"
+  },
+  {
+    "id": "R22",
+    "name": "Veteran's Medallion",
+    "effectText": "Après chaque victoire, un Militaire au hasard gagne +1 dégât pour le reste de la run.",
+    "rarity": "epic",
+    "source": "boss",
+    "category": "combat"
+  },
+  {
+    "id": "R23",
+    "name": "Amulet of Rebirth",
+    "effectText": "Une fois par run, une défaite ne coûte pas de vie.",
+    "rarity": "epic",
+    "source": "boss",
+    "category": "meta"
+  },
+  {
+    "id": "R24",
+    "name": "Lucky Horseshoe",
+    "effectText": "+10 % de chances de voir des bâtiments de rareté supérieure en boutique.",
+    "rarity": "common",
+    "source": "event",
+    "category": "economy"
+  },
+  {
+    "id": "R25",
+    "name": "Miniature Trebuchet",
+    "effectText": "Les bâtiments Siège ont −20 % de cooldown.",
+    "rarity": "rare",
+    "source": "elite",
+    "category": "tags"
+  },
+  {
+    "id": "R26",
+    "name": "Censer",
+    "effectText": "Toutes les 10 s : retire 1 statut négatif.",
+    "rarity": "rare",
+    "source": "shop",
+    "category": "combat"
+  },
+  {
+    "id": "R27",
+    "name": "Blood Pact",
+    "effectText": "+25 % de dégâts ; vos soins sont réduits de 50 %.",
+    "rarity": "epic",
+    "source": "event",
+    "category": "combat"
+  },
+  {
+    "id": "R28",
+    "name": "Golden Bell",
+    "effectText": "Toutes les 5 s : +1 Moral global.",
+    "rarity": "rare",
+    "source": "elite",
+    "category": "combat"
+  },
+  {
+    "id": "R29",
+    "name": "Communal Granary",
+    "effectText": "Régénération de base de Nourriture +0,3/s.",
+    "rarity": "common",
+    "source": "shop",
+    "category": "economy"
+  },
+  {
+    "id": "R30",
+    "name": "Founder's Crown",
+    "effectText": "Les bâtiments Légendaires apparaissent en boutique dès la manche 5.",
+    "rarity": "legendary",
+    "source": "finalBoss",
+    "category": "meta"
+  },
+  {
+    "id": "R31",
+    "name": "Quartermaster's Ledger",
+    "effectText": "Les Militaires consomment 1 Nourriture de moins (minimum 1).",
+    "rarity": "rare",
+    "source": "elite",
+    "category": "economy"
+  },
+  {
+    "id": "R32",
+    "name": "Supply Wagon",
+    "effectText": "Début de combat : +3 de chaque ressource.",
+    "rarity": "common",
+    "source": "shop",
+    "category": "economy"
+  },
+  {
+    "id": "R33",
+    "name": "Saboteur's Kit",
+    "effectText": "Début de combat : l'ennemi perd 4 Bois et 4 Pierre.",
+    "rarity": "rare",
+    "source": "event",
+    "category": "combat"
+  }
+]

@@ -1,0 +1,192 @@
+[
+  {
+    "id": "P00",
+    "name": "Village Square",
+    "effectText": "Parcelle de départ, gratuite et invendable. Aucun bonus.",
+    "price": 0,
+    "shape": "3x2",
+    "cells": 6,
+    "rarity": "common",
+    "faction": "any"
+  },
+  {
+    "id": "P01",
+    "name": "Meadow",
+    "effectText": "Aucun bonus : de la place, pas chère.",
+    "price": 2,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "common",
+    "faction": "any"
+  },
+  {
+    "id": "P02",
+    "name": "Dirt Road",
+    "effectText": "Les bâtiments posés sur la même route comptent comme adjacents entre eux.",
+    "price": 2,
+    "shape": "3x1",
+    "cells": 3,
+    "rarity": "common",
+    "faction": "any"
+  },
+  {
+    "id": "P03",
+    "name": "Fertile Field",
+    "effectText": "Nourriture : production +50 %.",
+    "price": 3,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "common",
+    "faction": "any"
+  },
+  {
+    "id": "P04",
+    "name": "Stone Quarry",
+    "effectText": "+0,2 Pierre/s. Défense : +3 Armure au début du combat.",
+    "price": 3,
+    "shape": "2x1",
+    "cells": 2,
+    "rarity": "common",
+    "faction": "any"
+  },
+  {
+    "id": "P05",
+    "name": "Cursed Bog",
+    "effectText": "Effet +30 %, mais chaque bâtiment coûte 3 PV max au début du combat.",
+    "price": 1,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "common",
+    "faction": "any"
+  },
+  {
+    "id": "P06",
+    "name": "Market Square",
+    "effectText": "Commerce : +0,1 Or/s par bâtiment.",
+    "price": 4,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "rare",
+    "faction": "any"
+  },
+  {
+    "id": "P07",
+    "name": "Holy Ground",
+    "effectText": "Sacré : soins +25 %.",
+    "price": 4,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "rare",
+    "faction": "any"
+  },
+  {
+    "id": "P08",
+    "name": "Riverside",
+    "effectText": "Économie et Nourriture : effet +50 %.",
+    "price": 4,
+    "shape": "3x1",
+    "cells": 3,
+    "rarity": "rare",
+    "faction": "any"
+  },
+  {
+    "id": "P09",
+    "name": "Hill",
+    "effectText": "Tours : +2 dégâts.",
+    "price": 4,
+    "shape": "L",
+    "cells": 3,
+    "rarity": "rare",
+    "faction": "any"
+  },
+  {
+    "id": "P10",
+    "name": "Training Field",
+    "effectText": "Militaire : −10 % de cooldown, mais +1 Nourriture consommée par frappe.",
+    "price": 5,
+    "shape": "3x2",
+    "cells": 6,
+    "rarity": "rare",
+    "faction": "any"
+  },
+  {
+    "id": "P11",
+    "name": "Ley Line",
+    "effectText": "Arcane : −20 % de cooldown.",
+    "price": 5,
+    "shape": "1x3",
+    "cells": 3,
+    "rarity": "epic",
+    "faction": "any"
+  },
+  {
+    "id": "P12",
+    "name": "Fortified Mound",
+    "effectText": "+5 PV max au royaume par bâtiment posé dessus.",
+    "price": 6,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "epic",
+    "faction": "any"
+  },
+  {
+    "id": "P13",
+    "name": "Royal Plaza",
+    "effectText": "Début de combat : +1 Moral global par bâtiment posé dessus.",
+    "price": 8,
+    "shape": "3x3",
+    "cells": 9,
+    "rarity": "epic",
+    "faction": "any"
+  },
+  {
+    "id": "P14",
+    "name": "Enchanted Glade",
+    "effectText": "Nature : les Bosquets dessus grandissent d'une case de plus par manche.",
+    "price": 5,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "rare",
+    "faction": "elves"
+  },
+  {
+    "id": "P15",
+    "name": "Deep Vein",
+    "effectText": "Doit toucher la rangée du bas. Économie : +0,1 Or/s par bâtiment.",
+    "price": 5,
+    "shape": "3x1",
+    "cells": 3,
+    "rarity": "rare",
+    "faction": "dwarves"
+  },
+  {
+    "id": "P16",
+    "name": "Royal Domain",
+    "effectText": "Les bâtiments de la Couronne posés dessus se revendent à leur prix plein.",
+    "price": 5,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "rare",
+    "faction": "crown"
+  },
+  {
+    "id": "P17",
+    "name": "Corrupted Earth",
+    "effectText": "Ténèbres : chaque Peste appliquée ajoute 1 charge de plus.",
+    "price": 4,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "rare",
+    "faction": "necropolis"
+  },
+  {
+    "id": "P18",
+    "name": "Woodland",
+    "effectText": "+0,1 Bois/s par case laissée vide sur la parcelle.",
+    "price": 3,
+    "shape": "2x2",
+    "cells": 4,
+    "rarity": "common",
+    "faction": "any"
+  }
+]
