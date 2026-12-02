@@ -1,12 +1,18 @@
+import Link from 'next/link'
+import styles from './home.module.css'
+
 export default function HomePage() {
   return (
-    <main>
-      <h1>KingsPlot</h1>
-      <p>
+    <main className={styles.home}>
+      <h1 className={styles.title}>KingsPlot</h1>
+      <p className={styles.pitch}>
         Construis un petit royaume médiéval sur une grille de 9×6, puis regarde-le se battre tout
         seul.
       </p>
-      <p>Le jeu arrive bientôt.</p>
+      <nav className={styles.links}>
+        <Link href="/sandbox">Bac à sable de combat</Link>
+        <Link href="/design-system">Composants d'interface</Link>
+      </nav>
     </main>
   )
 }

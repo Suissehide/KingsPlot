@@ -1,0 +1,128 @@
+'use client'
+
+import { useState } from 'react'
+import {
+  ArmorShield,
+  HpBar,
+  HudCounter,
+  KingdomStandard,
+  Panel,
+  PlateButton,
+  ResourceCounter,
+  RibbonButton,
+  RoundButton,
+  Segmented,
+  StatusPennant,
+  SunTimer,
+} from '@/ui/components'
+import { Icon } from '@/ui/icon'
+import styles from './showcase.module.css'
+
+const ICONS = ['food', 'gold', 'wood', 'stone', 'sword', 'clock', 'aim', 'crit', 'pin', 'rotate']
+
+/** Planche des composants d'interface, à comparer avec design/ui/reference/ds-composants-ui.html. */
+export function Showcase() {
+  const [speed, setSpeed] = useState(1)
+  const [seconds, setSeconds] = useState(18)
+  return (
+    <main className={styles.page}>
+      <h1 className={styles.title}>Composants d'interface</h1>
+
+      <Section title="Boutons">
+        <RibbonButton icon="sword">Combattre</RibbonButton>
+        <PlateButton intent="buy" cost={3}>
+          Acheter
+        </PlateButton>
+        <PlateButton intent="reroll" icon="reroll" cost={1}>
+          Nouvelle caravane
+        </PlateButton>
+        <PlateButton icon="gear">Options</PlateButton>
+        <PlateButton intent="danger" icon="close">
+          Abandonner
+        </PlateButton>
+        <PlateButton disabled>Indisponible</PlateButton>
+      </Section>
+
+      <Section title="Petits contrôles">
+        <RoundButton icon="pause" label="Pause" />
+        <RoundButton icon="gear" label="Options" />
+        {[1, 2, 4].map((s) => (
+          <RoundButton
+            key={s}
+            label={`Vitesse ×${s}`}
+            active={s === speed}
+            onClick={() => setSpeed(s)}
+          >
+            ×{s}
+          </RoundButton>
+        ))}
+      </Section>
+
+      <Section title="HUD">
+        <HudCounter symbol="c-heart" value={4} label="Vies" />
+        <HudCounter symbol="c-trophy" value="3 / 10" label="Victoires" />
+        <HudCounter symbol="c-seal" value={9} label="Sceaux" />
+        <HudCounter symbol="c-renown" value="1 240" label="Renommée" />
+        <ResourceCounter resource="food" amount={9} label="Nourriture" />
+        <ResourceCounter resource="wood" amount={0} label="Bois" />
+        <HpBar hp={72} maxHp={100} />
+        <ArmorShield value={6} />
+        <StatusPennant status="burn" charges={3} label="Brûlure" />
+        <StatusPennant status="siege" charges={1} label="Siège" />
+      </Section>
+
+      <Section title="Étendard et temps">
+        <KingdomStandard faction="crown" name="Val-Doré" hp={72} maxHp={100} armor={4}>
+          <StatusPennant status="morale" charges={2} label="Moral" />
+        </KingdomStandard>
+        <div className={styles.column}>
+          <SunTimer seconds={seconds} suddenDeath={30} end={60} />
+          <input
+            type="range"
+            aria-label="Temps"
+            min={0}
+            max={60}
+            value={seconds}
+            onChange={(e) => setSeconds(Number(e.target.value))}
+          />
+        </div>
+      </Section>
+
+      <Section title="Panneau">
+        <Panel title="Jeu" className={styles.panel}>
+          <div className={styles.row}>
+            <span>Vitesse de combat</span>
+            <Segmented
+              label="Vitesse de combat"
+              options={[
+                { value: 1, label: '×1' },
+                { value: 2, label: '×2' },
+                { value: 4, label: '×4' },
+              ]}
+              value={speed}
+              onChange={setSpeed}
+            />
+          </div>
+        </Panel>
+      </Section>
+
+      <Section title="Icônes provisoires">
+        {ICONS.map((name) => (
+          <span key={name} className={styles.icon}>
+            <Icon name={name} label={name} />
+            <small>{name}</small>
+          </span>
+        ))}
+      </Section>
+    </main>
+  )
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className={styles.section}>
+      <h2>{title}</h2>
+      <div className={styles.items}>{children}</div>
+    </section>
+  )
+}
