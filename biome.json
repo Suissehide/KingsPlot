@@ -13,7 +13,8 @@
       "!**/dist",
       "!**/.next",
       "!**/.turbo",
-      "!**/next-env.d.ts"
+      "!**/next-env.d.ts",
+      "!packages/data/src/generated"
     ]
   },
   "formatter": {

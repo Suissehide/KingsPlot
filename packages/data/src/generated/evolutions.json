@@ -1,0 +1,142 @@
+[
+  {
+    "id": "E01",
+    "ingredients": [
+      "B01",
+      "B02"
+    ],
+    "resultName": "Farming Estate",
+    "shape": "2x2",
+    "effectText": "+1 Nourriture/s."
+  },
+  {
+    "id": "E02",
+    "ingredients": [
+      "B22",
+      "B04"
+    ],
+    "resultName": "Holy Fountain",
+    "shape": "1x1",
+    "effectText": "Toutes les 4 s : soigne 5 PV ; Habitats adjacents +3 PV max."
+  },
+  {
+    "id": "E03",
+    "ingredients": [
+      "B07",
+      "B08"
+    ],
+    "resultName": "Merchant Guild",
+    "shape": "2x2",
+    "effectText": "+0,1 Or/s par Commerce ou Habitat dans un rayon de 1 ; début de combat : +1 Moral global."
+  },
+  {
+    "id": "E04",
+    "ingredients": [
+      "B10",
+      "B12"
+    ],
+    "resultName": "Crossbow Tower",
+    "shape": "1x1",
+    "effectText": "Toutes les 2 s : 7 dégâts, ignore 2 Armure."
+  },
+  {
+    "id": "E05",
+    "ingredients": [
+      "B10",
+      "B28"
+    ],
+    "resultName": "Arcane Tower",
+    "shape": "1x1",
+    "effectText": "Toutes les 3 s : 10 dégâts magiques + 1 Brûlure."
+  },
+  {
+    "id": "E06",
+    "ingredients": [
+      "B11",
+      "B14"
+    ],
+    "resultName": "Cavalry Barracks",
+    "shape": "2x1",
+    "effectText": "Toutes les 2,5 s : 7 dégâts ; une attaque sur trois frappe deux fois."
+  },
+  {
+    "id": "E07",
+    "ingredients": [
+      "B17",
+      "B12"
+    ],
+    "resultName": "War Citadel",
+    "shape": "L",
+    "effectText": "Toutes les 6 s : 25 dégâts + 3 Brûlure."
+  },
+  {
+    "id": "E08",
+    "ingredients": [
+      "B18",
+      "B20"
+    ],
+    "resultName": "Great Wall",
+    "shape": "3x1",
+    "effectText": "Début de combat : +14 Armure ; toutes les 4 s : +3 Armure."
+  },
+  {
+    "id": "E09",
+    "ingredients": [
+      "B26",
+      "B23"
+    ],
+    "resultName": "Plague Doctor's House",
+    "shape": "2x1",
+    "effectText": "Toutes les 5 s : soigne 4 PV et applique 1 Peste."
+  },
+  {
+    "id": "E10",
+    "ingredients": [
+      "B27",
+      "B28"
+    ],
+    "resultName": "Academy",
+    "shape": "2x1",
+    "effectText": "Arcanes dans un rayon de 2 : −20 % de cooldown ; toutes les 4 s : 6 dégâts magiques."
+  },
+  {
+    "id": "E11",
+    "ingredients": [
+      "B10",
+      "B33"
+    ],
+    "resultName": "Signal Tower",
+    "shape": "1x1",
+    "effectText": "Toutes les 2 s : 5 dégâts ; Tours dans un rayon de 2 : −10 % de cooldown."
+  },
+  {
+    "id": "E12",
+    "ingredients": [
+      "B03",
+      "B31"
+    ],
+    "resultName": "Artisan Quarter",
+    "shape": "2x1",
+    "effectText": "+10 PV max ; +0,4 Nourriture/s."
+  },
+  {
+    "id": "E13",
+    "ingredients": [
+      "B05",
+      "B12"
+    ],
+    "resultName": "Miner's Forge",
+    "shape": "1x1",
+    "effectText": "Militaires adjacents : +3 dégâts ; +0,2 Or/s."
+  },
+  {
+    "id": "E14",
+    "ingredients": [
+      "B22",
+      "B34"
+    ],
+    "resultName": "Abbey",
+    "shape": "2x1",
+    "effectText": "Toutes les 5 s : soigne 6 PV ; début de combat : +2 Moral global."
+  }
+]
