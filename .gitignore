@@ -1,0 +1,27 @@
+# Dépendances
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+build/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environnement (ne jamais committer de secrets)
+.env
+.env.*
+!.env.example
+
+# Fichiers temporaires d'Excel / LibreOffice
+design/~$*
+design/.~lock.*
+
+# Divers
+.DS_Store
+*.log
+coverage/
+.idea/

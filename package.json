@@ -1,0 +1,26 @@
+{
+  "name": "kingsplot",
+  "private": true,
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "lint:ci": "biome ci .",
+    "data:build": "pnpm --filter @kingsplot/data data:build",
+    "balance": "pnpm --filter @kingsplot/balance balance",
+    "prepare": "lefthook install || exit 0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "lefthook": "^2.1.15",
+    "turbo": "^2.11.6",
+    "typescript": "~6.0.3"
+  }
+}
