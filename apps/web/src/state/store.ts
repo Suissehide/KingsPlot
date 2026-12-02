@@ -132,7 +132,7 @@ const META_ERRORS = {
   unknown: 'Action impossible.',
 } as const
 
-const ctxOf = (meta: MetaState): RunContext => ({ catalog: runCatalog, meta })
+export const ctxOf = (meta: MetaState): RunContext => ({ catalog: runCatalog, meta })
 
 function persist(state: Pick<GameState, 'meta' | 'run' | 'options' | 'summary'>) {
   void save('meta', state.meta)
