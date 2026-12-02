@@ -125,12 +125,12 @@ Coder contre des **emplacements**, pas contre des fichiers. `design/ui/asset-slo
 
 ### Modèles 3D
 
-Un composant `<BuildingModel slug view />` avec trois vues du même GLB (`assets/models/<slug>.glb`) :
+Un composant `<BuildingModel slug view />` avec trois vues du même GLB, servi depuis le bucket MinIO `kingsplot` : `${NEXT_PUBLIC_ASSETS_URL}/models/<slug>.glb` (D-10, `apps/web/src/lib/assets.ts`). Les GLB ne sont pas dans le dépôt : en local, `assets/models/` (ignoré par git) est envoyé sur le stockage S3 par `pnpm models:sync`.
 
 | Vue | Où | Rendu |
 |---|---|---|
 | `board` | plateau (boutique, combat, royaume final) | caméra orthographique, vue du dessus |
-| `wagon` | chariot de la caravane | trois quarts face ; mini-viewport, ou vignette pré-rendue `assets/thumbs/<slug>.webp` si 5 viewports coûtent trop cher sur mobile |
+| `wagon` | chariot de la caravane | trois quarts face ; mini-viewport, ou vignette pré-rendue `thumbs/<slug>.webp` dans le même bucket si 5 viewports coûtent trop cher sur mobile |
 | `token` | jeton de collection, en-tête de l'aperçu | vue du dessus, cadrée dans un cercle |
 
 Tant qu'un GLB manque (colonne « Modèle 3D » du tableur ≠ « Intégré au jeu ») : bloc à l'emprise exacte du bâtiment, teinté `color.faction.<id>`, nom en surimpression. Les dessins de bâtiments des maquettes sont des remplaçants de ce type ; ne pas les reproduire.
@@ -177,5 +177,5 @@ Ces choix ont été faits pendant la session de design. Ils ne sont pas reporté
 | Réserve royale | stockage hors plateau de bâtiments achetés, distinct de l'épingle | « réserve » = offre gardée en boutique |
 | Vente | glisser vers le marchand, 50 % | revente à 50 %, geste non précisé |
 | Grille | la zone constructible s'agrandit pendant la run (maquettes : 7×4 en manche 4, extensions en manches 6 et 9) | grille 9×6 d'emblée |
-| Combat | mort subite à 30 s, fin à 60 s | valeurs proposées, non actées (§9) |
+| Combat | les maquettes affichent une mort subite à 30 s et une fin à 60 s, à titre d'exemple | règle non actée (§9) ; le moteur garde une limite de temps de sécurité (`maxDurationSeconds`, 60 s provisoire) |
 | Méta | coûts de déblocage, fragments par niveau, prix des bonus | non fixés ; les maquettes affichent des exemples ou « [prix] » |

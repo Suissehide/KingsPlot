@@ -420,10 +420,10 @@
     "fallback": "icône de catégorie (#i-sword combat, #i-plot placement, #i-seal économie) dans la niche"
   },
   "buildingModels": {
-    "final": "assets/models/<slug>.glb (façade +Z, base y=0, cf. docs/ASSETS.md)",
+    "final": "MinIO, bucket kingsplot : ${NEXT_PUBLIC_ASSETS_URL}/models/<slug>.glb (façade +Z, base y=0, cf. docs/ASSETS.md et D-10)",
     "views": {
       "board": "plateau Three.js, caméra orthographique, vue du dessus",
-      "wagon": "même GLB rendu de trois quarts sur le chariot (mini-viewport ou vignette pré-rendue assets/thumbs/<slug>.webp)",
+      "wagon": "même GLB rendu de trois quarts sur le chariot (mini-viewport ou vignette pré-rendue thumbs/<slug>.webp dans le même bucket)",
       "token": "vignette ronde vue du dessus (collection, aperçu au survol)"
     },
     "fallback": "bloc à l'emprise du bâtiment, couleur de faction, nom en surimpression"
