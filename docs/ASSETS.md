@@ -1,0 +1,48 @@
+# KingsPlot — Pipeline d'assets
+
+Les outils de génération vivent hors du dépôt, dans le dossier local `Documents\PocketKingdom` sur le PC de génération (GPU 12 Go).
+
+## Chaîne
+
+```
+contenu_3d.csv ─► batch_generate.py ─► ComfyUI (Z-Image Turbo FP8) ─► PNG trois-quarts face
+                                                                         │ sélection manuelle
+                                                                         ▼
+                                selection_3d.txt ─► batch_3d.py ─► ComfyUI (TRELLIS.2) ─► .glb brut (~45 Mo)
+                                                                                         │
+                                                                         gltf-transform optimize
+                                                                                         ▼
+                                                                         assets/models/<slug>.glb (~1 Mo)
+```
+
+### 1. Images 2D
+- Modèle : `z-image-turbo_fp8_scaled_e4m3fn_KJ.safetensors` + `qwen_3_4b.safetensors` + `ae.safetensors` ; 8 steps, CFG 1, res_multistep / simple.
+- `batch_generate.py --csv contenu_3d.csv [--only ids] [--faction f] [-n variantes]` : seed aléatoire, n'écrase jamais un fichier existant.
+- Vues (colonne `vue`) :
+  - `face3d` : bâtiment en trois-quarts face style Age of Empires II, sur sa petite fondation, fond gris, sans ombre portée ;
+  - variante « prop » pour les aménagements (`faction=decor`) ;
+  - `icon` : icône de relique peinte, fond gris foncé.
+- Numérotation du CSV : bâtiments 1–113 (= B01–B113), aménagements 201–220 (= A01–A20), reliques 301–333 (= R01–R33).
+- Taille d'image selon la forme : 1x1, 2x2 et L en 1024², 2x1 et 3x2 en 1216×832, 1x2 en 832×1216, 3x1 en 1344×768, 1x3 en 768×1344.
+
+### 2. Image → 3D
+- Template ComfyUI « Pixal3D & TRELLIS.2: Image to Model », interrupteur réglé sur TRELLIS.2.
+- `batch_3d.py` lit `selection_3d.txt` (`image [nom_modele]`) et télécharge les `.glb` dans `modeles_3d\`.
+- Environ 30 minutes par modèle si la VRAM est saturée : libérer la VRAM et redémarrer ComfyUI avant un lot.
+
+### 3. Optimisation
+```
+gltf-transform optimize in.glb out.glb --compress quantize --texture-compress webp \
+  --texture-size 1024 --simplify-ratio 0.04 --simplify-error 0.003
+```
+
+## Conventions pour le jeu
+- Nom de fichier : `assets/models/<slug>.glb` (slug = colonne `slug` du CSV, ex. `ballista-tower`).
+- Orientation : façade vers +Z, base posée sur y = 0. Le jeu calcule l'échelle à partir de l'empreinte de la forme (`Box3.setFromObject(obj, true)`). Les modèles TRELLIS.2 n'ont normalement besoin d'aucune correction d'angle.
+- Icônes de reliques : `assets/icons/relics/<slug>.png`, 512², fond détouré.
+- Suivi : colonne « Modèle 3D » du tableur (À générer, À refaire, TRELLIS.2 OK, Intégré au jeu).
+
+## À faire
+- Sols de parcelles : les textures actuelles sont jugées laides ; piste de sols stylisés procéduraux.
+- Régénérer tous les bâtiments en `face3d` + TRELLIS.2.
+- Les évolutions (14) n'ont pas encore de sujet 3D.
