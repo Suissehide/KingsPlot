@@ -33,6 +33,7 @@ Format : ID · décision · raison · statut (✅ actée, 🟡 proposée, à con
 | D-07 | Reliques en icônes 2D, pas en 3D | affichées dans l'interface seulement | ✅ |
 | D-08 | Caméra orthographique | lisibilité de la grille | ✅ |
 | D-09 | Mobile : navigateur et PWA d'abord ; si les stores deviennent un objectif, emballer le client web avec Capacitor (pas Expo) | un seul client à maintenir ; Capacitor réutilise tel quel le plateau Three.js et l'interface DOM, alors qu'Expo imposerait de refaire l'interface en composants natifs | ✅ |
+| D-10 | Modèles 3D (GLB) stockés dans le dossier `models/` d'un bucket MinIO, pas dans git ; en local, RustFS (compatible S3, comme Lucko) | ≈ 113 fichiers d'environ 1 Mo régénérés souvent : ils alourdiraient l'historique git ; le client les charge par URL publique | ✅ |
 
 ## Abandonné (pour mémoire)
 - Sprites 2D isométriques ou de face assemblés : murs en diagonale, éclairage incohérent à la rotation.
