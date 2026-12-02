@@ -37,6 +37,14 @@ export function describeEvent(event: CombatEvent, nameOf: (uid: string) => strin
     }
     case 'steal':
       return `${seconds} · ${who} vole ${event.amount} ${RESOURCE_LABELS[event.resource]}`
+    case 'resource': {
+      const verb = event.amount > 0 ? 'gagne' : 'perd'
+      return `${seconds} · ${who} : ${SIDE_LABELS[event.side]} ${verb} ${Math.abs(event.amount)} ${RESOURCE_LABELS[event.resource]}`
+    }
+    case 'stun':
+      return `${seconds} · ${who} étourdit ${SIDE_LABELS[event.side]} ${event.ms / 1000} s`
+    case 'sacrifice':
+      return `${seconds} · ${who} sacrifie ${event.amount} PV`
     case 'burn':
       return `${seconds} · Brûlure : ${event.damage} PV à ${SIDE_LABELS[event.side]}`
     case 'combatEnd':
