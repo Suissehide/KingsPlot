@@ -1,0 +1,43 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--kp-space-lg);
+  align-items: start;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kp-space-md);
+  min-height: var(--kp-touch-target-min);
+}
+
+.shortcuts {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.shortcuts > div {
+  display: flex;
+  align-items: center;
+  gap: var(--kp-space-md);
+}
+
+.shortcuts dd {
+  margin: 0;
+}
+
+.shortcuts kbd {
+  display: inline-block;
+  min-width: 4.5em;
+  padding: 2px 8px;
+  border: 1.5px solid var(--kp-color-ui-ink);
+  border-bottom-width: 3px;
+  border-radius: var(--kp-radius-chip);
+  background: var(--kp-color-ui-parchment-inset);
+  font-family: var(--kp-font-display);
+  text-align: center;
+}

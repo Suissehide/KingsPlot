@@ -15,7 +15,14 @@ const RARITY_LABELS = {
  * et critique, consommation, effet, prix. Les sections sans donnée ne sont pas affichées.
  * Pas encore : DPS (formule de la Légende non compilée), bonus de position, section combat.
  */
-export function BuildingPreview({ building: b }: { building: Building }) {
+export function BuildingPreview({
+  building: b,
+  hint = 'Clic pour poser · R pour pivoter',
+}: {
+  building: Building
+  /** Aide affichée au pied de l'aperçu ; vide pour la masquer. */
+  hint?: string
+}) {
   const fmt = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })
   const damage =
     b.damageMin !== null && b.damageMax !== null ? `${b.damageMin}–${b.damageMax}` : undefined
@@ -134,7 +141,7 @@ export function BuildingPreview({ building: b }: { building: Building }) {
           <SpriteSymbol id="c-seal" width={18} label="Prix en Sceaux" />
           {b.price}
         </span>
-        <span>Clic pour poser · R pour pivoter</span>
+        {hint && <span>{hint}</span>}
       </footer>
     </article>
   )
