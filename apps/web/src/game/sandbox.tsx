@@ -20,6 +20,7 @@ import {
   ResourceCounter,
   RibbonButton,
   RoundButton,
+  Segmented,
   StatusPennant,
   SunTimer,
 } from '@/ui/components'
@@ -37,6 +38,14 @@ const FACTIONS = Object.keys(FACTION_LABELS) as FactionId[]
 
 type Boards = Record<Side, Placement[]>
 
+const SHELVES: readonly { value: FactionId | 'all'; label: string }[] = [
+  { value: 'all', label: `Tous (${playableBuildings.length})` },
+  ...FACTIONS.map((f) => ({
+    value: f,
+    label: `${FACTION_LABELS[f]} (${playableBuildings.filter((b) => b.faction === f).length})`,
+  })),
+]
+
 const KINGDOM_NAMES: Record<Side, string> = { A: 'Ton royaume', B: 'Adversaire' }
 
 /**
@@ -48,6 +57,11 @@ export function Sandbox() {
   const [boards, setBoards] = useState<Boards>({ A: [], B: [] })
   const [factions, setFactions] = useState<Record<Side, FactionId>>({ A: 'crown', B: 'elves' })
   const [selected, setSelected] = useState<string | undefined>(playableBuildings[0]?.id)
+  const [shelf, setShelf] = useState<FactionId | 'all'>('all')
+  const shown = useMemo(
+    () => playableBuildings.filter((b) => shelf === 'all' || b.faction === shelf),
+    [shelf],
+  )
   const [rotation, setRotation] = useState<Rotation>(0)
   const [seed, setSeed] = useState(1)
   const [message, setMessage] = useState<string>()
@@ -235,8 +249,9 @@ export function Sandbox() {
               Choisis un bâtiment puis une case. <kbd>R</kbd> pour pivoter ({rotation * 90}°), clic
               sur un bâtiment posé pour le retirer.
             </p>
+            <Segmented label="Faction" options={SHELVES} value={shelf} onChange={setShelf} />
             <ul className={styles.buildingList}>
-              {playableBuildings.map((b) => (
+              {shown.map((b) => (
                 <li key={b.id}>
                   <button
                     type="button"

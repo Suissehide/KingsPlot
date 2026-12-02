@@ -40,6 +40,9 @@ const LOGGED: ReadonlySet<CombatEvent['type']> = new Set([
   'armor',
   'status',
   'steal',
+  'resource',
+  'stun',
+  'sacrifice',
   'combatEnd',
 ])
 
@@ -108,11 +111,14 @@ export class Playback {
             crit: event.crit,
             age: t - i,
           })
-        } else if (event.type === 'burn' && event.damage > 0) {
+        } else if (
+          (event.type === 'burn' && event.damage > 0) ||
+          (event.type === 'sacrifice' && event.amount > 0)
+        ) {
           impacts.push({
             key: `${i}-${j}`,
             target: event.side,
-            amount: event.damage,
+            amount: event.type === 'burn' ? event.damage : event.amount,
             crit: false,
             age: t - i,
           })
