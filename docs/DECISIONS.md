@@ -24,14 +24,15 @@ Format : ID · décision · raison · statut (✅ actée, 🟡 proposée, à con
 
 | ID | Décision | Raison | Statut |
 |---|---|---|---|
-| D-01 | TypeScript, monorepo pnpm, Vite + React pour le client | stack web standard ; **à aligner avec Lucko** | 🟡 |
-| D-02 | Three.js pour le plateau (react-three-fiber possible si l'UI React s'y prête) | prototype déjà en Three.js r187 ; modèles GLB | ✅ Three.js / 🟡 R3F |
+| D-01 | Même stack que Lucko : pnpm + Turborepo, TypeScript ~6, Node ≥ 22, Biome, lefthook, Vitest, CI GitHub Actions, Docker + Dokploy | réutiliser la stack et l'outillage déjà maîtrisés | ✅ |
+| D-02 | Client en Next.js 16 + React 19, plateau en Three.js dans un composant client (comme Lucko), GSAP pour l'animation d'interface | stack de Lucko ; prototype déjà en Three.js | ✅ |
 | D-03 | Moteur de règles en TS pur, déterministe (RNG seedé, pas fixe de 100 ms), qui produit un journal d'événements | rejouable, testable, réutilisable côté serveur et simulateur | ✅ |
 | D-04 | Contenu piloté par les données : le tableur xlsx est la source de vérité, compilé en JSON validé ; effets = bibliothèque paramétrée en code | équilibrage sans toucher au code ; les effets complexes restent typés | ✅ |
-| D-05 | Sauvegarde locale (IndexedDB) en V1, serveur Fastify + Prisma + Postgres en V2 | MVP hors ligne | 🟡 |
+| D-05 | Sauvegarde locale (IndexedDB) en V1 ; API NestJS + Prisma + Postgres + Better Auth en V2, client généré depuis l'OpenAPI (comme Lucko) | MVP hors ligne, puis même backend que Lucko | ✅ |
 | D-06 | Assets 3D : image trois-quarts face (Z-Image Turbo) → TRELLIS.2 → gltf-transform (≈ 1 Mo/GLB) | meilleure qualité constatée ; Pixal3D déformait les modèles depuis la vue isométrique | ✅ |
 | D-07 | Reliques en icônes 2D, pas en 3D | affichées dans l'interface seulement | ✅ |
 | D-08 | Caméra orthographique | lisibilité de la grille | ✅ |
+| D-09 | Mobile : navigateur et PWA d'abord ; une app Expo (comme Lucko) seulement si les stores deviennent un objectif | un seul client à maintenir au départ | 🟡 |
 
 ## Abandonné (pour mémoire)
 - Sprites 2D isométriques ou de face assemblés : murs en diagonale, éclairage incohérent à la rotation.
