@@ -12,7 +12,7 @@
 | API | NestJS + Prisma (adapter pg) + PostgreSQL, Better Auth, socket.io, pg-boss, zod, Swagger/OpenAPI | V2 : comptes, méta, ghosts ; plus tard 1v1 en direct via socket.io |
 | Client API | OpenAPI → `packages/api-client` (openapi-typescript + openapi-fetch) | identique |
 | Partagé | `packages/shared` (schémas zod) | types et schémas communs client/serveur |
-| Mobile | navigateur mobile + PWA d'abord ; une app Expo comme Lucko plus tard si besoin (D-09) | — |
+| Mobile | navigateur mobile + PWA d'abord ; app stores via Capacitor plus tard si besoin (D-09) | — |
 | Observabilité | Sentry (`@sentry/nextjs`, `@sentry/nestjs`) | V2 |
 | Déploiement | Docker (compose), Dokploy, GitHub Actions (CI : `biome ci`, typecheck, test, build ; contrôle que le client API est à jour) | identique |
 
@@ -97,6 +97,7 @@ Ordre de résolution d'un tick :
 - **Entrées** : pointer events, qui couvrent souris et doigt ; glisser-déposer ; rotation au bouton ou avec la touche R.
 - **Sauvegarde** : IndexedDB en V1, synchronisation via l'API en V2.
 - **PWA** installable ; GLB d'environ 1 Mo maximum ; au plus 54 instances sur le plateau.
+- **Compatible Capacitor** : le client de jeu doit pouvoir être exporté en statique (`output: 'export'`) ; pas de dépendance au rendu serveur pour l'écran de jeu.
 
 ## apps/api : serveur (V2, NestJS comme Lucko)
 - NestJS + Prisma (adapter pg) + Postgres ; Better Auth pour les comptes ; Swagger/OpenAPI, d'où est généré `@kingsplot/api-client`.
