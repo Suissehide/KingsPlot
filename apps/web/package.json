@@ -1,0 +1,23 @@
+{
+  "name": "@kingsplot/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Client du jeu KingsPlot (Next.js) : écrans en React, plateau en Three.js",
+  "scripts": {
+    "dev": "next dev --port 3020",
+    "build": "next build",
+    "start": "next start --port 3020",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^16.3.8",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "~19.2.2",
+    "@types/react-dom": "~19.2.2",
+    "typescript": "~6.0.3"
+  }
+}

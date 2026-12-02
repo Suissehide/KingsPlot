@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/*.tsbuildinfo
+.git
+.github
+.vscode
+.pnpm-store
+design
+docs
+.env
+.env.*
+!.env.example
+*.log

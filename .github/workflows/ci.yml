@@ -38,3 +38,12 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  docker:
+    # Vérifie que l'image de production du client se construit (celle que Dokploy construira)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image du client
+        run: docker build -f deploy/web/Dockerfile --build-arg NEXT_PUBLIC_ASSETS_URL=https://assets.example.com/kingsplot -t kingsplot-web:ci .
