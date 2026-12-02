@@ -17,7 +17,7 @@ Format : ID · décision · raison · statut (✅ actée, 🟡 proposée, à con
 | G-09 | Run à vies : 5 vies, 10 victoires | tolère les combats perdus sur un mauvais tirage | ✅ |
 | G-10 | Méta : contenu à débloquer, bonus permanents, niveaux de bâtiment permanents avec coffres (modèle Clash Royale) | rétention ; Léo accepte la progression verticale | ✅ |
 | G-11 | 4 factions (Couronne, Nains, Elfes, Nécropole), environ 12 bâtiments chacune, plus des neutres | variété de builds, rejouabilité | ✅ |
-| G-12 | Fusion de doublons (niveaux 2 et 3) en plus des évolutions par recette | donne de la valeur à la réserve et des choix en boutique | 🟡 |
+| G-12 | Fusion de doublons (niveaux 2 et 3) en plus des évolutions par recette ; les multiplicateurs par niveau sont fixés par la session équilibrage | donne de la valeur à la réserve et des choix en boutique ; garde les Communs utiles en fin de run | ✅ |
 | G-13 | Solo d'abord (adversaires générés), asynchrone ensuite (ghosts), 1v1 en direct plus tard | réduit le périmètre du MVP | ✅ |
 
 ## Technique
@@ -32,7 +32,7 @@ Format : ID · décision · raison · statut (✅ actée, 🟡 proposée, à con
 | D-06 | Assets 3D : image trois-quarts face (Z-Image Turbo) → TRELLIS.2 → gltf-transform (≈ 1 Mo/GLB) | meilleure qualité constatée ; Pixal3D déformait les modèles depuis la vue isométrique | ✅ |
 | D-07 | Reliques en icônes 2D, pas en 3D | affichées dans l'interface seulement | ✅ |
 | D-08 | Caméra orthographique | lisibilité de la grille | ✅ |
-| D-09 | Mobile : navigateur et PWA d'abord ; une app Expo (comme Lucko) seulement si les stores deviennent un objectif | un seul client à maintenir au départ | 🟡 |
+| D-09 | Mobile : navigateur et PWA d'abord ; si les stores deviennent un objectif, emballer le client web avec Capacitor (pas Expo) | un seul client à maintenir ; Capacitor réutilise tel quel le plateau Three.js et l'interface DOM, alors qu'Expo imposerait de refaire l'interface en composants natifs | ✅ |
 
 ## Abandonné (pour mémoire)
 - Sprites 2D isométriques ou de face assemblés : murs en diagonale, éclairage incohérent à la rotation.
