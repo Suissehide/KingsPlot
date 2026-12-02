@@ -14,6 +14,7 @@
     "check:fix": "biome check --write .",
     "lint:ci": "biome ci .",
     "data:build": "pnpm --filter @kingsplot/data data:build",
+    "data:check": "pnpm --filter @kingsplot/data data:check",
     "balance": "pnpm --filter @kingsplot/balance balance",
     "prepare": "lefthook install || exit 0"
   },
