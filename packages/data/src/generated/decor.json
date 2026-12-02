@@ -1,0 +1,162 @@
+[
+  {
+    "id": "A01",
+    "name": "Statue",
+    "effectText": "Début de combat : +1 Moral aux Militaires adjacents.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "military"
+  },
+  {
+    "id": "A02",
+    "name": "Oak Tree",
+    "effectText": "+2 PV max par Habitat adjacent.",
+    "price": 1,
+    "rarity": "common",
+    "affects": "housing"
+  },
+  {
+    "id": "A03",
+    "name": "Barrels",
+    "effectText": "+0,1 Nourriture/s.",
+    "price": 1,
+    "rarity": "common",
+    "affects": "food"
+  },
+  {
+    "id": "A04",
+    "name": "Weapon Rack",
+    "effectText": "Militaires adjacents : +1 dégât.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "military"
+  },
+  {
+    "id": "A05",
+    "name": "Fountain",
+    "effectText": "Sacrés adjacents : +1 soin.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "holy"
+  },
+  {
+    "id": "A06",
+    "name": "Rune Lantern",
+    "effectText": "Arcanes adjacents : −5 % de cooldown.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "arcane"
+  },
+  {
+    "id": "A07",
+    "name": "Flower Garden",
+    "effectText": "+0,1 Or/s si au moins 2 Habitats adjacents.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "housing"
+  },
+  {
+    "id": "A08",
+    "name": "Banner",
+    "effectText": "Début de combat : +1 Moral aux bâtiments adjacents.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "all"
+  },
+  {
+    "id": "A09",
+    "name": "Wishing Well",
+    "effectText": "Toutes les 5 s : 20 % de chance de gagner 3 Or.",
+    "price": 3,
+    "rarity": "rare",
+    "affects": "economy"
+  },
+  {
+    "id": "A10",
+    "name": "Training Dummy",
+    "effectText": "Militaires adjacents : −5 % de cooldown.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "military"
+  },
+  {
+    "id": "A11",
+    "name": "Hay Cart",
+    "effectText": "+0,1 Nourriture/s ; Écuries adjacentes −10 % de cooldown.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "food"
+  },
+  {
+    "id": "A12",
+    "name": "Woodpile",
+    "effectText": "+0,1 Bois/s ; Défenses adjacentes +1 Armure au début du combat.",
+    "price": 1,
+    "rarity": "common",
+    "affects": "defense"
+  },
+  {
+    "id": "A13",
+    "name": "Runestone",
+    "effectText": "Arcanes adjacents : +1 dégât magique.",
+    "price": 3,
+    "rarity": "rare",
+    "affects": "arcane"
+  },
+  {
+    "id": "A14",
+    "name": "Beehive",
+    "effectText": "Fermes adjacentes : +0,1 Nourriture/s.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "food"
+  },
+  {
+    "id": "A15",
+    "name": "Campfire",
+    "effectText": "Début de combat : soigne 2 PV par Militaire adjacent.",
+    "price": 2,
+    "rarity": "common",
+    "affects": "military"
+  },
+  {
+    "id": "A16",
+    "name": "Scarecrow",
+    "effectText": "+0,2 Nourriture/s s'il touche au moins 2 Fermes.",
+    "price": 1,
+    "rarity": "common",
+    "affects": "food"
+  },
+  {
+    "id": "A17",
+    "name": "Pillory",
+    "effectText": "Début de combat : applique 1 Siège à l'ennemi.",
+    "price": 2,
+    "rarity": "rare",
+    "affects": "defense"
+  },
+  {
+    "id": "A18",
+    "name": "Votive Altar",
+    "effectText": "Sacrés adjacents : −10 % de cooldown.",
+    "price": 3,
+    "rarity": "rare",
+    "affects": "holy"
+  },
+  {
+    "id": "A19",
+    "name": "Boulder",
+    "effectText": "Gratuit. +0,1 Pierre/s. Bloque une case.",
+    "price": 0,
+    "rarity": "common",
+    "affects": "defense"
+  },
+  {
+    "id": "A20",
+    "name": "Market Stall",
+    "effectText": "Commerces adjacents : +0,1 Or/s chacun.",
+    "price": 3,
+    "rarity": "rare",
+    "affects": "commerce"
+  }
+]

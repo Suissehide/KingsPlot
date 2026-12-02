@@ -27,6 +27,9 @@ jobs:
       - name: Biome (lint + format)
         run: pnpm lint:ci
 
+      - name: Données à jour (xlsx → JSON)
+        run: pnpm data:check
+
       - name: Typecheck
         run: pnpm typecheck
 
