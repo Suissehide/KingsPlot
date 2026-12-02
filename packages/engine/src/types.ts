@@ -24,7 +24,7 @@ export type Tag = (typeof TAGS)[number]
 
 export type Trigger = 'active' | 'passive' | 'combatStart' | 'production' | 'roundEnd'
 
-export type ShapeId = '1x1' | '2x1' | '1x2' | '3x1' | '1x3' | '2x2' | '3x2' | 'L'
+export type ShapeId = '1x1' | '2x1' | '1x2' | '3x1' | '1x3' | '2x2' | '3x2' | '3x3' | 'L'
 
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary'
 

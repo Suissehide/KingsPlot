@@ -25,6 +25,7 @@ const SHAPE_CELLS: Record<ShapeId, readonly Cell[]> = {
   '1x3': rect(1, 3),
   '2x2': rect(2, 2),
   '3x2': rect(3, 2),
+  '3x3': rect(3, 3),
   L: [
     { x: 0, y: 0 },
     { x: 0, y: 1 },
@@ -79,6 +80,10 @@ export interface Placement {
   buildingId: string
   origin: Cell
   rotation: Rotation
+  /** Niveau de fusion (1 à 3, G-12) ; 1 par défaut. */
+  level?: number
+  /** Niveau permanent de la méta (1 à 10) ; 1 par défaut. */
+  permanentLevel?: number
 }
 
 export interface PlacedFootprint extends Placement {
