@@ -1,5 +1,5 @@
 import { EFFECTS } from '../effects/library.js'
-import { type Action, type EffectLibrary, STATUSES, type Status } from '../effects/types.js'
+import { type EffectLibrary, NEGATIVE_STATUSES, STATUSES, type Status } from '../effects/types.js'
 import type { Placement } from '../grid/grid.js'
 import { Rng } from '../rng/rng.js'
 import { type CombatRules, DEFAULT_RULES } from '../rules.js'
@@ -7,7 +7,9 @@ import {
   type ActiveStats,
   computeKingdom,
   type DefLookup,
+  type KingdomDefense,
   type KingdomSetup,
+  type RuntimeAction,
 } from '../stats/stats.js'
 import { RESOURCES, type Resource } from '../types.js'
 import type { CombatEvent, KingdomSnapshot, Side } from './events.js'
@@ -40,6 +42,10 @@ export interface CombatResult {
 interface BuildingState {
   stats: ActiveStats
   progressMs: number
+  /** L'attaque précédente a raté (bonus de précision `missAccuracy`). */
+  missed: boolean
+  /** A déjà touché pendant ce combat (`firstHitCrits`). */
+  hasHit: boolean
 }
 
 interface KingdomState {
@@ -56,6 +62,27 @@ interface KingdomState {
   statuses: Record<Status, number>
   stunMs: number
   buildings: BuildingState[]
+  byUid: Map<string, BuildingState>
+  defense: KingdomDefense
+  /** Reste fractionnaire des charges résistées, par statut (déterminisme sans arrondi). */
+  resistCarry: Record<Status, number>
+  /** Renforts en attente (Blood Altar) : le premier bâtiment visé qui touche les consomme. */
+  empowers: { uids: ReadonlySet<string>; amount: number }[]
+  onEnemyCrit: { uid: string; action: RuntimeAction }[]
+}
+
+interface Ctx {
+  self: KingdomState
+  enemy: KingdomState
+  uid: string
+  tick: number
+  rng: Rng
+  rules: CombatRules
+  events: CombatEvent[]
+  /** Bâtiment Actif source, absent pour une action de début de combat ou une réaction. */
+  building?: BuildingState
+  /** Dégâts infligés aux PV par la frappe en cours (vol de vie). */
+  hpDamage?: number
 }
 
 const other = (side: Side): Side => (side === 'A' ? 'B' : 'A')
@@ -86,7 +113,7 @@ export function simulateCombat(input: CombatInput): CombatResult {
   // Début de combat : les effets « Début de combat » (Passif déjà intégré aux stats).
   for (const side of ['A', 'B'] as const) {
     for (const { uid, action } of setup[side].combatStart) {
-      applyAction(action, k[side], k[other(side)], uid, tick, rules, events)
+      applyAction(action, { self: k[side], enemy: k[other(side)], uid, tick, rng, rules, events })
     }
   }
   events.push({ type: 'combatStart', tick: 0, kingdoms: snap() })
@@ -125,7 +152,7 @@ export function simulateCombat(input: CombatInput): CombatResult {
       for (const b of self.buildings) {
         if (b.progressMs < b.stats.cooldownMs) continue
         b.progressMs -= b.stats.cooldownMs
-        fire(b.stats, self, enemy, tick, rng, rules, events)
+        fire(b, { self, enemy, uid: b.stats.uid, tick, rng, rules, events, building: b })
       }
     }
 
@@ -155,13 +182,19 @@ function initKingdom(side: Side, setup: KingdomSetup, rules: CombatRules): Kingd
   const maxStock = {} as Record<Resource, number>
   const income = {} as Record<Resource, number>
   for (const r of RESOURCES) {
-    maxStock[r] = rules.maxStock * MILLI
+    maxStock[r] = Math.round((rules.maxStock + setup.maxStockBonus[r]) * MILLI)
     stock[r] = Math.min(maxStock[r], Math.round(rules.startingStock[r] * MILLI))
     income[r] = Math.round(
       ((setup.production[r] + rules.baseRegen[r]) * MILLI * rules.tickMs) / 1000,
     )
   }
   const statuses = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<Status, number>
+  const buildings: BuildingState[] = setup.actives.map((stats) => ({
+    stats,
+    progressMs: 0,
+    missed: false,
+    hasHit: false,
+  }))
   return {
     side,
     hp: setup.maxHp,
@@ -172,7 +205,12 @@ function initKingdom(side: Side, setup: KingdomSetup, rules: CombatRules): Kingd
     income,
     statuses,
     stunMs: 0,
-    buildings: setup.actives.map((stats) => ({ stats, progressMs: 0 })),
+    buildings,
+    byUid: new Map(buildings.map((b) => [b.stats.uid, b])),
+    defense: setup.defense,
+    resistCarry: Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<Status, number>,
+    empowers: [],
+    onEnemyCrit: setup.onEnemyCrit,
   }
 }
 
@@ -220,55 +258,76 @@ function decay(
 }
 
 /** Déclenchement d'un bâtiment Actif : paiement, actions, attaque. */
-function fire(
-  b: ActiveStats,
-  self: KingdomState,
-  enemy: KingdomState,
-  tick: number,
-  rng: Rng,
-  rules: CombatRules,
-  events: CombatEvent[],
-): void {
+function fire(b: BuildingState, ctx: Ctx): void {
+  const { self, tick, events } = ctx
+  const stats = b.stats
   // 1. Paiement : toutes les ressources ou rien (G-07).
-  const missing = b.costs.filter((c) => self.stock[c.resource] < c.amount * MILLI)
+  const missing = stats.costs.filter((c) => self.stock[c.resource] < c.amount * MILLI)
   if (missing.length > 0) {
     events.push({
       type: 'skipped',
       tick,
       side: self.side,
-      uid: b.uid,
+      uid: stats.uid,
       missing: missing.map((c) => c.resource),
     })
     return
   }
-  for (const c of b.costs) self.stock[c.resource] -= c.amount * MILLI
-  events.push({ type: 'trigger', tick, side: self.side, uid: b.uid })
+  for (const c of stats.costs) self.stock[c.resource] -= c.amount * MILLI
+  events.push({ type: 'trigger', tick, side: self.side, uid: stats.uid })
 
-  for (const action of b.onTrigger) applyAction(action, self, enemy, b.uid, tick, rules, events)
+  for (const action of stats.onTrigger) applyAction(action, ctx)
 
   // 2. Attaque.
-  const atk = b.attack
+  if (stats.attack !== null) attack(b, ctx, true)
+}
+
+function attack(b: BuildingState, ctx: Ctx, primary: boolean): void {
+  const { self, enemy, tick, rng, rules, events } = ctx
+  const stats = b.stats
+  const atk = stats.attack
   if (atk === null) return
+
+  const smoke = atk.ignoreSmoke ? 0 : rules.smokeAccuracy * self.statuses.smoke
+  const missBonus = b.missed ? atk.missAccuracy : 0
   const accuracy = atk.magic
     ? 1
-    : clamp01(
-        atk.accuracy +
-          rules.vigilanceAccuracy * self.statuses.vigilance -
-          rules.smokeAccuracy * self.statuses.smoke,
-      )
+    : clamp01(atk.accuracy + missBonus + rules.vigilanceAccuracy * self.statuses.vigilance - smoke)
   if (!rng.chance(accuracy)) {
-    events.push({ type: 'miss', tick, side: self.side, uid: b.uid })
+    b.missed = true
+    events.push({ type: 'miss', tick, side: self.side, uid: stats.uid })
+    if (primary) for (const action of stats.onMiss) applyAction(action, ctx)
     return
   }
+  b.missed = false
+
   const roll = rng.int(atk.damageMin, atk.damageMax)
-  // Les dégâts magiques ne critiquent pas (Starlight Spire lèvera cette règle, M4).
-  const crit = !atk.magic && rng.chance(clamp01(atk.critChance))
+  let critChance = atk.critChance
+  for (const c of atk.critVsStatus) if (enemy.statuses[c.status] > 0) critChance += c.value
+  // Les dégâts magiques ne critiquent pas, sauf sous Starlight Spire (`magicCanCrit`).
+  const canCrit = !atk.magic || atk.magicCanCrit
+  const crit = canCrit && ((atk.firstHitCrits && !b.hasHit) || rng.chance(clamp01(critChance)))
+  b.hasHit = true
+
+  let flat = atk.damageFlat
+  for (const d of atk.damagePerEnemyStatus) flat += d.value * enemy.statuses[d.status]
+  const empower = self.empowers.findIndex((e) => e.uids.has(stats.uid))
+  if (empower >= 0) {
+    flat += self.empowers[empower]?.amount ?? 0
+    self.empowers.splice(empower, 1)
+  }
+
   const multiplier =
-    (1 + atk.damagePct + rules.moraleDamage * self.statuses.morale) *
-    (crit ? rules.critMultiplier : 1)
-  const damage = Math.max(0, Math.round((roll + atk.damageFlat) * multiplier))
-  const bypass = atk.magic || atk.ignoreArmor
-  const absorbed = bypass ? 0 : Math.min(enemy.armor, damage)
+    (1 +
+      atk.damagePct +
+      (atk.magic ? atk.magicDamagePct : 0) +
+      rules.moraleDamage * self.statuses.morale) *
+    (crit ? rules.critMultiplier + atk.critMultiplierBonus : 1)
+  const raw = Math.max(0, Math.round((roll + flat) * multiplier))
+  const damage = Math.max(0, raw - enemy.defense.incomingDamageFlat)
+  const bypass = atk.ignoreArmor || (atk.magic && !enemy.defense.armorBlocksMagic)
+  const usableArmor = bypass ? 0 : Math.floor(enemy.armor * (1 - atk.armorPierce))
+  const absorbed = Math.min(usableArmor, damage)
   enemy.armor -= absorbed
   const hpDamage = Math.min(enemy.hp, damage - absorbed)
   enemy.hp -= hpDamage
@@ -276,7 +335,7 @@ function fire(
     type: 'hit',
     tick,
     side: self.side,
-    uid: b.uid,
+    uid: stats.uid,
     crit,
     magic: atk.magic,
     damage,
@@ -284,34 +343,76 @@ function fire(
     hpDamage,
   })
 
-  // 3. Effets « à chaque frappe ».
-  for (const action of b.onHit) applyAction(action, self, enemy, b.uid, tick, rules, events)
+  // 3. Effets « à chaque frappe », puis sur critique.
+  const hitCtx = { ...ctx, hpDamage }
+  for (const action of stats.onHit) applyAction(action, hitCtx)
+  if (crit) {
+    if (primary) for (const action of stats.onCrit) applyAction(action, hitCtx)
+    for (const r of enemy.onEnemyCrit) {
+      applyAction(r.action, { ...ctx, self: enemy, enemy: self, uid: r.uid, building: undefined })
+    }
+  }
 }
 
-function applyAction(
-  action: Action,
-  self: KingdomState,
-  enemy: KingdomState,
-  uid: string,
-  tick: number,
-  rules: CombatRules,
-  events: CombatEvent[],
+function addStatus(
+  target: KingdomState,
+  status: Status,
+  amount: number,
+  fromEnemy: boolean,
+  ctx: Ctx,
 ): void {
+  const { rules, events, tick, uid } = ctx
+  let applied = amount
+  const resist = fromEnemy ? target.defense.statusResist[status] : 0
+  if (resist > 0) {
+    target.resistCarry[status] += amount * (1 - resist)
+    applied = Math.floor(target.resistCarry[status] + 1e-9)
+    target.resistCarry[status] -= applied
+  }
+  const cap = status === 'siege' ? rules.siegeMaxStacks : Number.POSITIVE_INFINITY
+  const before = target.statuses[status]
+  target.statuses[status] = Math.min(cap, before + applied)
+  events.push({
+    type: 'status',
+    tick,
+    side: target.side,
+    uid,
+    status,
+    delta: target.statuses[status] - before,
+    total: target.statuses[status],
+  })
+}
+
+function gain(s: KingdomState, r: Resource, milli: number, ctx: Ctx): void {
+  const before = s.stock[r]
+  s.stock[r] = Math.max(0, Math.min(s.maxStock[r], before + milli))
+  const delta = s.stock[r] - before
+  if (delta !== 0) {
+    ctx.events.push({
+      type: 'resource',
+      tick: ctx.tick,
+      side: s.side,
+      uid: ctx.uid,
+      resource: r,
+      amount: delta / MILLI,
+    })
+  }
+}
+
+function heal(s: KingdomState, amount: number, ctx: Ctx): void {
+  const factor =
+    Math.max(0, 1 - ctx.rules.plagueHealing * s.statuses.plague) * (1 + s.defense.healingPct)
+  const healed = Math.min(s.maxHp - s.hp, Math.round(amount * factor))
+  s.hp += healed
+  ctx.events.push({ type: 'heal', tick: ctx.tick, side: s.side, uid: ctx.uid, amount: healed })
+}
+
+function applyAction(action: RuntimeAction, ctx: Ctx): void {
+  const { self, enemy, uid, tick, events } = ctx
   switch (action.type) {
     case 'applyStatus': {
       const target = action.target === 'self' ? self : enemy
-      const cap = action.status === 'siege' ? rules.siegeMaxStacks : Number.POSITIVE_INFINITY
-      const before = target.statuses[action.status]
-      target.statuses[action.status] = Math.min(cap, before + action.amount)
-      events.push({
-        type: 'status',
-        tick,
-        side: target.side,
-        uid,
-        status: action.status,
-        delta: target.statuses[action.status] - before,
-        total: target.statuses[action.status],
-      })
+      addStatus(target, action.status, action.amount, action.target === 'enemy', ctx)
       return
     }
     case 'gainArmor': {
@@ -320,13 +421,12 @@ function applyAction(
       events.push({ type: 'armor', tick, side: self.side, uid, amount })
       return
     }
-    case 'heal': {
-      const factor = Math.max(0, 1 - rules.plagueHealing * self.statuses.plague)
-      const amount = Math.min(self.maxHp - self.hp, Math.round(action.amount * factor))
-      self.hp += amount
-      events.push({ type: 'heal', tick, side: self.side, uid, amount })
+    case 'heal':
+      heal(self, action.amount, ctx)
       return
-    }
+    case 'lifesteal':
+      heal(self, (ctx.hpDamage ?? 0) * action.pct, ctx)
+      return
     case 'stealResource': {
       const taken = Math.min(enemy.stock[action.resource], action.amount * MILLI)
       enemy.stock[action.resource] -= taken
@@ -335,6 +435,89 @@ function applyAction(
       events.push({ type: 'steal', tick, side: self.side, uid, resource: r, amount: taken / MILLI })
       return
     }
+    case 'gainResource':
+      gain(self, action.resource, Math.round(action.amount * MILLI), ctx)
+      return
+    case 'gainResourcePct':
+      gain(self, action.resource, Math.floor(self.stock[action.resource] * action.pct), ctx)
+      return
+    case 'exchange': {
+      // Plus abondante et plus rare, départagées par l'ordre des ressources.
+      let most: Resource = RESOURCES[0]
+      let least: Resource = RESOURCES[0]
+      for (const r of RESOURCES) {
+        if (self.stock[r] > self.stock[most]) most = r
+        if (self.stock[r] < self.stock[least]) least = r
+      }
+      if (most === least) return
+      const room = self.maxStock[least] - self.stock[least]
+      const moved = Math.min(self.stock[most], action.amount * MILLI, room)
+      if (moved <= 0) return
+      gain(self, most, -moved, ctx)
+      gain(self, least, moved, ctx)
+      return
+    }
+    case 'cleanse': {
+      let status: Status | undefined
+      if (action.status === 'negative') {
+        for (const s of NEGATIVE_STATUSES) {
+          if (
+            self.statuses[s] > 0 &&
+            (status === undefined || self.statuses[s] > self.statuses[status])
+          )
+            status = s
+        }
+      } else status = action.status
+      if (status === undefined || self.statuses[status] <= 0) return
+      const removed =
+        action.charges === 'all'
+          ? self.statuses[status]
+          : Math.min(self.statuses[status], action.charges)
+      self.statuses[status] -= removed
+      events.push({
+        type: 'status',
+        tick,
+        side: self.side,
+        uid,
+        status,
+        delta: -removed,
+        total: self.statuses[status],
+      })
+      return
+    }
+    case 'chance': {
+      const branch = ctx.rng.chance(action.p) ? action.success : action.failure
+      for (const a of branch) applyAction(a, ctx)
+      return
+    }
+    case 'stun':
+      enemy.stunMs = Math.max(enemy.stunMs, action.ms)
+      events.push({ type: 'stun', tick, side: enemy.side, uid, ms: action.ms })
+      return
+    case 'sacrifice': {
+      const amount = Math.min(self.hp, action.amount)
+      self.hp -= amount
+      events.push({ type: 'sacrifice', tick, side: self.side, uid, amount })
+      return
+    }
+    case 'empower':
+      if (action.uids.length > 0)
+        self.empowers.push({ uids: new Set(action.uids), amount: action.amount })
+      return
+    case 'triggerBuildings':
+      for (const target of action.uids) {
+        const b = self.byUid.get(target)
+        if (b) b.progressMs = Math.max(b.progressMs, b.stats.cooldownMs)
+      }
+      return
+    case 'refundCooldown':
+      if (ctx.building) {
+        ctx.building.progressMs += Math.round(ctx.building.stats.cooldownMs * action.fraction)
+      }
+      return
+    case 'extraAttack':
+      if (ctx.building) attack(ctx.building, ctx, false)
+      return
   }
 }
 

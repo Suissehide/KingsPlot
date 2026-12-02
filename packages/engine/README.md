@@ -40,9 +40,13 @@ Le moteur ne lit pas le tableur : il reçoit les `BuildingDef` (un `Building` de
 
 Les stocks sont tenus en millièmes d'unité (entiers) pour éviter toute dérive des flottants.
 
-## Couverture M1
+## Couverture
 
-22 bâtiments : Farm, House, Well, Mine, Archery Tower, Barracks, Blacksmith, Stable, Mercenary Camp, Ballista Tower, Bastion, Rampart, Keep, Chapel, Wizard Tower, Sawmill, Belfry, Rune Battery, Bone Pit, Lookout Post, Smoke Pit, Raiders' Camp. Un bâtiment absent de la bibliothèque lève une erreur explicite.
+Les 113 bâtiments du tableur sont dans la bibliothèque d'effets. Un bâtiment absent lèverait une erreur explicite (test « couvre tous les bâtiments du tableur »).
+
+Effets de run, sans rôle en combat, déclarés vides en attendant la boucle de run (M2) : Royal Market Hall (reroll gratuit), Royal Workshop (coût en Sceaux), Moon Spring et Elven Gardens (croissance des Bosquets), corruption du Graveyard. En combat, un Bosquet compte pour une case ; les parcelles (Woodland du Lumber Camp) arrivent avec M2.
+
+Mécaniques disponibles pour la bibliothèque, en plus des auras, modificateurs et actions de M1 : bâtiment inactif sous condition (`requires`), écho des effets passifs du bâtiment du dessus (`echo`, Obelisk), bonus de production en %, stock max, défenses du royaume (dégâts reçus, résistance à un statut, soins reçus, Armure contre la magie), réactions sur critique, raté et critique ennemi, retrait de statut, conversion et échange de ressources, tirage, étourdissement, vol de vie, sacrifice et renfort, déclenchement immédiat de voisins, récupération de cooldown, seconde attaque, Armure ignorée en partie.
 
 ## Choix provisoires (à confirmer)
 
@@ -50,7 +54,13 @@ Les stocks sont tenus en millièmes d'unité (entiers) pour éviter toute dériv
 - **« À chaque frappe » = seulement quand l'attaque touche.** Un tir raté ne pose ni Siège ni Brûlure.
 - **Soin et Armure du tableur** : à chaque frappe pour un bâtiment qui attaque, à chaque déclenchement sinon ; Armure d'un bâtiment « Début de combat » donnée au lancement.
 - **La Brûlure ignore l'Armure.**
-- **Les dégâts magiques ne critiquent pas** (Starlight Spire, M4, lèvera la règle).
+- **Les dégâts magiques ne critiquent pas**, sauf à portée d'une Starlight Spire.
+- **« Tours »** = bâtiments dont le nom finit par Tower (`TOWERS`) : le tableur n'a pas de tag Tour.
+- **Moral « aux Militaires … »** (Tavern, Herald's Stand, Dwarven Brewery) : le Moral étant un statut du royaume, le bonus est donné une fois s'il y a au moins un Militaire dans la zone.
+- **« Retire 1 statut négatif »** (Cathedral, Courthouse) : retire toutes les charges du statut négatif le plus chargé (Brûlure, Peste, Siège, Fumée). « Retire 1 Peste / 1 Brûlure » retire une charge.
+- **Résistance à un statut** (Moat, Infirmary) : la fraction résistée s'accumule, une charge sur deux passe avec −50 %.
+- **Blood Altar** : le renfort est consommé par la première frappe qui touche d'un Militaire adjacent.
+- **Lich Tower** : le vol de vie s'ajoute au soin de 8 de la colonne Soin du tableur (à arbitrer).
 - **Moral, Vigilance, Fumée, Peste, Siège et Ferveur sont des statuts du royaume.** Seuls la Brûlure et le Moral décroissent (le GDD ne donne pas de décroissance pour les autres).
 - **Les réductions de cooldown s'additionnent**, avec un plancher à 20 % du cooldown de base.
 - Les constantes de `DEFAULT_RULES` (stocks de départ, stock max, régénération, coefficients des statuts) viennent du texte du GDD et de l'onglet Légende ; elles ne sont pas encore compilées par `@kingsplot/data`.
