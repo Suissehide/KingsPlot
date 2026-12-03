@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from 'next'
+import { Alegreya_Sans, Alegreya_SC } from 'next/font/google'
 import type { ReactNode } from 'react'
+import '../styles/tokens.css'
 import './globals.css'
+
+// Polices du design (docs/DESIGN.md §3) : Alegreya SC pour les titres et chiffres, Alegreya Sans pour le texte
+const display = Alegreya_SC({ weight: '700', subsets: ['latin'], variable: '--font-display' })
+const body = Alegreya_Sans({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-body' })
 
 export const metadata: Metadata = {
   title: 'KingsPlot',
@@ -10,12 +16,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#1f2a1d',
+  themeColor: '#4e6b2e',
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={`${display.variable} ${body.variable}`}>
       <body>{children}</body>
     </html>
   )

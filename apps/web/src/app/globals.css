@@ -1,9 +1,9 @@
+/* Les jetons --kp-* viennent de styles/tokens.css (copie de design/ui/tokens.css). */
 :root {
-  --bg: #1f2a1d;
-  --fg: #f3ead3;
-  --muted: #b9ae92;
-  --accent: #d9a441;
-  color-scheme: dark;
+  /* Polices chargées par next/font : on garde les familles de repli des jetons */
+  --kp-font-display: var(--font-display), "Alegreya SC", Georgia, serif;
+  --kp-font-body: var(--font-body), "Alegreya Sans", system-ui, sans-serif;
+  color-scheme: light;
 }
 
 * {
@@ -14,24 +14,32 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--kp-color-world-forest);
+  color: var(--kp-color-ui-text-on-map);
+  font-family: var(--kp-font-body);
+  font-size: var(--kp-font-size-body);
 }
 
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 4rem 1rem;
+button,
+input {
+  font: inherit;
+  color: inherit;
 }
 
-h1 {
-  font-size: 2.5rem;
-  margin: 0 0 0.5rem;
-  color: var(--accent);
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--kp-color-ui-brass-light);
+  outline-offset: 2px;
 }
 
-p {
-  color: var(--muted);
-  line-height: 1.6;
+a {
+  color: var(--kp-color-ui-brass-light);
+}
+
+kbd {
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 0.25rem;
+  font-size: 0.8em;
 }
