@@ -1,0 +1,544 @@
+import { generateOpponent, type Opponent } from '../ai/opponent.js'
+import { type CombatResult, simulateCombat } from '../combat/simulate.js'
+import { EFFECTS } from '../effects/library.js'
+import { RELICS, relicCombatEffects, relicSupported } from '../effects/relics.js'
+import type { GlobalEffect } from '../effects/types.js'
+import { type Cell, footprint, inBounds, type Placement, type Rotation } from '../grid/grid.js'
+import { Rng } from '../rng/rng.js'
+import type { CombatRules } from '../rules.js'
+import type { DefLookup } from '../stats/stats.js'
+import { RESOURCES } from '../types.js'
+import { META_RULES } from './meta.js'
+import { income, RUN_RULES, type RunRules } from './rules.js'
+import { deriveSeed, pickByRarity, rarityWeights, rerollCost, rollOffers } from './shop.js'
+import type {
+  CatalogBuilding,
+  CatalogPlot,
+  OwnedBuilding,
+  PlacedBuilding,
+  PlacedPlot,
+  PlayableFaction,
+  RunCatalog,
+  RunMeta,
+  RunState,
+} from './types.js'
+
+export interface RunContext {
+  catalog: RunCatalog
+  meta: RunMeta
+  rules?: RunRules
+}
+
+export type RunOutcome = { ok: true; state: RunState } | { ok: false; reason: RunError }
+
+export type RunError =
+  | 'notEnoughSeals'
+  | 'soldOut'
+  | 'outOfBounds'
+  | 'notOnPlot'
+  | 'overlap'
+  | 'reserveFull'
+  | 'cannotMerge'
+  | 'unknown'
+  | 'plotNotEmpty'
+  | 'plotLocked'
+  | 'wrongPhase'
+
+/** Où va un bâtiment acheté ou déplacé. */
+export type Destination =
+  | { to: 'board'; origin: Cell; rotation: Rotation }
+  | { to: 'reserve' }
+  | { to: 'merge'; targetUid: string }
+
+const STARTING_PLOT = 'P00'
+
+const rulesOf = (ctx: RunContext) => ctx.rules ?? RUN_RULES
+const fail = (reason: RunError): RunOutcome => ({ ok: false, reason })
+const done = (state: RunState): RunOutcome => ({ ok: true, state })
+
+function buildingOf(ctx: RunContext, id: string): CatalogBuilding {
+  const b = ctx.catalog.buildings.find((x) => x.id === id)
+  if (!b) throw new Error(`Bâtiment inconnu : ${id}`)
+  return b
+}
+
+function plotOf(ctx: RunContext, id: string): CatalogPlot {
+  const p = ctx.catalog.plots.find((x) => x.id === id)
+  if (!p) throw new Error(`Parcelle inconnue : ${id}`)
+  return p
+}
+
+const key = (c: Cell) => `${c.x},${c.y}`
+
+/** Cases constructibles : celles couvertes par une parcelle. */
+export function plotCells(state: RunState, ctx: RunContext): Set<string> {
+  const cells = new Set<string>()
+  for (const p of state.plots) {
+    for (const c of footprint(plotOf(ctx, p.plotId).shape, p.origin, p.rotation)) cells.add(key(c))
+  }
+  return cells
+}
+
+export function buildingCells(
+  ctx: RunContext,
+  b: Pick<PlacedBuilding, 'buildingId' | 'origin' | 'rotation'>,
+): Cell[] {
+  return footprint(buildingOf(ctx, b.buildingId).shape, b.origin, b.rotation)
+}
+
+/** Peut-on poser `buildingId` ici (en ignorant le bâtiment `ignoreUid`) ? */
+export function canPlace(
+  state: RunState,
+  ctx: RunContext,
+  buildingId: string,
+  origin: Cell,
+  rotation: Rotation,
+  ignoreUid?: string,
+): RunError | null {
+  const cells = footprint(buildingOf(ctx, buildingId).shape, origin, rotation)
+  if (!cells.every(inBounds)) return 'outOfBounds'
+  const buildable = plotCells(state, ctx)
+  if (!cells.every((c) => buildable.has(key(c)))) return 'notOnPlot'
+  const taken = new Set<string>()
+  for (const b of state.buildings) {
+    if (b.uid === ignoreUid) continue
+    for (const c of buildingCells(ctx, b)) taken.add(key(c))
+  }
+  if (cells.some((c) => taken.has(key(c)))) return 'overlap'
+  return null
+}
+
+/** Peut-on poser la parcelle ici (en ignorant la parcelle `ignoreUid`) ? */
+export function canPlacePlot(
+  state: RunState,
+  ctx: RunContext,
+  plotId: string,
+  origin: Cell,
+  rotation: Rotation,
+  ignoreUid?: string,
+): RunError | null {
+  const cells = footprint(plotOf(ctx, plotId).shape, origin, rotation)
+  if (!cells.every(inBounds)) return 'outOfBounds'
+  const taken = new Set<string>()
+  for (const p of state.plots) {
+    if (p.uid === ignoreUid) continue
+    for (const c of footprint(plotOf(ctx, p.plotId).shape, p.origin, p.rotation)) taken.add(key(c))
+  }
+  if (cells.some((c) => taken.has(key(c)))) return 'overlap'
+  return null
+}
+
+function rng(state: RunState, ...tag: (string | number)[]): Rng {
+  return new Rng(deriveSeed(state.seed, state.round, ...tag))
+}
+
+/**
+ * Tire la caravane. `keep` : garder les offres épinglées ; `unpin` : elles perdent leur
+ * épingle (nouvelle manche : une réservation vaut pour une manche).
+ */
+function roll(state: RunState, ctx: RunContext, keep: boolean, unpin = false): RunState {
+  const shop = rollOffers({
+    rules: rulesOf(ctx),
+    catalog: ctx.catalog,
+    meta: ctx.meta,
+    faction: state.faction,
+    round: state.round,
+    relics: state.relics,
+    kept: keep ? state.shop : [],
+    rng: rng(state, 'shop', state.shopRolls),
+  })
+  return {
+    ...state,
+    shop: unpin ? shop.map((o) => ({ ...o, pinned: false })) : shop,
+    shopRolls: state.shopRolls + 1,
+  }
+}
+
+export interface NewRunInput {
+  seed: number
+  faction: PlayableFaction
+}
+
+/** Nouvelle run : Village Square au centre, Sceaux de départ, caravane de la manche 1. */
+export function createRun(input: NewRunInput, ctx: RunContext): RunState {
+  const rules = rulesOf(ctx)
+  const bonus = (id: string) => ctx.meta.bonuses[id] ?? 0
+  const square = plotOf(ctx, STARTING_PLOT)
+  const [w, h] = square.shape.split('x').map(Number)
+  const state: RunState = {
+    version: 1,
+    seed: input.seed >>> 0,
+    faction: input.faction,
+    phase: 'shop',
+    round: 1,
+    seals: rules.startingSeals + bonus('seals') * META_RULES.bonuses.seals.perRank,
+    lives: rules.lives + bonus('lives') * META_RULES.bonuses.lives.perRank,
+    wins: 0,
+    losses: 0,
+    relics: [],
+    plots: [
+      {
+        uid: 'P-0',
+        plotId: STARTING_PLOT,
+        origin: { x: Math.floor((9 - (w ?? 3)) / 2), y: Math.floor((6 - (h ?? 2)) / 2) },
+        rotation: 0,
+      },
+    ],
+    buildings: [],
+    reserve: [],
+    reserveSlots: rules.reserveSlots + bonus('reserve') * META_RULES.bonuses.reserve.perRank,
+    shop: [],
+    rerolls: 0,
+    shopRolls: 0,
+    rebirthUsed: false,
+    nextUid: 1,
+    relicChoices: [],
+    history: [],
+    damageByBuilding: {},
+    outcome: null,
+  }
+  return roll(state, ctx, false)
+}
+
+export function reroll(state: RunState, ctx: RunContext): RunOutcome {
+  if (state.phase !== 'shop') return fail('wrongPhase')
+  const cost = rerollCost(rulesOf(ctx), state.rerolls, state.relics)
+  if (state.seals < cost) return fail('notEnoughSeals')
+  return done(roll({ ...state, seals: state.seals - cost, rerolls: state.rerolls + 1 }, ctx, true))
+}
+
+/** Épingle (réserve l'offre pour la manche suivante) ou désépingle. */
+export function togglePin(state: RunState, ctx: RunContext, index: number): RunOutcome {
+  const offer = state.shop[index]
+  if (!offer || offer.sold) return fail('soldOut')
+  const cost = rulesOf(ctx).pinCost
+  if (!offer.pinned && state.seals < cost) return fail('notEnoughSeals')
+  const shop = state.shop.map((o, i) => (i === index ? { ...o, pinned: !o.pinned } : o))
+  // Désépingler ne rembourse pas.
+  return done({ ...state, shop, seals: offer.pinned ? state.seals : state.seals - cost })
+}
+
+function nextUid(state: RunState, prefix: string): [string, RunState] {
+  return [`${prefix}-${state.nextUid}`, { ...state, nextUid: state.nextUid + 1 }]
+}
+
+function find(state: RunState, uid: string): OwnedBuilding | undefined {
+  return state.buildings.find((b) => b.uid === uid) ?? state.reserve.find((b) => b.uid === uid)
+}
+
+function withoutBuilding(state: RunState, uid: string): RunState {
+  return {
+    ...state,
+    buildings: state.buildings.filter((b) => b.uid !== uid),
+    reserve: state.reserve.filter((b) => b.uid !== uid),
+  }
+}
+
+function levelUp(state: RunState, targetUid: string): RunState {
+  const up = <T extends OwnedBuilding>(b: T): T =>
+    b.uid === targetUid ? { ...b, level: b.level + 1 } : b
+  return { ...state, buildings: state.buildings.map(up), reserve: state.reserve.map(up) }
+}
+
+/** Ajoute (ou déplace) un bâtiment à une destination. `owned.uid` doit déjà être retiré. */
+function put(
+  state: RunState,
+  ctx: RunContext,
+  owned: OwnedBuilding,
+  dest: Destination,
+): RunOutcome {
+  const rules = rulesOf(ctx)
+  switch (dest.to) {
+    case 'board': {
+      const error = canPlace(state, ctx, owned.buildingId, dest.origin, dest.rotation, owned.uid)
+      if (error) return fail(error)
+      const placed: PlacedBuilding = { ...owned, origin: dest.origin, rotation: dest.rotation }
+      return done({ ...state, buildings: [...state.buildings, placed] })
+    }
+    case 'reserve':
+      if (state.reserve.length >= state.reserveSlots) return fail('reserveFull')
+      return done({
+        ...state,
+        reserve: [
+          ...state.reserve,
+          { uid: owned.uid, buildingId: owned.buildingId, level: owned.level },
+        ],
+      })
+    case 'merge': {
+      const target = find(state, dest.targetUid)
+      if (
+        !target ||
+        target.uid === owned.uid ||
+        target.buildingId !== owned.buildingId ||
+        target.level !== owned.level ||
+        target.level >= rules.maxLevel
+      ) {
+        return fail('cannotMerge')
+      }
+      return done(levelUp(state, target.uid))
+    }
+  }
+}
+
+/** Achète l'offre `index` et l'envoie à `dest` (une parcelle va forcément sur le plateau). */
+export function buy(
+  state: RunState,
+  ctx: RunContext,
+  index: number,
+  dest: Destination,
+): RunOutcome {
+  if (state.phase !== 'shop') return fail('wrongPhase')
+  const offer = state.shop[index]
+  if (!offer || offer.sold) return fail('soldOut')
+  if (state.seals < offer.price) return fail('notEnoughSeals')
+  const shop = state.shop.map((o, i) => (i === index ? { ...o, sold: true, pinned: false } : o))
+  const paid = { ...state, shop, seals: state.seals - offer.price }
+
+  if (offer.kind === 'plot') {
+    if (dest.to !== 'board') return fail('unknown')
+    const error = canPlacePlot(state, ctx, offer.id, dest.origin, dest.rotation)
+    if (error) return fail(error)
+    const [uid, next] = nextUid(paid, 'P')
+    const plot: PlacedPlot = { uid, plotId: offer.id, origin: dest.origin, rotation: dest.rotation }
+    return done({ ...next, plots: [...next.plots, plot] })
+  }
+  const [uid, next] = nextUid(paid, 'A')
+  return put(next, ctx, { uid, buildingId: offer.id, level: 1 }, dest)
+}
+
+/** Déplace un bâtiment possédé (plateau ou réserve) vers une destination. */
+export function move(state: RunState, ctx: RunContext, uid: string, dest: Destination): RunOutcome {
+  if (state.phase !== 'shop') return fail('wrongPhase')
+  const owned = find(state, uid)
+  if (!owned) return fail('unknown')
+  if (dest.to === 'reserve' && state.reserve.some((b) => b.uid === uid)) return done(state)
+  const rest = withoutBuilding(state, uid)
+  return put(rest, ctx, { uid, buildingId: owned.buildingId, level: owned.level }, dest)
+}
+
+/** Prix de revente : 50 % du prix d'achat par exemplaire fusionné. */
+export function sellValue(ctx: RunContext, owned: OwnedBuilding): number {
+  return Math.floor(buildingOf(ctx, owned.buildingId).price * owned.level * rulesOf(ctx).sellRatio)
+}
+
+export function sell(state: RunState, ctx: RunContext, uid: string): RunOutcome {
+  if (state.phase !== 'shop') return fail('wrongPhase')
+  const owned = find(state, uid)
+  if (!owned) return fail('unknown')
+  return done({ ...withoutBuilding(state, uid), seals: state.seals + sellValue(ctx, owned) })
+}
+
+function buildingsOnPlot(state: RunState, ctx: RunContext, plot: PlacedPlot): PlacedBuilding[] {
+  const cells = new Set(
+    footprint(plotOf(ctx, plot.plotId).shape, plot.origin, plot.rotation).map(key),
+  )
+  return state.buildings.filter((b) => buildingCells(ctx, b).every((c) => cells.has(key(c))))
+}
+
+/**
+ * Déplace une parcelle et les bâtiments posés dessus (GDD §2.3). Une parcelle occupée ne
+ * pivote pas (supposition : on garderait sinon des bâtiments hors de leur parcelle).
+ */
+export function movePlot(
+  state: RunState,
+  ctx: RunContext,
+  uid: string,
+  origin: Cell,
+  rotation: Rotation,
+): RunOutcome {
+  if (state.phase !== 'shop') return fail('wrongPhase')
+  const plot = state.plots.find((p) => p.uid === uid)
+  if (!plot) return fail('unknown')
+  const carried = buildingsOnPlot(state, ctx, plot)
+  if (carried.length > 0 && rotation !== plot.rotation) return fail('plotNotEmpty')
+  const error = canPlacePlot(state, ctx, plot.plotId, origin, rotation, uid)
+  if (error) return fail(error)
+  const dx = origin.x - plot.origin.x
+  const dy = origin.y - plot.origin.y
+  const carriedIds = new Set(carried.map((b) => b.uid))
+  const moved: RunState = {
+    ...state,
+    plots: state.plots.map((p) => (p.uid === uid ? { ...p, origin, rotation } : p)),
+    buildings: state.buildings.map((b) =>
+      carriedIds.has(b.uid) ? { ...b, origin: { x: b.origin.x + dx, y: b.origin.y + dy } } : b,
+    ),
+  }
+  // Les bâtiments transportés ne doivent rien chevaucher à l'arrivée.
+  const cells = new Set<string>()
+  for (const b of moved.buildings) {
+    for (const c of buildingCells(ctx, b)) {
+      if (cells.has(key(c))) return fail('overlap')
+      cells.add(key(c))
+    }
+  }
+  return done(moved)
+}
+
+/** Revend une parcelle vide (jamais la Village Square). */
+export function sellPlot(state: RunState, ctx: RunContext, uid: string): RunOutcome {
+  if (state.phase !== 'shop') return fail('wrongPhase')
+  const plot = state.plots.find((p) => p.uid === uid)
+  if (!plot) return fail('unknown')
+  if (plot.plotId === STARTING_PLOT) return fail('plotLocked')
+  if (buildingsOnPlot(state, ctx, plot).length > 0) return fail('plotNotEmpty')
+  const value = Math.floor(plotOf(ctx, plot.plotId).price * rulesOf(ctx).sellRatio)
+  return done({
+    ...state,
+    plots: state.plots.filter((p) => p.uid !== uid),
+    seals: state.seals + value,
+  })
+}
+
+export function isElite(rules: RunRules, round: number): boolean {
+  return round % rules.eliteEvery === 0
+}
+
+/** Ce que le joueur envoie au combat : placements, niveaux, reliques, bonus de départ. */
+export function playerKingdom(
+  state: RunState,
+  ctx: RunContext,
+): {
+  placements: Placement[]
+  effects: GlobalEffect[]
+} {
+  const placements = state.buildings.map((b) => ({
+    uid: b.uid,
+    buildingId: b.buildingId,
+    origin: b.origin,
+    rotation: b.rotation,
+    level: b.level,
+    permanentLevel: ctx.meta.levels[b.buildingId] ?? 1,
+  }))
+  const effects: GlobalEffect[] = relicCombatEffects(state.relics)
+  for (const r of RESOURCES) {
+    const amount = (ctx.meta.bonuses[r] ?? 0) * META_RULES.bonuses[r].perRank
+    if (amount > 0) {
+      effects.push({ kind: 'combatStart', action: { type: 'gainResource', resource: r, amount } })
+    }
+  }
+  return { placements, effects }
+}
+
+export interface FightResult {
+  state: RunState
+  combat: CombatResult
+  opponent: Opponent
+  sealsGained: number
+  lifeLost: boolean
+}
+
+/** Adversaire de la manche courante (le même tant que la manche ne change pas). */
+export function opponentFor(state: RunState, ctx: RunContext): Opponent {
+  const rules = rulesOf(ctx)
+  return generateOpponent(ctx.catalog, rules, state.seed, state.round, isElite(rules, state.round))
+}
+
+/** Joue le combat de la manche et applique son issue (vies, victoires, Sceaux, récompenses). */
+export function fight(
+  state: RunState,
+  ctx: RunContext,
+  defs: DefLookup,
+  combatRules?: Partial<CombatRules>,
+): FightResult {
+  if (state.phase !== 'shop') throw new Error('Pas de combat hors de la boutique')
+  const rules = rulesOf(ctx)
+  const opponent = opponentFor(state, ctx)
+  const player = playerKingdom(state, ctx)
+  const combat = simulateCombat({
+    seed: deriveSeed(state.seed, 'combat', state.round),
+    defs,
+    library: EFFECTS,
+    ...(combatRules ? { rules: combatRules } : {}),
+    a: player,
+    b: { placements: opponent.placements },
+  })
+
+  const won = combat.winner === 'A'
+  const draw = combat.winner === 'draw'
+  const rebirth =
+    !won && !draw && !state.rebirthUsed && state.relics.some((r) => RELICS[r]?.run === 'rebirth')
+  const lifeLost = !won && !draw && !rebirth
+  const purse = state.relics.filter((r) => RELICS[r]?.run === 'sealAfterCombat').length
+  const sealsGained = income(rules, state.round, won) + purse
+
+  const damage = { ...state.damageByBuilding }
+  const owner = new Map(state.buildings.map((b) => [b.uid, b.buildingId]))
+  for (const e of combat.events) {
+    if (e.type !== 'hit' || e.side !== 'A') continue
+    const id = owner.get(e.uid)
+    if (id) damage[id] = (damage[id] ?? 0) + e.hpDamage + e.absorbed
+  }
+
+  let next: RunState = {
+    ...state,
+    wins: state.wins + (won ? 1 : 0),
+    losses: state.losses + (lifeLost ? 1 : 0),
+    lives: state.lives - (lifeLost ? 1 : 0),
+    seals: state.seals + sealsGained,
+    rebirthUsed: state.rebirthUsed || rebirth,
+    damageByBuilding: damage,
+    history: [
+      ...state.history,
+      {
+        round: state.round,
+        won,
+        draw,
+        elite: opponent.elite,
+        opponentName: opponent.name,
+        opponentFaction: opponent.faction,
+      },
+    ],
+  }
+
+  if (next.wins >= rules.winsToWin) next = { ...next, phase: 'over', outcome: 'victory' }
+  else if (next.lives <= 0) next = { ...next, phase: 'over', outcome: 'defeat' }
+  else if (won && opponent.elite) {
+    next = { ...next, phase: 'reward', relicChoices: relicOffer(next, ctx) }
+  } else next = startRound(next, ctx)
+
+  return { state: next, combat, opponent, sealsGained, lifeLost }
+}
+
+/** Trois reliques prises en charge, pas encore possédées, selon la rareté de la manche. */
+export function relicOffer(state: RunState, ctx: RunContext): string[] {
+  const rules = rulesOf(ctx)
+  const r = rng(state, 'relics')
+  const pool = ctx.catalog.relics.filter(
+    (x) => relicSupported(x.id) && !state.relics.includes(x.id),
+  )
+  const weights = rarityWeights(rules, {
+    round: state.round + 3,
+    lucky: false,
+    earlyLegendaries: false,
+  })
+  const picks: string[] = []
+  let left = [...pool]
+  while (picks.length < rules.relicChoices && left.length > 0) {
+    const relic = pickByRarity(r, left, weights)
+    if (!relic) break
+    picks.push(relic.id)
+    left = left.filter((x) => x.id !== relic.id)
+  }
+  return picks
+}
+
+export function chooseRelic(state: RunState, ctx: RunContext, id: string | null): RunOutcome {
+  if (state.phase !== 'reward') return fail('wrongPhase')
+  if (id !== null && !state.relicChoices.includes(id)) return fail('unknown')
+  const relics = id === null ? state.relics : [...state.relics, id]
+  return done(startRound({ ...state, relics, relicChoices: [] }, ctx))
+}
+
+function startRound(state: RunState, ctx: RunContext): RunState {
+  return roll(
+    { ...state, phase: 'shop', round: state.round + 1, rerolls: 0, shopRolls: 0 },
+    ctx,
+    true,
+    true,
+  )
+}
+
+/** Abandon : la run s'arrête comme une défaite. */
+export function abandon(state: RunState): RunState {
+  return { ...state, phase: 'over', outcome: 'defeat' }
+}

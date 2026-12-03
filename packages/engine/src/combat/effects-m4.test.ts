@@ -220,3 +220,28 @@ describe('combat : nouvelles actions', () => {
     )
   })
 })
+
+describe('niveaux et effets globaux', () => {
+  it('un niveau de fusion donne +50 % de stats, un niveau permanent +5 %', () => {
+    const def = defs('B11')
+    const lvl2 = active([{ ...at('B11', 0, 0, 0, 'bar'), level: 2 }], 'bar')
+    expect(lvl2.attack?.damageMax).toBe(Math.round((def.damageMax ?? 0) * 1.5))
+    const perm = active([{ ...at('B11', 0, 0, 0, 'bar'), permanentLevel: 3 }], 'bar')
+    expect(perm.attack?.damageMax).toBe(Math.round((def.damageMax ?? 0) * 1.1))
+  })
+
+  it('les effets globaux (reliques) touchent tout le royaume', () => {
+    const k = computeKingdom([at('B11', 0, 0, 0, 'bar')], defs, EFFECTS, DEFAULT_RULES, [
+      {
+        kind: 'aura',
+        target: { area: 'grid', tag: 'military' },
+        mod: { stat: 'damageFlat', value: 1 },
+      },
+      { kind: 'maxHp', value: -15 },
+      { kind: 'kingdom', mod: { stat: 'startCharge', value: 0.5 } },
+    ])
+    expect(k.actives[0]?.attack?.damageFlat).toBe(1)
+    expect(k.maxHp).toBe(DEFAULT_RULES.baseHp - 15)
+    expect(k.defense.startCharge).toBe(0.5)
+  })
+})
