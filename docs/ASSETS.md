@@ -32,9 +32,12 @@ contenu_3d.csv ─► batch_generate.py ─► ComfyUI (Z-Image Turbo FP8) ─�
 
 ### 3. Optimisation
 ```
-gltf-transform optimize in.glb out.glb --compress quantize --texture-compress webp \
-  --texture-size 1024 --simplify-ratio 0.04 --simplify-error 0.003
+gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp \
+  --texture-size 2048 --simplify-ratio 0.15 --simplify-error 0.001
 ```
+- Résultat : environ 100 000 triangles et 1,7 à 5 Mo par modèle ; à l'œil, indiscernable du brut (700 000 triangles, 50 à 75 Mo).
+- Une simplification plus forte (4 %, réglage initial) crée des éclats et des traînées noires dans les textures, car la géométrie s'effondre sur les coutures UV.
+- `meshopt` divise la taille par 2 par rapport à `quantize`. Le client doit appeler `GLTFLoader.setMeshoptDecoder(MeshoptDecoder)` (`three/addons/libs/meshopt_decoder.module.js`).
 
 ## Conventions pour le jeu
 - Nom de fichier : `assets/models/<slug>.glb` (slug = colonne `slug` du CSV, ex. `ballista-tower`).
