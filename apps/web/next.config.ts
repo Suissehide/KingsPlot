@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   // Monorepo : trace les dépendances depuis la racine du dépôt
   outputFileTracingRoot: path.join(__dirname, '../../'),
+  // Dev local sur http://kingsplot.localhost:3020 (comme les autres sites *.localhost)
+  allowedDevOrigins: ['kingsplot.localhost'],
 }
 
 export default nextConfig
