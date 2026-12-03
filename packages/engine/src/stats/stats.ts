@@ -3,6 +3,7 @@ import {
   type Condition,
   type Effect,
   type EffectLibrary,
+  type GlobalEffect,
   type KingdomMod,
   type Scaling,
   type Selector,
@@ -82,6 +83,8 @@ export interface KingdomDefense {
   incomingDamageFlat: number
   armorBlocksMagic: boolean
   statusResist: Record<Status, number>
+  /** Part du cooldown chargée au début du combat. */
+  startCharge: number
 }
 
 /** Tout ce qu'il faut pour initialiser un royaume en combat. */
@@ -239,6 +242,7 @@ function addKingdomMod(d: KingdomDefense, mod: KingdomMod, k: number): void {
   if (mod.stat === 'statusResist') {
     d.statusResist[mod.status] = Math.min(1, d.statusResist[mod.status] + mod.value * k)
   } else if (mod.stat === 'armorBlocksMagic') d.armorBlocksMagic = true
+  else if (mod.stat === 'startCharge') d.startCharge = Math.min(1, d.startCharge + mod.value * k)
   else d[mod.stat] += mod.value * k
 }
 
@@ -274,6 +278,21 @@ interface Extra {
   damagePerEnemyStatus: { status: Status; value: number }[]
 }
 
+function emptyExtra(): Extra {
+  return {
+    onTrigger: [],
+    onHit: [],
+    onCrit: [],
+    onMiss: [],
+    magic: false,
+    ignoreArmor: false,
+    armorPierce: 0,
+    firstHitCrits: false,
+    critVsStatus: [],
+    damagePerEnemyStatus: [],
+  }
+}
+
 /**
  * Calcule les stats effectives d'un royaume : PV max, production, défenses, actions de début
  * de combat et stats de chaque bâtiment Actif selon sa position et les auras.
@@ -283,8 +302,13 @@ export function computeKingdom(
   defOf: DefLookup,
   library: EffectLibrary,
   rules: CombatRules,
+  globalEffects: readonly GlobalEffect[] = [],
 ): KingdomSetup {
   const board = Board.create(placements, (id) => defOf(id).shape)
+  /** Multiplicateur de stats d'un bâtiment : niveau de fusion et niveau permanent. */
+  const power = (p: Placement) =>
+    (1 + rules.levelBonus * ((p.level ?? 1) - 1)) *
+    (1 + rules.permanentLevelBonus * ((p.permanentLevel ?? 1) - 1))
   const ordered = [...board.items].sort(byPosition)
 
   // 0. Bâtiments inactifs (condition non remplie) et échos.
@@ -310,31 +334,17 @@ export function computeKingdom(
     ordered.map((p) => [p.uid, { food: 0, gold: 0, wood: 0, stone: 0 }]),
   )
   const maxStockBonus: Record<Resource, number> = { food: 0, gold: 0, wood: 0, stone: 0 }
+  const globalProduction: Record<Resource, number> = { food: 0, gold: 0, wood: 0, stone: 0 }
   const defense: KingdomDefense = {
     healingPct: 0,
     incomingDamageFlat: 0,
     armorBlocksMagic: false,
     statusResist: Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<Status, number>,
+    startCharge: 0,
   }
   const combatStart: KingdomSetup['combatStart'] = []
   const onEnemyCrit: KingdomSetup['onEnemyCrit'] = []
-  const extra = new Map<string, Extra>(
-    ordered.map((p) => [
-      p.uid,
-      {
-        onTrigger: [],
-        onHit: [],
-        onCrit: [],
-        onMiss: [],
-        magic: false,
-        ignoreArmor: false,
-        armorPierce: 0,
-        firstHitCrits: false,
-        critVsStatus: [],
-        damagePerEnemyStatus: [],
-      },
-    ]),
-  )
+  const extra = new Map<string, Extra>(ordered.map((p) => [p.uid, emptyExtra()]))
   let maxHp = rules.baseHp
 
   // 1. Stats génériques du tableur et effets de chaque source.
@@ -343,10 +353,14 @@ export function computeKingdom(
     const def = defOf(p.buildingId)
     const self = need(extra, p.uid)
     const own = need(ownProduction, p.uid)
-    maxHp += def.maxHp ?? 0
-    for (const rate of def.production) own[rate.resource] += rate.perSecond
+    const k = power(p)
+    maxHp += Math.round((def.maxHp ?? 0) * k)
+    for (const rate of def.production) own[rate.resource] += rate.perSecond * k
     if (def.trigger === 'combatStart' && def.armor) {
-      combatStart.push({ uid: p.uid, action: { type: 'gainArmor', amount: def.armor } })
+      combatStart.push({
+        uid: p.uid,
+        action: { type: 'gainArmor', amount: Math.round(def.armor * k) },
+      })
     }
 
     const repeat = 1 + (echoes.get(p.uid) ?? 0)
@@ -423,8 +437,20 @@ export function computeKingdom(
     }
   }
 
+  // 1 bis. Effets globaux (reliques) : une source virtuelle sans position.
+  if (globalEffects.length > 0) {
+    const virtual: PlacedFootprint = {
+      uid: '__kingdom__',
+      buildingId: '__kingdom__',
+      origin: { x: 0, y: 0 },
+      rotation: 0,
+      cells: [],
+    }
+    for (const e of globalEffects) applyEffect(e, virtual, emptyExtra(), globalProduction)
+  }
+
   // 2. Production (bonus en pourcentage du bâtiment, jamais négative par bâtiment).
-  const production: Record<Resource, number> = { food: 0, gold: 0, wood: 0, stone: 0 }
+  const production: Record<Resource, number> = { ...globalProduction }
   for (const p of ordered) {
     if (inactive.has(p.uid)) continue
     const factor = 1 + need(mods, p.uid).productionPct
@@ -454,11 +480,12 @@ export function computeKingdom(
       costs = [highest]
     }
 
+    const k = power(p)
     const hasDamage = def.damageMax !== null && def.damageMax > 0
     const attack: AttackStats | null = hasDamage
       ? {
-          damageMin: def.damageMin ?? def.damageMax ?? 0,
-          damageMax: def.damageMax ?? 0,
+          damageMin: Math.round((def.damageMin ?? def.damageMax ?? 0) * k),
+          damageMax: Math.round((def.damageMax ?? 0) * k),
           damageFlat: m.damageFlat,
           damagePct: m.damagePct,
           magicDamagePct: m.magicDamagePct,
@@ -479,8 +506,8 @@ export function computeKingdom(
 
     // Soin et Armure du tableur : à chaque frappe pour un attaquant, sinon à chaque déclenchement.
     const generic: RuntimeAction[] = []
-    if (def.heal) generic.push({ type: 'heal', amount: def.heal })
-    if (def.armor) generic.push({ type: 'gainArmor', amount: def.armor })
+    if (def.heal) generic.push({ type: 'heal', amount: Math.round(def.heal * k) })
+    if (def.armor) generic.push({ type: 'gainArmor', amount: Math.round(def.armor * k) })
 
     actives.push({
       uid: p.uid,

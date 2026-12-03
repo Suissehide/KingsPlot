@@ -76,6 +76,8 @@ export type KingdomMod =
   | { stat: 'armorBlocksMagic'; value: number }
   /** Part des charges ennemies de ce statut qui ne s'appliquent pas (0,5 = −50 %). */
   | { stat: 'statusResist'; status: Status; value: number }
+  /** Part du cooldown déjà chargée au début du combat (0,5 = à moitié). */
+  | { stat: 'startCharge'; value: number }
 
 /** Action ponctuelle (début de combat, déclenchement, frappe, critique, raté). */
 export type Action =
@@ -83,6 +85,8 @@ export type Action =
   | { type: 'gainArmor'; amount: number }
   | { type: 'heal'; amount: number }
   | { type: 'stealResource'; resource: Resource; amount: number }
+  /** Détruit une partie du stock ennemi d'une ressource. */
+  | { type: 'drainResource'; resource: Resource; amount: number }
   /** Gagne (ou perd, si négatif) une ressource. */
   | { type: 'gainResource'; resource: Resource; amount: number }
   /** Gagne un pourcentage du stock actuel d'une ressource. */
@@ -170,3 +174,12 @@ export type Effect =
   | { kind: 'echo'; target: Selector }
 
 export type EffectLibrary = Readonly<Record<string, readonly Effect[]>>
+
+/**
+ * Effet appliqué au royaume entier sans bâtiment source (reliques). Les sélecteurs ne peuvent
+ * viser que la grille entière.
+ */
+export type GlobalEffect = Extract<
+  Effect,
+  { kind: 'aura' | 'kingdom' | 'maxHp' | 'maxStock' | 'production' | 'combatStart' }
+>
