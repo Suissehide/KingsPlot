@@ -12,7 +12,11 @@ contenu_3d.csv ─► batch_generate.py ─► ComfyUI (Z-Image Turbo FP8) ─�
                                                                                          │
                                                                          gltf-transform optimize
                                                                                          ▼
-                                                                         assets/models/<slug>.glb (~1 Mo)
+                                                                         <slug>.glb (~1 Mo)
+                                                                                         │
+                                                                              pnpm models:sync
+                                                                                         ▼
+                                                                    MinIO : bucket kingsplot, models/<slug>.glb
 ```
 
 ### 1. Images 2D
@@ -40,7 +44,8 @@ gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress web
 - `meshopt` divise la taille par 2 par rapport à `quantize`. Le client doit appeler `GLTFLoader.setMeshoptDecoder(MeshoptDecoder)` (`three/addons/libs/meshopt_decoder.module.js`).
 
 ## Conventions pour le jeu
-- Nom de fichier : `assets/models/<slug>.glb` (slug = colonne `slug` du CSV, ex. `ballista-tower`).
+- Nom de fichier : `<slug>.glb` (slug = colonne `slug` du CSV, ex. `ballista-tower`).
+- Stockage : les GLB ne sont **pas dans git** (D-10). Ils vivent dans le dossier `models/` du bucket MinIO, lisible publiquement, et le client les charge depuis `NEXT_PUBLIC_ASSETS_URL/models/<slug>.glb`. Le dossier local `assets/models/` (ignoré par git, ou tout dossier pointé par `MODELS_DIR`) sert de zone d'envoi : `pnpm models:sync` envoie les fichiers nouveaux ou modifiés, sans jamais rien supprimer. Voir [exploitation](exploitation.md#modèles-3d-minio).
 - Orientation : façade vers +Z, base posée sur y = 0. Le jeu calcule l'échelle à partir de l'empreinte de la forme (`Box3.setFromObject(obj, true)`). Les modèles TRELLIS.2 n'ont normalement besoin d'aucune correction d'angle.
 - Icônes de reliques : `assets/icons/relics/<slug>.png`, 512², fond détouré.
 - Suivi : colonne « Modèle 3D » du tableur (À générer, À refaire, TRELLIS.2 OK, Intégré au jeu).

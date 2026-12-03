@@ -1,0 +1,66 @@
+# ────────────────────────────────────────────────────────────────
+# KingsPlot — stack Docker LOCALE
+#
+#   pnpm storage:up   → profil « storage » : stockage S3 des modèles 3D (le client tourne avec `pnpm dev`)
+#   pnpm docker:up    → profils storage + frontend : tout en conteneurs, image de production du client
+#   pnpm storage:down / pnpm docker:down
+#
+# Équivalent sans pnpm, depuis ce dossier : docker compose --profile storage up -d
+# Production : voir dokploy/docker-compose.dokploy.yml (les modèles sont sur le MinIO du serveur)
+# ────────────────────────────────────────────────────────────────
+name: kingsplot
+
+services:
+  s3:
+    container_name: kingsplot-s3
+    # Stockage S3 local (RustFS, compatible MinIO, comme dans Lucko) : l'image officielle de MinIO
+    # n'est plus publiée sur Docker Hub. API sur le port 9000, console sur http://localhost:9001
+    image: rustfs/rustfs:1.0.1
+    profiles: [storage]
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: kingsplot
+      RUSTFS_SECRET_KEY: kingsplot-s3-local
+      RUSTFS_CONSOLE_ENABLE: "true"
+    # Port de l'hôte modifiable si déjà pris : S3_PORT=9010 pnpm storage:up
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:9000"
+      - "127.0.0.1:${S3_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - s3-data:/data
+
+  s3-init:
+    container_name: kingsplot-s3-init
+    # Crée le bucket « kingsplot » : les modèles 3D (models/*) sont lisibles par URL, le bucket n'est pas
+    # listable, et le client peut les charger depuis une autre origine (CORS, nécessaire à GLTFLoader)
+    image: amazon/aws-cli:2.38.1
+    profiles: [storage]
+    depends_on: [s3]
+    environment:
+      AWS_ACCESS_KEY_ID: kingsplot
+      AWS_SECRET_ACCESS_KEY: kingsplot-s3-local
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: [sh, -c]
+    command:
+      - |
+        s3="aws --endpoint-url http://s3:9000 s3api"
+        until $$s3 list-buckets > /dev/null 2>&1; do sleep 1; done
+        $$s3 create-bucket --bucket kingsplot 2> /dev/null
+        $$s3 put-bucket-policy --bucket kingsplot --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::kingsplot/models/*"}]}'
+        $$s3 put-bucket-cors --bucket kingsplot --cors-configuration '{"CORSRules":[{"AllowedOrigins":["*"],"AllowedMethods":["GET","HEAD"],"AllowedHeaders":["*"],"MaxAgeSeconds":3600}]}'
+        echo "Bucket kingsplot prêt"
+
+  web:
+    container_name: kingsplot-web
+    profiles: [frontend]
+    build:
+      context: ..
+      dockerfile: deploy/web/Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: http://localhost:3020
+        NEXT_PUBLIC_ASSETS_URL: http://localhost:${S3_PORT:-9000}/kingsplot
+    ports:
+      - "127.0.0.1:3020:3000"
+
+volumes:
+  s3-data:
