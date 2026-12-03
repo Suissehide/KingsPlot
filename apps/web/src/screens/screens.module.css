@@ -1,0 +1,79 @@
+/* Fond commun des écrans hors combat : la carte (sol, bosquets) sous l'interface. */
+
+.world {
+  position: relative;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 18%, var(--kp-color-world-forest) 0 18px, transparent 19px),
+    radial-gradient(circle at 82% 72%, var(--kp-color-world-forest) 0 22px, transparent 23px),
+    radial-gradient(circle at 64% 12%, var(--kp-color-world-forest-light) 0 14px, transparent 15px),
+    radial-gradient(circle at 30% 86%, var(--kp-color-world-forest-light) 0 16px, transparent 17px),
+    var(--kp-color-world-ground);
+  background-size: 340px 300px;
+  color: var(--kp-color-ui-ink);
+}
+
+.dark {
+  background-color: #6d5a3c;
+}
+
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--kp-space-lg) var(--kp-space-xl);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  font-family: var(--kp-font-display);
+  font-size: 22px;
+  color: var(--kp-color-ui-text-on-map);
+  text-shadow: var(--kp-shadow-on-map-text);
+}
+
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 110px;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 8px 16px;
+  border-radius: var(--kp-radius-chip);
+  border: 1.5px solid var(--kp-color-feedback-alert);
+  background: var(--kp-color-feedback-alert-bg);
+  color: var(--kp-color-feedback-alert);
+  font-weight: 700;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: var(--kp-space-lg);
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kp-space-lg);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kp-space-md);
+}
+
+.muted {
+  color: var(--kp-color-ui-ink-muted);
+  font-size: var(--kp-font-size-small);
+}
