@@ -25,3 +25,6 @@ design/.~lock.*
 *.log
 coverage/
 .idea/
+
+# Modèles 3D : stockés dans MinIO (dossier models/ du bucket), pas dans git
+assets/models/

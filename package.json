@@ -16,9 +16,15 @@
     "data:build": "pnpm --filter @kingsplot/data data:build",
     "data:check": "pnpm --filter @kingsplot/data data:check",
     "balance": "pnpm --filter @kingsplot/balance balance",
+    "storage:up": "docker compose -f deploy/compose.yaml --profile storage up -d",
+    "storage:down": "docker compose -f deploy/compose.yaml --profile storage down",
+    "docker:up": "docker compose -f deploy/compose.yaml --profile storage --profile frontend up -d --build",
+    "docker:down": "docker compose -f deploy/compose.yaml --profile storage --profile frontend down",
+    "models:sync": "node scripts/sync-models.mjs",
     "prepare": "lefthook install || exit 0"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1183.0",
     "@biomejs/biome": "2.5.15",
     "lefthook": "^2.1.15",
     "turbo": "^2.11.6",

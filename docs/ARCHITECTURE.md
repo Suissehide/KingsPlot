@@ -14,7 +14,8 @@
 | Partagé | `packages/shared` (schémas zod) | types et schémas communs client/serveur |
 | Mobile | navigateur mobile + PWA d'abord ; app stores via Capacitor plus tard si besoin (D-09) | — |
 | Observabilité | Sentry (`@sentry/nextjs`, `@sentry/nestjs`) | V2 |
-| Déploiement | Docker (compose), Dokploy, GitHub Actions (CI : `biome ci`, typecheck, test, build ; contrôle que le client API est à jour) | identique |
+| Déploiement | Docker (compose), Dokploy, GitHub Actions (CI : `biome ci`, typecheck, test, build ; contrôle que le client API est à jour) | identique ; voir [exploitation](exploitation.md) |
+| Stockage des modèles 3D | S3 : MinIO sur le serveur, RustFS (compatible) en local | GLB servis depuis le dossier `models/` du bucket, hors du dépôt (D-10) |
 
 ## Vue d'ensemble
 
@@ -48,12 +49,13 @@ kingsplot/
 │  └─ api-client/     # @kingsplot/api-client : généré depuis l'OpenAPI (V2)
 ├─ tools/
 │  └─ balance/        # simulateur headless (tsx) : winrate, DPS réel, bilan des ressources
-├─ assets/            # GLB optimisés, icônes, textures (voir ASSETS.md)
+├─ assets/models/     # zone d'envoi locale des GLB, ignorée par git : les modèles sont sur MinIO (D-10)
 ├─ design/            # tableur de contenu (source de vérité)
-├─ deploy/            # compose.yaml, Dockerfiles, Dokploy (repris de Lucko)
+├─ deploy/            # compose.yaml (local), Dockerfiles, Dokploy (repris de Lucko)
+├─ scripts/           # sync-models.mjs : envoi des GLB vers MinIO
 └─ docs/
 ```
-Scripts racine, sur le modèle de Lucko : `dev`, `build`, `typecheck`, `test`, `check`, `check:fix`, `lint:ci`, plus `data:build` et `balance`.
+Scripts racine, sur le modèle de Lucko : `dev`, `build`, `typecheck`, `test`, `check`, `check:fix`, `lint:ci`, plus `data:build`, `data:check`, `balance`, `storage:up`/`storage:down`, `docker:up`/`docker:down` et `models:sync`.
 
 ## packages/data : contenu piloté par les données
 - `pnpm data:build` lit `design/Royaume de poche.xlsx` (SheetJS) et génère `buildings.json`, `decor.json`, `plots.json`, `relics.json`, `modifiers.json`, `evolutions.json`. Les fichiers générés (`packages/data/src/generated/`) sont commités, avec le rapport d'incohérences `packages/data/DATA_REPORT.md`. La CI vérifie qu'ils sont à jour (`pnpm data:check`), comme Lucko le fait pour l'api-client.
