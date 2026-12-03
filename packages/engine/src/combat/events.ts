@@ -56,6 +56,19 @@ export type CombatEvent =
       amount: number
     }
   | { type: 'burn'; tick: number; side: Side; damage: number }
+  /** Ressource gagnée (ou perdue, si négative) par le royaume `side`. */
+  | {
+      type: 'resource'
+      tick: number
+      side: Side
+      uid: string
+      resource: Resource
+      amount: number
+    }
+  /** Le royaume `side` est étourdi `ms` millisecondes par le bâtiment ennemi `uid`. */
+  | { type: 'stun'; tick: number; side: Side; uid: string; ms: number }
+  /** Le royaume `side` sacrifie des PV. */
+  | { type: 'sacrifice'; tick: number; side: Side; uid: string; amount: number }
   | { type: 'snapshot'; tick: number; kingdoms: Record<Side, KingdomSnapshot> }
   | {
       type: 'combatEnd'

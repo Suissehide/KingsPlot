@@ -9,6 +9,9 @@ function selectors(e: Effect): Selector[] {
   const out: Selector[] = []
   if ('target' in e) out.push(e.target)
   if ('per' in e && e.per) out.push(e.per)
+  if ('action' in e && 'target' in e.action && typeof e.action.target === 'object') {
+    out.push(e.action.target)
+  }
   return out
 }
 
@@ -17,17 +20,17 @@ describe('bibliothèque d’effets', () => {
     for (const id of Object.keys(EFFECTS)) expect(buildings.has(id), id).toBe(true)
   })
 
-  it('couvre entre 15 et 25 bâtiments au jalon M1', () => {
-    const n = Object.keys(EFFECTS).length
-    expect(n).toBeGreaterThanOrEqual(15)
-    expect(n).toBeLessThanOrEqual(25)
+  it('couvre tous les bâtiments du tableur', () => {
+    const missing = [...buildings.keys()].filter((id) => !Object.hasOwn(EFFECTS, id))
+    expect(missing).toEqual([])
   })
 
   it('ne référence que des bâtiments existants dans ses sélecteurs', () => {
     for (const effects of Object.values(EFFECTS)) {
       for (const e of effects) {
         for (const s of selectors(e))
-          if (s.buildingId) expect(buildings.has(s.buildingId), s.buildingId).toBe(true)
+          for (const id of [s.buildingId, ...(s.buildingIds ?? [])])
+            if (id) expect(buildings.has(id), id).toBe(true)
       }
     }
   })
