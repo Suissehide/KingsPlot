@@ -39,3 +39,18 @@ Pas encore dans la run : évolutions, modificateurs, aménagements, paliers de t
 | Bonus permanents | Sceaux de départ (+1, 3 rangs), vies (+1, 1 rang), réserve (+1, 2 rangs), stock de départ de chaque ressource (+2, 3 rangs) ; le prix monte avec le rang |
 
 La sauvegarde (run en cours, méta, options) est locale, dans IndexedDB (D-05).
+
+## Écrans de la v1 (`apps/web`)
+
+| Écran | Route | Ce qui manque encore |
+|---|---|---|
+| Menu, choix du royaume | `/`, `/run/new` | — |
+| Construction | `/run` | plateau 2D en attendant la 3D ; pas d'aperçu des bonus de position |
+| Combat | `/run` | les parcelles ne sont pas dessinées sous les bâtiments |
+| Résultat de manche, reliques | `/run` | — |
+| Pause | `/run` (Échap ou bouton) | — |
+| Fin de run, coffre | `/run/end` | pas d'animation d'ouverture du coffre |
+| Royaume (collection, bonus, codex) | `/kingdom` | — |
+| Options | `/options` | pas encore de son ; « Qualité 3D » absente (pas de 3D) |
+
+Commandes de la construction : glisser un chariot, un bâtiment ou une parcelle, ou cliquer pour prendre puis cliquer pour poser. R pivote, Échap lâche la pièce (ou ouvre la pause), C lance le combat. Lâcher sur un exemplaire identique de même niveau fusionne. Le marchand rachète à 50 %.

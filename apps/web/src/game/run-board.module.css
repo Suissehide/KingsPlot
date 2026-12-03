@@ -1,0 +1,94 @@
+.board {
+  margin: 0;
+  min-width: 0;
+  --cell: calc(var(--kp-board-cell-desktop-shop) * 1px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--kp-board-cols), var(--cell));
+  grid-template-rows: repeat(var(--kp-board-rows), var(--cell));
+  gap: 2px;
+  padding: 10px;
+  background: var(--kp-color-world-ground);
+  border: var(--kp-border-frame) solid var(--kp-color-ui-ink-soft);
+  border-radius: var(--kp-radius-panel);
+  box-shadow:
+    0 0 0 8px var(--kp-color-world-forest-light),
+    var(--kp-shadow-panel);
+  user-select: none;
+}
+
+@media (max-width: 760px) {
+  .board {
+    --cell: calc(var(--kp-board-cell-mobile-shop) * 1px);
+    padding: 6px;
+  }
+}
+
+.cell {
+  border: 0;
+  padding: 0;
+  border-radius: var(--kp-radius-cell);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.valid {
+  box-shadow:
+    inset 0 0 0 999px var(--kp-color-feedback-drop-valid-cell),
+    0 0 0 2px var(--kp-color-feedback-drop-glow);
+}
+
+.invalid {
+  box-shadow: inset 0 0 0 999px var(--kp-color-feedback-drop-invalid-cell);
+}
+
+.block {
+  position: relative;
+  border-radius: var(--kp-radius-cell);
+  border: 1.5px solid var(--kp-color-ui-ink-soft);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18);
+  pointer-events: none;
+}
+
+.block::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--kp-color-ui-ink);
+  background: var(--seal);
+}
+
+.lifted {
+  opacity: 0.35;
+}
+
+.name {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  right: 2px;
+  z-index: 2;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.1;
+  color: var(--kp-color-ui-text-on-map);
+  text-shadow: var(--kp-shadow-on-map-text);
+}
+
+.level {
+  position: absolute;
+  left: 3px;
+  bottom: 4px;
+  z-index: 2;
+  padding: 0 4px;
+  border-radius: var(--kp-radius-chip);
+  border: 1px solid var(--kp-color-ui-ink);
+  background: var(--kp-color-ui-brass-light);
+  color: var(--kp-color-ui-ink);
+  font-size: 10px;
+  font-weight: 700;
+}
