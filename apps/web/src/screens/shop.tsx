@@ -1,0 +1,565 @@
+'use client'
+
+import {
+  type Cell,
+  canPlace,
+  canPlacePlot,
+  type Destination,
+  footprint,
+  isElite,
+  opponentFor,
+  type Rotation,
+  RUN_RULES,
+  type RunState,
+  rerollCost,
+  sellValue,
+} from '@kingsplot/engine'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { nextRotation } from '@/game/board'
+import { BuildingPreview } from '@/game/building-preview'
+import { buildingById, FACTION_LABELS, plotDef, RARITY_LABELS, relicDef } from '@/game/catalog'
+import { type BoardPreview, boardIndex, RunBoard } from '@/game/run-board'
+import { ctxOf, useGame } from '@/state/store'
+import { HudCounter, Panel, PlateButton, RibbonButton, RoundButton } from '@/ui/components'
+import { Icon, SpriteSymbol } from '@/ui/icon'
+import { cx, RelicNiche } from '@/ui/kit'
+import styles from './shop.module.css'
+
+/** Ce que le joueur tient en main : une offre de la caravane, un bâtiment ou une parcelle. */
+type Held =
+  | { kind: 'offer'; index: number }
+  | { kind: 'building'; uid: string }
+  | { kind: 'plot'; uid: string }
+
+/** Où un clic ou un lâcher peut tomber (attribut `data-target`). */
+type Target =
+  | { type: 'cell'; cell: Cell }
+  | { type: 'offer'; index: number }
+  | { type: 'reserve' }
+  | { type: 'reserveItem'; uid: string }
+  | { type: 'merchant' }
+
+function parseTarget(raw: string | undefined): Target | undefined {
+  if (!raw) return undefined
+  const [type, a, b] = raw.split(':')
+  if (type === 'cell') return { type, cell: { x: Number(a), y: Number(b) } }
+  if (type === 'offer') return { type, index: Number(a) }
+  if (type === 'reserveItem' && a) return { type, uid: a }
+  if (type === 'reserve' || type === 'merchant') return { type }
+  return undefined
+}
+
+function targetAt(x: number, y: number): Target | undefined {
+  const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-target]')
+  return parseTarget(el?.dataset.target)
+}
+
+const DRAG_THRESHOLD = 6
+
+/** Construction entre deux combats (maquette boutique.html). */
+export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => void }) {
+  const meta = useGame((s) => s.meta)
+  const options = useGame((s) => s.options)
+  const store = useGame.getState
+  const ctx = useMemo(() => ctxOf(meta), [meta])
+  const index = useMemo(() => boardIndex(run, ctx), [run, ctx])
+
+  const [held, setHeld] = useState<Held | null>(null)
+  const [rotation, setRotation] = useState<Rotation>(0)
+  const [hover, setHover] = useState<Cell>()
+  const [ghost, setGhost] = useState<{ x: number; y: number }>()
+  const [focus, setFocus] = useState<{ kind: 'building' | 'plot'; id: string }>()
+  const [pendingSell, setPendingSell] = useState<Held | null>(null)
+  const heldRef = useRef(held)
+  heldRef.current = held
+  const press = useRef<{ x: number; y: number; picked: boolean; dragging: boolean } | null>(null)
+
+  const owned = (uid: string) =>
+    run.buildings.find((b) => b.uid === uid) ?? run.reserve.find((b) => b.uid === uid)
+
+  /** Identité de la pièce en main : bâtiment ou parcelle, et son id de catalogue. */
+  const heldPiece = (h: Held | null): { kind: 'building' | 'plot'; id: string } | undefined => {
+    if (!h) return undefined
+    if (h.kind === 'offer') {
+      const offer = run.shop[h.index]
+      return offer ? { kind: offer.kind, id: offer.id } : undefined
+    }
+    if (h.kind === 'building') {
+      const b = owned(h.uid)
+      return b ? { kind: 'building', id: b.buildingId } : undefined
+    }
+    const p = run.plots.find((x) => x.uid === h.uid)
+    return p ? { kind: 'plot', id: p.plotId } : undefined
+  }
+
+  const pick = (h: Held) => {
+    setHeld(h)
+    setPendingSell(null)
+    const piece = heldPiece(h)
+    if (piece) setFocus(piece)
+    if (h.kind === 'building') {
+      setRotation(run.buildings.find((b) => b.uid === h.uid)?.rotation ?? 0)
+    } else if (h.kind === 'plot') {
+      setRotation(run.plots.find((p) => p.uid === h.uid)?.rotation ?? 0)
+    } else setRotation(0)
+  }
+
+  const release = useCallback(() => {
+    setHeld(null)
+    setGhost(undefined)
+  }, [])
+
+  /** Ce qu'on prend en cliquant sur une cible, main vide. */
+  const pickable = (t: Target): Held | undefined => {
+    switch (t.type) {
+      case 'offer':
+        return run.shop[t.index]?.sold ? undefined : { kind: 'offer', index: t.index }
+      case 'reserveItem':
+        return { kind: 'building', uid: t.uid }
+      case 'cell': {
+        const b = index.buildingAt(t.cell)
+        if (b) return { kind: 'building', uid: b }
+        const p = index.plotAt(t.cell)
+        return p ? { kind: 'plot', uid: p } : undefined
+      }
+      default:
+        return undefined
+    }
+  }
+
+  const sellNow = (h: Held) => {
+    if (h.kind === 'building') store().sell(h.uid)
+    else if (h.kind === 'plot') store().sellPlot(h.uid)
+    setPendingSell(null)
+  }
+
+  /** Lâche la pièce tenue sur une cible. Rend vrai si la main est vidée. */
+  const drop = (h: Held, t: Target): boolean => {
+    const piece = heldPiece(h)
+    if (!piece) return true
+    const { buy, move, movePlot } = store()
+    const mergeOrBoard = (cell: Cell): Destination => {
+      const target = index.buildingAt(cell)
+      const other = target ? owned(target) : undefined
+      const self = h.kind === 'building' ? owned(h.uid) : undefined
+      if (
+        other &&
+        other.uid !== self?.uid &&
+        other.buildingId === piece.id &&
+        other.level === (self?.level ?? 1)
+      ) {
+        return { to: 'merge', targetUid: other.uid }
+      }
+      return { to: 'board', origin: cell, rotation }
+    }
+
+    switch (t.type) {
+      case 'offer':
+        if (h.kind === 'offer' && h.index !== t.index) {
+          pick({ kind: 'offer', index: t.index })
+          return false
+        }
+        return true
+      case 'cell':
+        if (h.kind === 'offer') return buy(h.index, mergeOrBoard(t.cell))
+        if (h.kind === 'building') return move(h.uid, mergeOrBoard(t.cell))
+        return movePlot(h.uid, t.cell, rotation)
+      case 'reserve':
+        if (piece.kind === 'plot') return false
+        return h.kind === 'offer' ? buy(h.index, { to: 'reserve' }) : move(h.uid, { to: 'reserve' })
+      case 'reserveItem': {
+        if (piece.kind === 'plot') return false
+        const dest: Destination = { to: 'merge', targetUid: t.uid }
+        if (h.kind === 'building' && h.uid === t.uid) return true
+        return h.kind === 'offer' ? buy(h.index, dest) : move(h.uid, dest)
+      }
+      case 'merchant':
+        if (h.kind === 'offer') return true
+        if (options.confirmSell) {
+          setPendingSell(h)
+          return true
+        }
+        sellNow(h)
+        return true
+    }
+  }
+
+  const activate = (t: Target) => {
+    const h = heldRef.current
+    if (!h) {
+      const p = pickable(t)
+      if (p) pick(p)
+      return
+    }
+    if (drop(h, t)) release()
+  }
+
+  // Glisser-déposer à la souris ou au doigt ; un appui sans mouvement vaut un clic.
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return
+    const t = parseTarget(
+      (e.target as HTMLElement).closest<HTMLElement>('[data-target]')?.dataset.target,
+    )
+    if (!t) return
+    let picked = false
+    if (!heldRef.current) {
+      const p = pickable(t)
+      if (p) {
+        pick(p)
+        heldRef.current = p
+        picked = true
+      }
+    }
+    press.current = { x: e.clientX, y: e.clientY, picked, dragging: false }
+  }
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const p = press.current
+      if (p && !p.dragging && Math.hypot(e.clientX - p.x, e.clientY - p.y) > DRAG_THRESHOLD) {
+        p.dragging = true
+      }
+      if (heldRef.current) {
+        const t = targetAt(e.clientX, e.clientY)
+        setHover(t?.type === 'cell' ? t.cell : undefined)
+        setGhost(p?.dragging ? { x: e.clientX, y: e.clientY } : undefined)
+      }
+    }
+    const onUp = (e: PointerEvent) => {
+      const p = press.current
+      press.current = null
+      setGhost(undefined)
+      if (!p) return
+      const h = heldRef.current
+      if (!h) return
+      if (p.picked && !p.dragging) return // simple clic : la pièce reste en main
+      const t = targetAt(e.clientX, e.clientY)
+      if (!t) {
+        if (p.dragging) release()
+        return
+      }
+      if (drop(h, t)) release()
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+    }
+  })
+
+  // Clavier : R pivote, Échap lâche (ou ouvre la pause), C lance le combat
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return
+      if (e.key === 'r' || e.key === 'R') setRotation((r) => nextRotation(r))
+      else if (e.key === 'Escape') {
+        if (heldRef.current) release()
+        else onPause()
+      } else if ((e.key === 'c' || e.key === 'C') && !heldRef.current) store().fight()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [release, onPause])
+
+  /** Activation au clavier (Entrée, Espace) : le pointeur passe par onPointerDown. */
+  const onKeyActivate = (e: React.MouseEvent) => {
+    if (e.detail !== 0) return
+    const t = parseTarget((e.currentTarget as HTMLElement).dataset.target)
+    if (t) activate(t)
+  }
+
+  const piece = heldPiece(held)
+  const computePreview = (): BoardPreview | undefined => {
+    if (!piece || !hover || !options.placementHints) return undefined
+    if (piece.kind === 'plot') {
+      const cells = footprint(plotDef(piece.id).shape, hover, rotation)
+      const ignore = held?.kind === 'plot' ? held.uid : undefined
+      return { cells, valid: canPlacePlot(run, ctx, piece.id, hover, rotation, ignore) === null }
+    }
+    const cells = footprint(buildingById(piece.id).shape, hover, rotation)
+    const target = index.buildingAt(hover)
+    const ignore = held?.kind === 'building' ? held.uid : undefined
+    const other = target ? owned(target) : undefined
+    if (other && other.uid !== ignore && other.buildingId === piece.id) {
+      return { cells, valid: other.level < RUN_RULES.maxLevel }
+    }
+    return { cells, valid: canPlace(run, ctx, piece.id, hover, rotation, ignore) === null }
+  }
+  const preview = computePreview()
+
+  const reroll = rerollCost(RUN_RULES, run.rerolls, run.relics)
+  const maxLives = RUN_RULES.lives + (meta.bonuses.lives ?? 0)
+  // L'adversaire ne dépend que de la graine et de la manche : inutile de le régénérer à chaque action
+  // biome-ignore lint/correctness/useExhaustiveDependencies: voir ci-dessus
+  const opponent = useMemo(() => opponentFor(run, ctx), [run.round, run.seed, ctx])
+  const heldValue =
+    held?.kind === 'building'
+      ? (() => {
+          const b = owned(held.uid)
+          return b ? sellValue(ctx, b) : 0
+        })()
+      : held?.kind === 'plot'
+        ? Math.floor(
+            plotDef(run.plots.find((p) => p.uid === held.uid)?.plotId ?? 'P00').price *
+              RUN_RULES.sellRatio,
+          )
+        : undefined
+  const ghostLabel = piece
+    ? piece.kind === 'building'
+      ? buildingById(piece.id).name
+      : plotDef(piece.id).name
+    : ''
+
+  return (
+    <div className={styles.screen} onPointerDown={onPointerDown}>
+      <header className={styles.hud}>
+        <span className={styles.round}>Manche {run.round}</span>
+        <span className={styles.hearts} role="img" aria-label={`${run.lives} vies sur ${maxLives}`}>
+          {Array.from({ length: maxLives }, (_, i) => (
+            <SpriteSymbol
+              // biome-ignore lint/suspicious/noArrayIndexKey: cœurs fixes
+              key={i}
+              id={i < run.lives ? 'c-heart' : 'c-heart-empty'}
+              width={22}
+            />
+          ))}
+        </span>
+        <HudCounter
+          symbol="c-trophy"
+          value={`${run.wins}/${RUN_RULES.winsToWin}`}
+          label="Victoires"
+        />
+        <span className={styles.opponent}>
+          Prochain adversaire : <strong>{opponent.name}</strong> ({FACTION_LABELS[opponent.faction]}
+          ){isElite(RUN_RULES, run.round) && <span className={styles.elite}>Élite</span>}
+        </span>
+        <span className={styles.hudRight}>
+          <HudCounter symbol="c-seal" value={run.seals} label="Sceaux" />
+          <RoundButton icon="pause" label="Pause" onClick={onPause} />
+        </span>
+      </header>
+
+      <div className={styles.middle}>
+        <aside className={styles.left}>
+          <section className={styles.reserve} aria-label="Réserve royale">
+            <h2>
+              <Icon name="crown" size={16} /> Réserve royale {run.reserve.length}/{run.reserveSlots}
+            </h2>
+            <div className={styles.slots} data-target="reserve">
+              {Array.from({ length: run.reserveSlots }, (_, i) => {
+                const b = run.reserve[i]
+                if (!b) {
+                  return (
+                    <button
+                      // biome-ignore lint/suspicious/noArrayIndexKey: emplacements fixes
+                      key={`empty-${i}`}
+                      type="button"
+                      className={styles.slot}
+                      data-target="reserve"
+                      aria-label="Emplacement libre"
+                      onClick={onKeyActivate}
+                    >
+                      <Icon name="plus" size={20} />
+                    </button>
+                  )
+                }
+                const def = buildingById(b.buildingId)
+                return (
+                  <button
+                    key={b.uid}
+                    type="button"
+                    data-target={`reserveItem:${b.uid}`}
+                    className={cx(
+                      styles.slot,
+                      held?.kind === 'building' && held.uid === b.uid && styles.liftedSlot,
+                    )}
+                    style={{ background: `var(--kp-color-faction-${def.faction})` }}
+                    onClick={onKeyActivate}
+                    onPointerEnter={() => setFocus({ kind: 'building', id: b.buildingId })}
+                    aria-label={`${def.name}, niveau ${b.level}`}
+                  >
+                    <span className={styles.slotName}>{def.name}</span>
+                    {b.level > 1 && <span className={styles.slotLevel}>Niv. {b.level}</span>}
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+          {run.relics.length > 0 && (
+            <section className={styles.relics} aria-label="Reliques du royaume">
+              <h2>Reliques</h2>
+              <div>
+                {run.relics.map((id) => {
+                  const r = relicDef(id)
+                  return (
+                    <RelicNiche
+                      key={id}
+                      mini
+                      name={r.name}
+                      category={r.category}
+                      rarityLabel={RARITY_LABELS[r.rarity]}
+                      effect={r.effectText}
+                    />
+                  )
+                })}
+              </div>
+            </section>
+          )}
+        </aside>
+
+        <main className={styles.domain}>
+          <RunBoard
+            run={run}
+            ctx={ctx}
+            preview={preview}
+            held={held && held.kind !== 'offer' ? held.uid : undefined}
+          />
+          <p className={styles.hint}>
+            {piece
+              ? `${ghostLabel} en main · R pour pivoter (${rotation * 90}°) · Échap pour lâcher`
+              : 'Glisse un chariot sur une parcelle, ou clique pour prendre puis pour poser.'}
+          </p>
+        </main>
+
+        <aside className={styles.right}>
+          {focus?.kind === 'building' ? (
+            <BuildingPreview building={buildingById(focus.id)} hint="" />
+          ) : focus?.kind === 'plot' ? (
+            <PlotCard plotId={focus.id} />
+          ) : (
+            <Panel title="Aperçu">
+              <p>Survole un chariot ou un bâtiment pour voir ses stats.</p>
+            </Panel>
+          )}
+        </aside>
+      </div>
+
+      <section className={styles.caravan} aria-label="Caravane">
+        {run.shop.map((offer, i) => {
+          const isPlot = offer.kind === 'plot'
+          const name = isPlot ? plotDef(offer.id).name : buildingById(offer.id).name
+          const rarity = isPlot ? plotDef(offer.id).rarity : buildingById(offer.id).rarity
+          const faction = isPlot ? 'neutral' : buildingById(offer.id).faction
+          return (
+            <div
+              // biome-ignore lint/suspicious/noArrayIndexKey: les chariots sont des emplacements fixes
+              key={i}
+              className={cx(
+                styles.wagon,
+                offer.sold && styles.sold,
+                held?.kind === 'offer' && held.index === i && styles.wagonHeld,
+              )}
+            >
+              <button
+                type="button"
+                className={styles.cart}
+                data-target={`offer:${i}`}
+                disabled={offer.sold}
+                onClick={onKeyActivate}
+                onPointerEnter={() => !offer.sold && setFocus({ kind: offer.kind, id: offer.id })}
+                aria-label={`${name}, ${offer.price} Sceaux${offer.sold ? ', vendu' : ''}`}
+              >
+                <span
+                  className={cx(styles.load, isPlot && styles.plotLoad)}
+                  style={{
+                    background: isPlot
+                      ? 'var(--kp-color-terrain-meadow)'
+                      : `var(--kp-color-faction-${faction})`,
+                    borderColor: `var(--kp-color-rarity-${rarity}-frame)`,
+                  }}
+                >
+                  {isPlot ? <Icon name="plot" size={28} /> : name[0]}
+                </span>
+                <span className={styles.wheels} aria-hidden="true" />
+                <span className={styles.wagonName}>{offer.sold ? 'Vendu' : name}</span>
+                {!offer.sold && (
+                  <span className={styles.price}>
+                    <SpriteSymbol id="c-seal" width={16} /> {offer.price}
+                  </span>
+                )}
+              </button>
+              {!offer.sold && (
+                <button
+                  type="button"
+                  className={cx(styles.pin, offer.pinned && styles.pinned)}
+                  aria-pressed={offer.pinned}
+                  aria-label={
+                    offer.pinned
+                      ? 'Retirer la réservation'
+                      : `Réserver (${RUN_RULES.pinCost} Sceau)`
+                  }
+                  title={
+                    offer.pinned
+                      ? 'Réservé pour la manche suivante'
+                      : `Réserver : ${RUN_RULES.pinCost} Sceau`
+                  }
+                  onClick={() => store().togglePin(i)}
+                >
+                  <Icon name="pin" size={16} />
+                </button>
+              )}
+            </div>
+          )
+        })}
+
+        <div
+          className={cx(styles.merchant, piece && held?.kind !== 'offer' && styles.merchantActive)}
+          data-target="merchant"
+        >
+          <Icon name="sell" size={28} />
+          <strong>Marchand</strong>
+          {pendingSell ? (
+            <span className={styles.confirm}>
+              Vendre ?{' '}
+              <button type="button" onClick={() => sellNow(pendingSell)}>
+                Oui
+              </button>{' '}
+              <button type="button" onClick={() => setPendingSell(null)}>
+                Non
+              </button>
+            </span>
+          ) : (
+            <small>
+              {heldValue !== undefined ? `Lâche ici : +${heldValue} Sceaux` : 'Rachat à 50 %'}
+            </small>
+          )}
+        </div>
+      </section>
+
+      <footer className={styles.footer}>
+        <PlateButton intent="reroll" icon="reroll" cost={reroll} onClick={() => store().reroll()}>
+          Nouvelle caravane
+        </PlateButton>
+        <RibbonButton icon="sword" onClick={() => store().fight()}>
+          Combattre
+        </RibbonButton>
+      </footer>
+
+      {ghost && piece && (
+        <div className={styles.ghost} style={{ left: ghost.x, top: ghost.y }} aria-hidden="true">
+          {ghostLabel}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PlotCard({ plotId }: { plotId: string }) {
+  const p = plotDef(plotId)
+  return (
+    <Panel title={p.name}>
+      <p className={styles.plotMeta}>
+        Parcelle {p.shape} · {p.cells} case{p.cells > 1 ? 's' : ''} · {RARITY_LABELS[p.rarity]}
+      </p>
+      <p>{p.effectText}</p>
+      <p className={styles.plotNote}>
+        Pour l'instant, une parcelle donne de la place à construire ; son effet n'est pas encore
+        appliqué en combat.
+      </p>
+      <p className={styles.price}>
+        <SpriteSymbol id="c-seal" width={16} /> {p.price}
+      </p>
+    </Panel>
+  )
+}

@@ -1,11 +1,8 @@
-import Link from 'next/link'
+import type { Metadata } from 'next'
+import { RunScreen } from '@/screens/run'
 
-/** Provisoire : l'écran de run (construction, combat) arrive dans la PR suivante. */
+export const metadata: Metadata = { title: 'Run · KingsPlot' }
+
 export default function RunPage() {
-  return (
-    <main style={{ padding: 24 }}>
-      <p>L'écran de run arrive dans la PR suivante.</p>
-      <Link href="/">Menu</Link>
-    </main>
-  )
+  return <RunScreen />
 }
