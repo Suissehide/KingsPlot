@@ -6,6 +6,7 @@ Autobattler roguelike sur navigateur (desktop et mobile), dans l'esprit de Backp
 - [Architecture](docs/ARCHITECTURE.md)
 - [Décisions](docs/DECISIONS.md)
 - [Pipeline d'assets](docs/ASSETS.md)
+- [Design d'interface](docs/DESIGN.md) : jetons, composants, écrans, maquettes de référence dans [`design/ui/`](design/ui/)
 - [Exploitation : déploiement Dokploy, stockage MinIO](docs/exploitation.md)
 - Contenu et équilibrage : [`design/Royaume de poche.xlsx`](design/) (source de vérité des chiffres)
 
