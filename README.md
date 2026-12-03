@@ -32,7 +32,7 @@ Prérequis : Node ≥ 22 (voir `.nvmrc`), pnpm via Corepack (`corepack enable`),
 pnpm install                 # installe aussi les hooks Git (lefthook)
 cp .env.example .env
 pnpm storage:up              # stockage S3 local (bucket kingsplot), console sur http://localhost:9001
-pnpm dev                     # client sur http://localhost:3020
+pnpm dev                     # client sur http://kingsplot.localhost:3020
 ```
 
 Les modèles 3D ne sont pas dans le dépôt : ils vivent dans le dossier `models/` du bucket (MinIO en production). Pour en avoir en local, déposer les `<slug>.glb` dans `assets/models/` (ignoré par git) puis lancer `pnpm models:sync`.
