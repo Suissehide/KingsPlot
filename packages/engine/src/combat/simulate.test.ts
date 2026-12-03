@@ -5,6 +5,7 @@ import { Rng } from '../rng/rng.js'
 import { type CombatRules, DEFAULT_RULES } from '../rules.js'
 import { defs } from '../test-support/data.js'
 import { at } from '../test-support/helpers.js'
+import { RESOURCES } from '../types.js'
 import type { CombatEvent } from './events.js'
 import { simulateCombat } from './simulate.js'
 
@@ -286,13 +287,15 @@ describe('propriétés (royaumes aléatoires)', () => {
       const r = fight(a, b, seed)
       for (const e of r.events) {
         if (e.type !== 'snapshot' && e.type !== 'combatStart' && e.type !== 'combatEnd') continue
-        for (const k of [e.kingdoms.A, e.kingdoms.B]) {
+        for (const side of ['A', 'B'] as const) {
+          const k = e.kingdoms[side]
+          const bonus = r.setup[side].maxStockBonus
           expect(k.hp).toBeGreaterThanOrEqual(0)
           expect(k.hp).toBeLessThanOrEqual(k.maxHp)
           expect(k.armor).toBeGreaterThanOrEqual(0)
-          for (const v of Object.values(k.resources)) {
-            expect(v).toBeGreaterThanOrEqual(0)
-            expect(v).toBeLessThanOrEqual(DEFAULT_RULES.maxStock)
+          for (const res of RESOURCES) {
+            expect(k.resources[res]).toBeGreaterThanOrEqual(0)
+            expect(k.resources[res]).toBeLessThanOrEqual(DEFAULT_RULES.maxStock + bonus[res])
           }
           for (const v of Object.values(k.statuses)) expect(v).toBeGreaterThanOrEqual(0)
           expect(k.statuses.siege).toBeLessThanOrEqual(DEFAULT_RULES.siegeMaxStacks)

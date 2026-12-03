@@ -175,6 +175,19 @@ export class Board {
     return this.items.filter((o) => o.uid !== uid && o.cells.some((c) => cols.has(c.x)))
   }
 
+  /** Bâtiments qui occupent une case juste au-dessus de l'empreinte (ligne y − 1). */
+  above(uid: string): PlacedFootprint[] {
+    const self = this.get(uid)
+    const own = new Set(self.cells.map(key))
+    const targets = new Set(
+      self.cells
+        .map((c) => ({ x: c.x, y: c.y - 1 }))
+        .filter((c) => !own.has(key(c)))
+        .map(key),
+    )
+    return this.items.filter((o) => o.uid !== uid && o.cells.some((c) => targets.has(key(c))))
+  }
+
   /** « Sur un bord » : au moins une case sur le bord du plateau. */
   onEdge(uid: string): boolean {
     return this.get(uid).cells.some(isEdgeCell)
