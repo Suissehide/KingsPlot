@@ -16,28 +16,46 @@
 .banner {
   position: relative;
   width: 100%;
-  min-height: 300px;
+  min-height: clamp(260px, 44dvh, 380px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 18px;
-  padding: 24px 12px 64px;
-  border: var(--kp-border-line) solid var(--kp-color-ui-ink-soft);
-  border-top: 10px solid var(--kp-color-rarity-common-frame);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+  padding: 28px 12px 72px;
+  border: 0;
+  border-top: 12px solid #5e4224;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
   background: #4a4238;
+  box-shadow:
+    inset 10px 0 0 rgb(0 0 0 / 0.12),
+    inset -10px 0 0 rgb(0 0 0 / 0.12);
+  outline: 2px solid rgb(255 243 220 / 0.3);
+  outline-offset: -18px;
   cursor: pointer;
   color: var(--kp-color-ui-text-on-map);
+  transition:
+    transform 160ms,
+    filter 160ms;
+}
+
+.banner:hover {
+  transform: translateY(-4px);
 }
 
 .selected {
   outline: 4px solid var(--kp-color-ui-brass-light);
-  outline-offset: -8px;
+  outline-offset: -18px;
+  transform: translateY(-8px);
 }
 
 .locked {
-  filter: saturate(0.4);
+  background: #3e3a36;
+  filter: saturate(0.5);
+}
+
+.locked:hover {
+  filter: saturate(0.8);
 }
 
 .check {
@@ -78,13 +96,21 @@
 }
 
 .pitch {
-  margin: 8px 6px 0;
+  position: relative;
+  margin: -34px 10px 0;
   padding: 8px 10px;
   background: var(--kp-color-ui-parchment);
   border: 1.5px solid var(--kp-color-ui-ink);
   border-radius: var(--kp-radius-chip);
+  box-shadow: var(--kp-shadow-plate);
   font-size: var(--kp-font-size-small);
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    transition: none;
+  }
 }
 
 .footer {

@@ -18,6 +18,7 @@ import {
   StatusPennant,
   SunTimer,
 } from '@/ui/components'
+import { River, WorldBackdrop } from '@/ui/world'
 import { BoardView } from './board-view'
 import { buildingById, RESOURCE_LABELS } from './catalog'
 import { describeEvent, STATUS_LABELS } from './labels'
@@ -32,6 +33,8 @@ export interface CombatSideView {
   name: string
   faction: FactionId
   placements: readonly Placement[]
+  /** Sol des cases (parcelles du joueur), voir BoardView. */
+  ground?: ReadonlyMap<string, { terrain: string; color: string }>
 }
 
 const noop = () => {}
@@ -120,6 +123,7 @@ export function CombatView({
 
   return (
     <div className={styles.screen}>
+      <WorldBackdrop scene="combat" />
       <header className={styles.top}>
         <SunTimer seconds={frame.tick / 10} suddenDeath={endSeconds} end={endSeconds} />
       </header>
@@ -168,6 +172,7 @@ export function CombatView({
                   onPlace={noop}
                   onRemove={noop}
                   size={side === 'A' ? 'self' : 'opponent'}
+                  ground={sides[side].ground}
                 />
               </div>
               <ul className={styles.resources} aria-label="Ressources">
@@ -184,7 +189,7 @@ export function CombatView({
             </section>
           )
         })}
-        <div aria-hidden="true" className={styles.river} />
+        <River className={styles.river} />
       </main>
 
       <aside className={styles.side}>

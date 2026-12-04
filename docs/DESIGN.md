@@ -179,3 +179,12 @@ Ces choix ont été faits pendant la session de design. Ils ne sont pas reporté
 | Grille | la zone constructible s'agrandit pendant la run (maquettes : 7×4 en manche 4, extensions en manches 6 et 9) | grille 9×6 d'emblée |
 | Combat | les maquettes affichent une mort subite à 30 s et une fin à 60 s, à titre d'exemple | règle non actée (§9) ; le moteur garde une limite de temps de sécurité (`maxDurationSeconds`, 60 s provisoire) |
 | Méta | coûts de déblocage, fragments par niveau, prix des bonus | non fixés ; les maquettes affichent des exemples ou « [prix] » |
+
+## 11. Où vit chaque élément dans `apps/web`
+
+| Élément | Fichier |
+|---|---|
+| Carte du monde (sol, bosquets, nuages), rivière | `src/ui/world.tsx` (`World`, `WorldBackdrop`, `River`) ; semis à graine fixe, même rendu serveur et client |
+| Sol du domaine (lisière de forêt, terre ouverte, motifs de parcelle) | `src/game/terrain.module.css` |
+| Bloc provisoire d'un bâtiment (emprise soudée, teinte de faction, sceau de rareté) | `src/game/building-block.tsx` |
+| Chariot, marchand, route de la caravane ; emprise d'une pièce (`ShapeLoad`, emplacement des vues `wagon` et `token`) | `src/game/caravan.tsx` |

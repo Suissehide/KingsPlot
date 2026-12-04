@@ -3,7 +3,10 @@
   border: var(--kp-border-frame) solid var(--kp-color-ui-ink);
   border-radius: 0 var(--kp-radius-panel) var(--kp-radius-panel) var(--kp-radius-panel);
   background: var(--kp-color-ui-parchment);
-  box-shadow: var(--kp-shadow-panel);
+  box-shadow:
+    inset 0 0 0 4px var(--kp-color-ui-parchment),
+    inset 0 0 0 5px var(--kp-color-ui-brass),
+    var(--kp-shadow-panel);
 }
 
 .toolbar {
