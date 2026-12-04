@@ -88,7 +88,7 @@ export function RunBoard({
                 terrain.cell,
                 terrain[`t_${plot ? plot.terrain : 'open'}`],
                 styles.cell,
-                held && plot?.uid === held && styles.lifted,
+                held && plot?.uid === held && !inPreview && styles.lifted,
                 inPreview && (preview?.valid ? styles.valid : styles.invalid),
               )}
               style={{

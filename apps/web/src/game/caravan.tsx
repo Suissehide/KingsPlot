@@ -1,5 +1,5 @@
 import type { Building, Plot } from '@kingsplot/data'
-import { shapeCells } from '@kingsplot/engine'
+import { type Rotation, shapeCells } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { cx } from '@/ui/kit'
@@ -17,12 +17,14 @@ export function ShapeLoad({
   shape,
   color,
   terrain,
+  rotation = 0,
 }: {
   shape: Building['shape'] | Plot['shape']
   color: string
   terrain?: boolean
+  rotation?: Rotation
 }) {
-  const cells = shapeCells(shape)
+  const cells = shapeCells(shape, rotation)
   const w = Math.max(...cells.map((c) => c.x)) + 1
   const h = Math.max(...cells.map((c) => c.y)) + 1
   return (
