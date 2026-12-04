@@ -17,7 +17,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { nextRotation } from '@/game/board'
 import { BuildingPreview } from '@/game/building-preview'
-import { MerchantWagon, Road, ShapeLoad, Wagon } from '@/game/caravan'
+import { caravanStill, MerchantWagon, Road, ShapeLoad, Wagon } from '@/game/caravan'
 import {
   buildingById,
   FACTION_LABELS,
@@ -480,12 +480,14 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
 
       <section className={styles.caravan} aria-label="Caravane">
         <Road />
-        <div className={styles.wagons}>
+        <div className={cx(styles.wagons, options.reducedMotion && caravanStill)}>
           {run.shop.map((offer, i) => (
             <Wagon
-              // biome-ignore lint/suspicious/noArrayIndexKey: les chariots sont des emplacements fixes
-              key={i}
+              // Nouvelle clé à chaque caravane (manche ou relance) : les chariots rejouent leur arrivée
+              // biome-ignore lint/suspicious/noArrayIndexKey: un chariot est un emplacement fixe de la caravane
+              key={`${run.round}-${run.rerolls}-${i}`}
               index={i}
+              order={run.shop.length - 1 - i}
               building={offer.kind === 'building' ? buildingById(offer.id) : undefined}
               plot={offer.kind === 'plot' ? plotDef(offer.id) : undefined}
               price={offer.price}

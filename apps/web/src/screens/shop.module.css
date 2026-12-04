@@ -4,7 +4,7 @@
 .screen {
   --side-left: 13rem;
   --side-right: 20rem;
-  --wagon-w: clamp(112px, calc((100vw - 260px) / 7.4), 156px);
+  --wagon-w: clamp(118px, calc((100vw - 200px) / 7), 190px);
   /* Hauteur prise hors domaine : HUD, caravane, pied ; la case du domaine prend le reste */
   --shop-fit: min(
     calc((100dvh - 420px) / 6.9),
@@ -483,7 +483,7 @@
 
 @media (max-width: 760px) {
   .screen {
-    --wagon-w: 108px;
+    --wagon-w: 132px;
     --shop-fit: min(calc((100dvh - 500px) / 6.9), calc((100vw - 24px) / 9.9));
     padding: var(--kp-space-xs) var(--kp-space-sm);
     gap: 6px;
