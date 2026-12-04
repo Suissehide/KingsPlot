@@ -13,6 +13,7 @@ import {
 } from '@kingsplot/engine'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
+import { BuildingModel } from '@/game/building-model'
 import { BuildingPreview } from '@/game/building-preview'
 import { ShapeLoad } from '@/game/caravan'
 import {
@@ -138,7 +139,14 @@ function Collection() {
                 cost={locked && b.unlock === 'renown' ? unlockCost(b) : undefined}
                 selected={b.id === selected?.id}
                 ready={ready(b)}
-                art={<ShapeLoad shape={b.shape} color={`var(--kp-color-faction-${b.faction})`} />}
+                art={
+                  <BuildingModel
+                    building={b}
+                    fallback={
+                      <ShapeLoad shape={b.shape} color={`var(--kp-color-faction-${b.faction})`} />
+                    }
+                  />
+                }
                 onClick={() => setSelectedId(b.id)}
               />
             )

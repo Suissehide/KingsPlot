@@ -2,6 +2,7 @@ import type { Building } from '@kingsplot/data'
 import type { Cell } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
 import styles from './building-block.module.css'
+import { useModelSprite } from './building-model'
 
 /*
  * Remplaçant d'un modèle 3D sur le plateau (DESIGN.md §7) : un bloc à l'emprise exacte du
@@ -59,6 +60,7 @@ export function BuildingBlock({
   className,
   label,
   showName = true,
+  rotation = 0,
 }: {
   building: Building
   cells: readonly Cell[]
@@ -69,7 +71,14 @@ export function BuildingBlock({
   /** Contenu ajouté sur la case du nom (étiquette « Manque de… »). */
   label?: ReactNode
   showName?: boolean
+  /** Quart de tour de la pièce : la vignette du modèle tourne avec elle. */
+  rotation?: number
 }) {
+  const sprite = useModelSprite(building, 'board', rotation)
+  const minX = Math.min(...cells.map((c) => c.x))
+  const minY = Math.min(...cells.map((c) => c.y))
+  const spanX = Math.max(...cells.map((c) => c.x)) - minX + 1
+  const spanY = Math.max(...cells.map((c) => c.y)) - minY + 1
   const joined = joinCells(cells)
   const first = labelIndex(cells)
   const last = sealIndex(cells)
@@ -81,6 +90,7 @@ export function BuildingBlock({
           aria-hidden="true"
           className={[
             styles.block,
+            sprite ? styles.modelled : '',
             j.top ? styles.jTop : '',
             j.right ? styles.jRight : '',
             j.bottom ? styles.jBottom : '',
@@ -97,7 +107,9 @@ export function BuildingBlock({
             } as CSSProperties
           }
         >
-          {i === first && showName && <span className={styles.name}>{building.name}</span>}
+          {i === first && showName && !sprite && (
+            <span className={styles.name}>{building.name}</span>
+          )}
           {i === first && label}
           {i === last && (
             <span className={styles.foot}>
@@ -107,6 +119,20 @@ export function BuildingBlock({
           )}
         </div>
       ))}
+      {sprite && (
+        // biome-ignore lint/performance/noImgElement: vignette rendue côté client (data URL)
+        <img
+          src={sprite}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={[styles.model, state ?? ''].join(' ')}
+          style={{
+            gridColumn: `${minX + 1} / span ${spanX}`,
+            gridRow: `${minY + 1} / span ${spanY}`,
+          }}
+        />
+      )}
     </>
   )
 }
