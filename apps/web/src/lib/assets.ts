@@ -13,15 +13,16 @@ export function modelUrl(slug: string): string {
 }
 
 /**
- * Slug d'un asset d'après le nom anglais, comme le pipeline de génération (ASSETS.md) :
- * minuscules, accents retirés, tout ce qui n'est pas lettre ou chiffre devient un tiret,
- * apostrophe comprise (« Herald's Stand » → `herald-s-stand`).
+ * Slug d'un asset d'après le nom anglais (ASSETS.md) :
+ * minuscules, accents et apostrophes retirés, tout autre caractère devient un tiret
+ * (« Herald's Stand » → `heralds-stand`, « King's Standard » → `kings-standard`).
  */
 export function assetSlug(name: string): string {
   return name
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/['’]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 }
