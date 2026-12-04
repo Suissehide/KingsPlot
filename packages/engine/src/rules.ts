@@ -8,9 +8,9 @@ import type { Resource } from './types.js'
 export interface CombatRules {
   /** Durée d'un tick, en ms. */
   tickMs: number
-  /** PV de base d'un royaume (provisoire, GDD §9). */
+  /** PV de base d'un royaume (G-14 : 100, à revoir pendant les tests). */
   baseHp: number
-  /** Durée maximale du combat en secondes (provisoire, GDD §9). */
+  /** Durée maximale du combat en secondes (G-14 : 60, à revoir pendant les tests). */
   maxDurationSeconds: number
   startingStock: Record<Resource, number>
   maxStock: number
