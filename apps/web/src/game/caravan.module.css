@@ -169,52 +169,6 @@
   pointer-events: none;
 }
 
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px 2px 6px;
-  border-radius: 999px;
-  background: rgb(26 13 8 / 0.82);
-  border: 1px solid var(--kp-color-ui-ink-soft);
-  color: #fff;
-  font-weight: 700;
-  font-size: 12px;
-  line-height: 1;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-.pillProduce {
-  background: rgb(47 80 18 / 0.88);
-}
-
-.pillSign {
-  font-size: 14px;
-}
-
-.pillItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.pillPer {
-  color: rgb(255 243 220 / 0.75);
-  font-weight: 500;
-}
-
-.token {
-  display: inline-grid;
-  place-items: center;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  border: 1px solid var(--kp-color-ui-ink-soft);
-  color: var(--kp-color-ui-ink-soft);
-}
-
 .pin {
   position: absolute;
   top: -8px;
@@ -349,7 +303,6 @@
 /* Prix, nom et consommation centrés sous le plateau, pas sous l'attelage */
 .price,
 .name,
-.pill,
 .soldTag {
   margin-right: 24%;
 }

@@ -5,7 +5,7 @@ import { Icon, SpriteSymbol } from '@/ui/icon'
 import { cx } from '@/ui/kit'
 import { BuildingModel } from './building-model'
 import styles from './caravan.module.css'
-import { plotColor, RESOURCE_LABELS } from './catalog'
+import { plotColor } from './catalog'
 
 /*
  * La caravane de la boutique (DESIGN.md §5) : chaque offre est un chariot sur la route, le
@@ -19,11 +19,14 @@ export function ShapeLoad({
   color,
   terrain,
   rotation = 0,
+  cell,
 }: {
   shape: Building['shape'] | Plot['shape']
   color: string
   terrain?: boolean
   rotation?: Rotation
+  /** Côté fixe d'une case (CSS) : la taille ne change plus quand la pièce pivote. */
+  cell?: string
 }) {
   const cells = shapeCells(shape, rotation)
   const w = Math.max(...cells.map((c) => c.x)) + 1
@@ -36,6 +39,7 @@ export function ShapeLoad({
           '--cols': w,
           '--rows': h,
           '--load': color,
+          ...(cell ? { '--size': cell } : {}),
         } as CSSProperties
       }
       aria-hidden="true"
@@ -151,37 +155,6 @@ function WagonArt({ rarity, empty }: { rarity: string; empty?: boolean }) {
   )
 }
 
-/** Pastille de consommation : « 2 [Nourriture] + 1 [Pierre] / 3 s ». */
-function Consumption({ building }: { building: Building }) {
-  if (building.costs.length === 0 && building.production.length === 0) return null
-  const fmt = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })
-  const produces = building.costs.length === 0
-  const items = produces
-    ? building.production.map((p) => ({ resource: p.resource, amount: fmt(p.perSecond) }))
-    : building.costs.map((c) => ({ resource: c.resource, amount: String(c.amount) }))
-  return (
-    <span className={cx(styles.pill, produces && styles.pillProduce)}>
-      {produces && <span className={styles.pillSign}>+</span>}
-      {items.map((it) => (
-        <span key={it.resource} className={styles.pillItem}>
-          {it.amount}
-          <span
-            role="img"
-            aria-label={RESOURCE_LABELS[it.resource]}
-            className={styles.token}
-            style={{ background: `var(--kp-color-resource-${it.resource})` }}
-          >
-            <Icon name={it.resource} size={11} />
-          </span>
-        </span>
-      ))}
-      <span className={styles.pillPer}>
-        {produces ? '/ s' : building.cooldown ? `/ ${fmt(building.cooldown)} s` : ''}
-      </span>
-    </span>
-  )
-}
-
 export interface WagonProps {
   index: number
   /** Rang dans le convoi en partant de la tête (0 = le plus à droite) : décale l'arrivée. */
@@ -195,11 +168,12 @@ export interface WagonProps {
   pinLabel: string
   pinTitle: string
   onActivate: (e: React.MouseEvent) => void
-  onHover: () => void
+  onHover?: () => void
   onPin: () => void
 }
 
-/** Un chariot de la caravane : chargement, drap de rareté, prix, nom, consommation, épingle. */
+/** Un chariot de la caravane : chargement, drap de rareté, prix, nom, épingle. Les chiffres
+ * sont dans la fiche au survol. */
 export function Wagon({
   index,
   order = 0,
@@ -240,8 +214,8 @@ export function Wagon({
         data-target={`offer:${index}`}
         disabled={sold}
         onClick={onActivate}
-        onPointerEnter={() => !sold && onHover()}
-        onFocus={() => !sold && onHover()}
+        onPointerEnter={() => !sold && onHover?.()}
+        onFocus={() => !sold && onHover?.()}
         aria-label={`${def.name}, ${price} Sceaux${sold ? ', vendu' : ''}`}
       >
         <span className={styles.loadSlot}>
@@ -275,13 +249,6 @@ export function Wagon({
             <span className={styles.priceValue}>{price}</span>
           </span>
           <span className={styles.name}>{def.name}</span>
-          {building ? (
-            <Consumption building={building} />
-          ) : (
-            <span className={cx(styles.pill, styles.pillProduce)}>
-              <Icon name="plot" size={13} /> Parcelle {plot?.shape}
-            </span>
-          )}
           <button
             type="button"
             className={cx(styles.pin, pinned && styles.pinOn)}
