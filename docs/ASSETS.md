@@ -44,10 +44,10 @@ gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress web
 - `meshopt` divise la taille par 2 par rapport à `quantize`. Le client doit appeler `GLTFLoader.setMeshoptDecoder(MeshoptDecoder)` (`three/addons/libs/meshopt_decoder.module.js`).
 
 ## Conventions pour le jeu
-- Nom de fichier : `<slug>.glb` (slug = colonne `slug` du CSV, ex. `ballista-tower`).
+- Nom de fichier : `<slug>.glb` (slug = colonne `slug` du CSV, ex. `ballista-tower`). Le jeu recalcule le slug depuis le nom anglais avec la même règle (`assetSlug`, `apps/web/src/lib/assets.ts`) : minuscules, accents retirés, tout autre caractère, apostrophe comprise, devient un tiret (« Herald's Stand » → `herald-s-stand`).
 - Stockage : les GLB ne sont **pas dans git** (D-10). Ils vivent dans le dossier `models/` du bucket MinIO, lisible publiquement, et le client les charge depuis `NEXT_PUBLIC_ASSETS_URL/models/<slug>.glb`. Le dossier local `assets/models/` (ignoré par git, ou tout dossier pointé par `MODELS_DIR`) sert de zone d'envoi : `pnpm models:sync` envoie les fichiers nouveaux ou modifiés, sans jamais rien supprimer. Voir [exploitation](exploitation.md#modèles-3d-minio).
 - Orientation : façade vers +Z, base posée sur y = 0. Le jeu calcule l'échelle à partir de l'empreinte de la forme (`Box3.setFromObject(obj, true)`). Les modèles TRELLIS.2 n'ont normalement besoin d'aucune correction d'angle.
-- Icônes de reliques : `assets/icons/relics/<slug>.png`, 512², fond détouré.
+- Icônes de reliques : `assets/icons/relics/<slug>.png`, 512², fond détouré ; servies depuis le bucket en `icons/relics/<slug>.png` (même règle de slug), avec l'illustration provisoire tant qu'une icône manque.
 - Suivi : colonne « Modèle 3D » du tableur (À générer, À refaire, TRELLIS.2 OK, Intégré au jeu).
 
 ## À faire

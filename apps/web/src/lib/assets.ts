@@ -11,3 +11,22 @@ const ASSETS_URL = (
 export function modelUrl(slug: string): string {
   return `${ASSETS_URL}/models/${encodeURIComponent(slug)}.glb`
 }
+
+/**
+ * Slug d'un asset d'après le nom anglais, comme le pipeline de génération (ASSETS.md) :
+ * minuscules, accents retirés, tout ce qui n'est pas lettre ou chiffre devient un tiret,
+ * apostrophe comprise (« Herald's Stand » → `herald-s-stand`).
+ */
+export function assetSlug(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+/** URL publique de l'icône d'une relique (`icons/relics/<slug>.png`, 512², détourée). */
+export function relicIconUrl(slug: string): string {
+  return `${ASSETS_URL}/icons/relics/${encodeURIComponent(slug)}.png`
+}

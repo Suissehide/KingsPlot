@@ -1,7 +1,7 @@
 'use client'
 
 import type { Object3D, WebGLRenderer } from 'three'
-import { modelUrl } from './assets'
+import { assetSlug, modelUrl } from './assets'
 
 /*
  * Vignettes des modèles 3D (DESIGN.md §7) : chaque GLB est chargé une fois, rendu par un seul
@@ -52,15 +52,7 @@ function engine() {
 }
 
 /** Le slug d'un bâtiment d'après son nom anglais : « Ballista Tower » → `ballista-tower`. */
-export function buildingSlug(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
+export const buildingSlug = assetSlug
 
 function loadModel(slug: string): Promise<Object3D | null> {
   let hit = models.get(slug)
