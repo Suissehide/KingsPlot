@@ -24,6 +24,7 @@ import {
   StatusPennant,
   SunTimer,
 } from '@/ui/components'
+import { River, WorldBackdrop } from '@/ui/world'
 import { nextRotation, place, remove } from './board'
 import { BoardView } from './board-view'
 import { BuildingPreview } from './building-preview'
@@ -170,6 +171,7 @@ export function Sandbox() {
 
   return (
     <div className={styles.screen}>
+      <WorldBackdrop scene="combat" />
       <header className={styles.top}>
         {/* Le moteur n'a pas encore de mort subite : la nuit commence à la fin du combat */}
         <SunTimer seconds={seconds} suddenDeath={endSeconds} end={endSeconds} />
@@ -239,7 +241,7 @@ export function Sandbox() {
             </section>
           )
         })}
-        <div aria-hidden="true" className={styles.river} />
+        <River className={styles.river} />
       </main>
 
       {editing ? (

@@ -14,6 +14,7 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { BuildingPreview } from '@/game/building-preview'
+import { ShapeLoad } from '@/game/caravan'
 import {
   FACTION_LABELS,
   RARITY_LABELS,
@@ -27,6 +28,7 @@ import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, Segmented, STATUS_ICONS } from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { CollectionToken, RelicNiche, ScreenBar, Tabs } from '@/ui/kit'
+import { World } from '@/ui/world'
 import styles from './kingdom.module.css'
 import common from './screens.module.css'
 
@@ -55,7 +57,7 @@ export function KingdomScreen() {
   }
 
   return (
-    <main className={common.world}>
+    <World scene="clearing">
       <ScreenBar back="/" backLabel="Menu" title="Mon royaume" renown={meta.renown} />
       <div className={common.page}>
         <Tabs tabs={TABS} value={tab} onChange={change} label="Sections du royaume" />
@@ -76,7 +78,7 @@ export function KingdomScreen() {
           {notice}
         </p>
       )}
-    </main>
+    </World>
   )
 }
 
@@ -136,6 +138,7 @@ function Collection() {
                 cost={locked && b.unlock === 'renown' ? unlockCost(b) : undefined}
                 selected={b.id === selected?.id}
                 ready={ready(b)}
+                art={<ShapeLoad shape={b.shape} color={`var(--kp-color-faction-${b.faction})`} />}
                 onClick={() => setSelectedId(b.id)}
               />
             )

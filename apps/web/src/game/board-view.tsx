@@ -7,10 +7,13 @@ import {
   type Rotation,
 } from '@kingsplot/engine'
 import { type CSSProperties, useMemo, useState } from 'react'
+import { cx } from '@/ui/kit'
 import { cellIndex, occupancy, place, preview } from './board'
 import styles from './board-view.module.css'
+import { BuildingBlock } from './building-block'
 import { buildingById, RESOURCE_LABELS } from './catalog'
 import type { BuildingFlash, Impact } from './playback'
+import terrain from './terrain.module.css'
 
 interface BoardViewProps {
   placements: readonly Placement[]
@@ -24,7 +27,12 @@ interface BoardViewProps {
   onRemove: (uid: string) => void
   /** Taille de case du design : domaine du joueur ou de l'adversaire (tokens.json, board). */
   size: 'self' | 'opponent'
+  /** Sol de chaque case (« x,y ») : parcelles du joueur. Sans lui, place de village partout. */
+  ground?: ReadonlyMap<string, { terrain: string; color: string }>
 }
+
+const defaultGround = { terrain: 'village-square', color: 'var(--kp-color-terrain-village-square)' }
+const openGround = { terrain: 'open', color: 'var(--kp-color-terrain-open-cell)' }
 
 /**
  * Domaine 9×6 en 2D (rendu provisoire avant le plateau Three.js, DESIGN.md §5). Tant que les
@@ -41,6 +49,7 @@ export function BoardView({
   onPlace,
   onRemove,
   size,
+  ground: ground_,
 }: BoardViewProps) {
   const [hover, setHover] = useState<Cell>()
   const cells = useMemo(() => occupancy(placements), [placements])
@@ -71,84 +80,91 @@ export function BoardView({
 
   return (
     <div
-      className={styles.board}
+      className={cx(terrain.frame, styles.board, size === 'opponent' && styles.opponentBoard)}
       style={{ '--cell': `var(--cell-${cellVar})` } as CSSProperties}
       onPointerLeave={() => setHover(undefined)}
     >
-      {grid.map((cell) => {
-        const index = cellIndex(cell)
-        const uid = cells.get(index)
-        const inPreview = previewCells?.indexes.has(index)
-        const name = uid
-          ? footprints.find((f) => f.placement.uid === uid)?.building.name
-          : undefined
-        return (
-          <button
-            key={index}
-            type="button"
-            disabled={!selected}
-            className={[
-              styles.cell,
-              inPreview ? (previewCells?.valid ? styles.dropValid : styles.dropInvalid) : '',
-            ].join(' ')}
-            style={{ gridColumn: cell.x + 1, gridRow: cell.y + 1 }}
-            aria-label={
-              name
-                ? `${name}, case ${cell.x + 1}-${cell.y + 1}, retirer`
-                : `Case ${cell.x + 1}-${cell.y + 1}`
-            }
-            onPointerEnter={() => setHover(cell)}
-            onFocus={() => setHover(cell)}
-            onClick={() => {
-              if (!selected) return
-              if (uid) onRemove(uid)
-              else onPlace(cell)
-            }}
-          />
-        )
-      })}
+      <div className={terrain.grid}>
+        {grid.map((cell) => {
+          const index = cellIndex(cell)
+          const uid = cells.get(index)
+          const inPreview = previewCells?.indexes.has(index)
+          const name = uid
+            ? footprints.find((f) => f.placement.uid === uid)?.building.name
+            : undefined
+          const ground = ground_
+            ? (ground_.get(`${cell.x},${cell.y}`) ?? openGround)
+            : defaultGround
+          return (
+            <button
+              key={index}
+              type="button"
+              disabled={!selected}
+              className={cx(
+                terrain.cell,
+                terrain[`t_${ground.terrain}`],
+                styles.cell,
+                inPreview && (previewCells?.valid ? styles.dropValid : styles.dropInvalid),
+              )}
+              style={{
+                gridColumn: cell.x + 1,
+                gridRow: cell.y + 1,
+                backgroundColor: ground.color,
+              }}
+              aria-label={
+                name
+                  ? `${name}, case ${cell.x + 1}-${cell.y + 1}, retirer`
+                  : `Case ${cell.x + 1}-${cell.y + 1}`
+              }
+              onPointerEnter={() => setHover(cell)}
+              onFocus={() => setHover(cell)}
+              onClick={() => {
+                if (!selected) return
+                if (uid) onRemove(uid)
+                else onPlace(cell)
+              }}
+            />
+          )
+        })}
 
-      {footprints.map(({ placement, building, cells: covered }) => {
-        const flash = flashes?.get(placement.uid)
-        const missing = shortages?.get(placement.uid)
-        const state = missing ? styles.short : flash ? styles[`flash_${flash}`] : ''
-        return covered.map((c, i) => (
-          <div
-            key={`${placement.uid}-${c.x}-${c.y}`}
+        {footprints.map(({ placement, building, cells: covered }) => {
+          const flash = flashes?.get(placement.uid)
+          const missing = shortages?.get(placement.uid)
+          const state = missing ? styles.short : flash ? styles[`flash_${flash}`] : undefined
+          return (
+            <BuildingBlock
+              key={placement.uid}
+              building={building}
+              cells={covered}
+              state={state}
+              label={
+                missing && (
+                  <span className={styles.shortLabel}>
+                    Manque de {missing.map((r) => RESOURCE_LABELS[r]).join(' et ')}
+                  </span>
+                )
+              }
+            />
+          )
+        })}
+
+        {impacts?.map((impact) => (
+          <span
+            key={impact.key}
             aria-hidden="true"
-            className={[styles.block, state].join(' ')}
-            style={{
-              gridColumn: c.x + 1,
-              gridRow: c.y + 1,
-              background: `var(--kp-color-faction-${building.faction})`,
-            }}
+            className={impact.crit ? styles.impactCrit : styles.impact}
+            style={
+              {
+                left: `${20 + (hash(impact.key) % 60)}%`,
+                top: `${25 + (hash(`${impact.key}y`) % 40)}%`,
+                '--age': impact.age / 8,
+              } as CSSProperties
+            }
           >
-            {i === 0 && <span className={styles.name}>{building.name}</span>}
-            {i === 0 && missing && (
-              <span className={styles.shortLabel}>
-                Manque de {missing.map((r) => RESOURCE_LABELS[r]).join(' et ')}
-              </span>
-            )}
-          </div>
-        ))
-      })}
-
-      {impacts?.map((impact) => (
-        <span
-          key={impact.key}
-          aria-hidden="true"
-          className={impact.crit ? styles.impactCrit : styles.impact}
-          style={
-            {
-              left: `${20 + (hash(impact.key) % 60)}%`,
-              top: `${25 + (hash(`${impact.key}y`) % 40)}%`,
-              '--age': impact.age / 8,
-            } as CSSProperties
-          }
-        >
-          −{impact.amount}
-        </span>
-      ))}
+            −{impact.amount}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }

@@ -3,22 +3,14 @@
   /* Écran de combat : --kp-fit-* (tailles ajustées à la hauteur) quand le parent les donne */
   --cell-self: var(--kp-fit-self, calc(var(--kp-board-cell-desktop-combat-self) * 1px));
   --cell-opponent: var(--kp-fit-opponent, calc(var(--kp-board-cell-desktop-combat-opponent) * 1px));
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--kp-board-cols), var(--cell));
-  grid-template-rows: repeat(var(--kp-board-rows), var(--cell));
-  gap: 2px;
-  padding: 8px;
-  background: var(--kp-color-world-ground);
-  border: var(--kp-border-frame) solid var(--kp-color-ui-ink-soft);
-  border-radius: var(--kp-radius-panel);
-  box-shadow:
-    0 0 0 6px var(--kp-color-world-forest-light),
-    var(--kp-shadow-panel);
   touch-action: manipulation;
 }
 
 @media (max-width: 700px) {
+  .opponentBoard {
+    --name-display: none;
+  }
+
   .board {
     --cell-self: min(
       var(--kp-fit-self, 999px),
@@ -32,10 +24,6 @@
 }
 
 .cell {
-  border: 0;
-  padding: 0;
-  border-radius: var(--kp-radius-cell);
-  background: var(--kp-color-terrain-village-square);
   cursor: pointer;
 }
 
@@ -51,48 +39,29 @@
   box-shadow: inset 0 0 0 999px var(--kp-color-feedback-drop-invalid-cell);
 }
 
-.block {
-  position: relative;
-  border-radius: var(--kp-radius-cell);
-  border: 1.5px solid var(--kp-color-ui-ink-soft);
-  pointer-events: none;
-  transition:
-    filter 120ms,
-    box-shadow 120ms;
-}
-
-.name {
-  position: absolute;
-  top: 3px;
-  left: 4px;
-  z-index: 2;
-  font-family: var(--kp-font-body);
-  font-weight: 700;
-  font-size: 11px;
-  white-space: nowrap;
-  color: var(--kp-color-ui-text-on-map);
-  text-shadow: var(--kp-shadow-on-map-text);
-}
-
 /* États d'un bâtiment posé (DESIGN.md §5) */
-.flash_trigger,
-.flash_hit {
+.flash_trigger.flash_trigger,
+.flash_hit.flash_hit {
+  z-index: 2;
+  filter: brightness(1.15);
   box-shadow:
     0 0 0 2px #ffc46b,
     0 0 14px 2px rgb(232 134 46 / 0.6);
 }
 
-.flash_crit {
+.flash_crit.flash_crit {
+  z-index: 2;
+  filter: brightness(1.2);
   box-shadow:
     0 0 0 3px var(--kp-color-rarity-legendary-seal),
     0 0 20px 4px rgb(255 170 60 / 0.75);
 }
 
-.flash_miss {
+.flash_miss.flash_miss {
   opacity: 0.75;
 }
 
-.short {
+.short.short {
   filter: grayscale(0.85) brightness(0.9);
 }
 
@@ -132,10 +101,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .block {
-    transition: none;
-  }
-
   .impact,
   .impactCrit {
     transform: none;
