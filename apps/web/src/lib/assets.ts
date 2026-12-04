@@ -13,9 +13,9 @@ export function modelUrl(slug: string): string {
 }
 
 /**
- * Slug d'un asset d'après le nom anglais, comme le pipeline de génération (ASSETS.md) :
- * minuscules, accents retirés, apostrophes supprimées, tout autre caractère qui n'est pas
- * lettre ou chiffre devient un tiret (« Herald's Stand » → `heralds-stand`, « King's Standard » → `kings-standard`).
+ * Slug d'un asset d'après le nom anglais (ASSETS.md) :
+ * minuscules, accents et apostrophes retirés, tout autre caractère devient un tiret
+ * (« Herald's Stand » → `heralds-stand`, « King's Standard » → `kings-standard`).
  */
 export function assetSlug(name: string): string {
   return name
