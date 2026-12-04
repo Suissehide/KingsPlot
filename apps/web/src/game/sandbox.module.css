@@ -1,26 +1,40 @@
 /* Écran de combat (design/ui/reference/combat.html) : la carte d'abord, l'interface posée dessus. */
 
 .screen {
+  /* Écran fixe, sans défilement : la taille des cases suit la hauteur disponible.
+     --reserve : hauteur prise sous le champ de bataille (panneau latéral replié sur écran étroit). */
+  --reserve: 0px;
+  --cell-fit: calc((100dvh - 290px - var(--reserve)) / 11.1);
   position: relative;
-  min-height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 22rem;
   grid-template-areas:
     "top side"
     "field side";
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 0 var(--kp-space-lg);
-  padding: var(--kp-space-md) var(--kp-space-lg) 96px;
+  padding: var(--kp-space-sm) var(--kp-space-lg);
   background: var(--kp-color-world-forest);
 }
 
 @media (max-width: 1100px) {
   .screen {
+    --reserve: 30dvh;
     grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr) var(--reserve);
     grid-template-areas:
       "top"
       "field"
       "side";
+  }
+}
+
+@media (max-width: 700px) {
+  .screen {
+    --reserve: calc(26dvh + 90px);
+    padding: var(--kp-space-xs) var(--kp-space-sm);
   }
 }
 
@@ -30,14 +44,34 @@
   justify-content: center;
 }
 
+@media (max-height: 760px), (max-width: 700px) {
+  .top {
+    height: 56px;
+    overflow: hidden;
+  }
+
+  .top > * {
+    transform: scale(0.6);
+    transform-origin: 50% 0;
+  }
+}
+
 .field {
   grid-area: field;
   position: relative;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  padding: 8px 0 24px;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 0;
+  /* Tailles de case des domaines, bornées par celles du design (tokens.json, board) */
+  --kp-fit-self: min(calc(var(--kp-board-cell-desktop-combat-self) * 1px), var(--cell-fit));
+  --kp-fit-opponent: min(
+    calc(var(--kp-board-cell-desktop-combat-opponent) * 1px),
+    calc(var(--cell-fit) * 0.846)
+  );
 }
 
 /* Ordre visuel : adversaire, rivière, joueur (la rivière vient après dans le DOM) */
@@ -53,7 +87,8 @@
   order: 1;
   align-self: stretch;
   margin: 0 calc(-1 * var(--kp-space-lg));
-  height: 44px;
+  height: 32px;
+  flex: none;
   background: var(--kp-color-world-river);
   border-top: 3px solid var(--kp-color-world-river-edge);
   border-bottom: 3px solid var(--kp-color-world-river-edge);
@@ -84,8 +119,17 @@
 @media (max-width: 700px) {
   .opponent,
   .self {
-    grid-template-columns: 1fr;
-    justify-items: center;
+    grid-template-columns: auto auto;
+    gap: var(--kp-space-sm);
+  }
+
+  .standardSlot {
+    zoom: 0.55;
+  }
+
+  .resources {
+    grid-column: 1 / -1;
+    justify-content: center;
   }
 }
 
@@ -110,10 +154,12 @@
 
 .side {
   grid-area: side;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--kp-space-lg);
-  padding-top: var(--kp-space-md);
+  padding: var(--kp-space-sm) 0 64px;
 }
 
 .hint {
@@ -128,7 +174,7 @@
   padding: 0;
   display: grid;
   gap: 4px;
-  max-height: 16rem;
+  max-height: clamp(6rem, calc(100dvh - 560px), 16rem);
   overflow-y: auto;
 }
 
@@ -237,7 +283,7 @@
 
 .controls {
   position: fixed;
-  left: var(--kp-space-lg);
+  right: var(--kp-space-lg);
   bottom: var(--kp-space-lg);
   z-index: 5;
   display: flex;
@@ -248,4 +294,15 @@
 .scrub {
   width: 14rem;
   accent-color: var(--kp-color-ui-brass);
+}
+
+/* Le bouton Combattre reste visible en bas du panneau, qui défile seul */
+.sticky {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+  background: var(--kp-color-world-forest);
 }

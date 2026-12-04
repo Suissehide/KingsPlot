@@ -1,7 +1,7 @@
 .board {
   margin: 0;
   min-width: 0;
-  --cell: calc(var(--kp-board-cell-desktop-shop) * 1px);
+  --cell: min(calc(var(--kp-board-cell-desktop-shop) * 1px), var(--shop-fit, 999px));
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--kp-board-cols), var(--cell));
@@ -19,7 +19,6 @@
 
 @media (max-width: 760px) {
   .board {
-    --cell: calc(var(--kp-board-cell-mobile-shop) * 1px);
     padding: 6px;
   }
 }
