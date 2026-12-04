@@ -1,0 +1,133 @@
+/* Bloc provisoire d'un bâtiment posé (DESIGN.md §5 et §7) : toit en aplat teinté de la faction,
+   arête claire en haut, flanc sombre en bas, ombre portée. Les côtés soudés n'ont ni marge ni filet. */
+
+.block {
+  --inset: max(2px, calc(var(--cell, 48px) * 0.06));
+  position: relative;
+  z-index: 1;
+  margin: var(--inset);
+  border: 1.5px solid var(--kp-color-ui-ink-soft);
+  border-radius: 5px;
+  background: var(--faction);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.22),
+    inset 0 -5px 0 rgb(0 0 0 / 0.26),
+    0 3px 0 rgb(30 18 8 / 0.35);
+  pointer-events: none;
+  transition:
+    filter 120ms,
+    box-shadow 120ms,
+    transform 120ms,
+    opacity 120ms;
+}
+
+.jTop {
+  margin-top: 0;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.jBottom {
+  margin-bottom: 0;
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.22);
+}
+
+.jTop.jBottom {
+  box-shadow: none;
+}
+
+.jTop:not(.jBottom) {
+  box-shadow:
+    inset 0 -5px 0 rgb(0 0 0 / 0.26),
+    0 3px 0 rgb(30 18 8 / 0.35);
+}
+
+.jLeft {
+  margin-left: 0;
+  border-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.jRight {
+  margin-right: 0;
+  border-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Toit : un faîtage clair rappelle un bâtiment vu du dessus sans dessiner de modèle */
+.block::before {
+  content: "";
+  position: absolute;
+  inset: 22% 18% 30%;
+  border: 1.5px solid rgb(255 243 220 / 0.22);
+  border-radius: 3px;
+}
+
+.jTop::before,
+.jBottom::before,
+.jLeft::before,
+.jRight::before {
+  display: none;
+}
+
+.name {
+  display: var(--name-display, block);
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  z-index: 3;
+  right: 3px;
+  font-family: var(--kp-font-body);
+  font-weight: 700;
+  font-size: clamp(9px, calc(var(--cell, 48px) * 0.2), 12px);
+  line-height: 1.05;
+  color: var(--kp-color-ui-text-on-map);
+  text-shadow: var(--kp-shadow-on-map-text);
+  overflow-wrap: normal;
+}
+
+.foot {
+  position: absolute;
+  right: 3px;
+  bottom: 6px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.seal {
+  width: clamp(7px, calc(var(--cell, 48px) * 0.16), 10px);
+  height: clamp(7px, calc(var(--cell, 48px) * 0.16), 10px);
+  border-radius: 50%;
+  border: 1px solid var(--kp-color-ui-ink);
+  background: var(--seal);
+}
+
+.level {
+  padding: 0 4px;
+  border-radius: var(--kp-radius-chip);
+  border: 1px solid var(--kp-color-ui-ink);
+  background: var(--kp-color-ui-brass-light);
+  color: var(--kp-color-ui-ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    transition: none;
+  }
+}
+
+.jRight .name {
+  right: auto;
+  max-width: calc(var(--cell, 48px) * 1.9);
+}

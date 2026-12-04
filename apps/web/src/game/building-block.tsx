@@ -1,0 +1,112 @@
+import type { Building } from '@kingsplot/data'
+import type { Cell } from '@kingsplot/engine'
+import type { CSSProperties, ReactNode } from 'react'
+import styles from './building-block.module.css'
+
+/*
+ * Remplaçant d'un modèle 3D sur le plateau (DESIGN.md §7) : un bloc à l'emprise exacte du
+ * bâtiment, teinté de sa faction, nom en surimpression. Les cases d'un même bâtiment se
+ * soudent : on ne voit qu'un seul bloc, même pour une forme en L.
+ */
+
+const key = (c: Cell) => `${c.x},${c.y}`
+
+export interface BlockCell {
+  cell: Cell
+  /** Côtés soudés à une autre case du même bâtiment. */
+  top: boolean
+  right: boolean
+  bottom: boolean
+  left: boolean
+}
+
+export function joinCells(cells: readonly Cell[]): BlockCell[] {
+  const set = new Set(cells.map(key))
+  return cells.map((c) => ({
+    cell: c,
+    top: set.has(key({ x: c.x, y: c.y - 1 })),
+    right: set.has(key({ x: c.x + 1, y: c.y })),
+    bottom: set.has(key({ x: c.x, y: c.y + 1 })),
+    left: set.has(key({ x: c.x - 1, y: c.y })),
+  }))
+}
+
+/** Case du bloc qui porte le nom : la plus haute, puis la plus à gauche. */
+function labelIndex(cells: readonly Cell[]): number {
+  let best = 0
+  cells.forEach((c, i) => {
+    const b = cells[best] as Cell
+    if (c.y < b.y || (c.y === b.y && c.x < b.x)) best = i
+  })
+  return best
+}
+
+/** Case du bloc qui porte le sceau : la plus basse, puis la plus à droite. */
+function sealIndex(cells: readonly Cell[]): number {
+  let best = 0
+  cells.forEach((c, i) => {
+    const b = cells[best] as Cell
+    if (c.y > b.y || (c.y === b.y && c.x > b.x)) best = i
+  })
+  return best
+}
+
+export function BuildingBlock({
+  building,
+  cells,
+  level = 1,
+  state,
+  className,
+  label,
+  showName = true,
+}: {
+  building: Building
+  cells: readonly Cell[]
+  level?: number
+  /** Classe d'état (déclenchement, manque, tenu…) appliquée à chaque case. */
+  state?: string
+  className?: string
+  /** Contenu ajouté sur la case du nom (étiquette « Manque de… »). */
+  label?: ReactNode
+  showName?: boolean
+}) {
+  const joined = joinCells(cells)
+  const first = labelIndex(cells)
+  const last = sealIndex(cells)
+  return (
+    <>
+      {joined.map((j, i) => (
+        <div
+          key={key(j.cell)}
+          aria-hidden="true"
+          className={[
+            styles.block,
+            j.top ? styles.jTop : '',
+            j.right ? styles.jRight : '',
+            j.bottom ? styles.jBottom : '',
+            j.left ? styles.jLeft : '',
+            state ?? '',
+            className ?? '',
+          ].join(' ')}
+          style={
+            {
+              gridColumn: j.cell.x + 1,
+              gridRow: j.cell.y + 1,
+              '--faction': `var(--kp-color-faction-${building.faction})`,
+              '--seal': `var(--kp-color-rarity-${building.rarity}-seal)`,
+            } as CSSProperties
+          }
+        >
+          {i === first && showName && <span className={styles.name}>{building.name}</span>}
+          {i === first && label}
+          {i === last && (
+            <span className={styles.foot}>
+              {level > 1 && <span className={styles.level}>Niv. {level}</span>}
+              <span className={styles.seal} />
+            </span>
+          )}
+        </div>
+      ))}
+    </>
+  )
+}

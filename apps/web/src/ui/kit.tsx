@@ -262,6 +262,7 @@ export function CollectionToken({
   cost,
   selected,
   ready,
+  art,
   onClick,
 }: {
   name: string
@@ -274,6 +275,8 @@ export function CollectionToken({
   cost?: number
   selected: boolean
   ready: boolean
+  /** Vignette du bâtiment (emplacement `token` du modèle 3D) ; l'initiale sinon. */
+  art?: ReactNode
   onClick: () => void
 }) {
   return (
@@ -285,13 +288,13 @@ export function CollectionToken({
       className={cx(styles.token, selected && styles.tokenSelected, locked && styles.tokenLocked)}
     >
       <span
-        className={styles.tokenDisc}
-        style={{ background: `var(--kp-color-faction-${faction})` }}
+        className={cx(styles.tokenDisc, art !== undefined && !locked && styles.tokenDiscArt)}
+        style={{ background: art ? undefined : `var(--kp-color-faction-${faction})` }}
       >
         {locked ? (
           <Icon name="lock" size={26} />
         ) : (
-          <span className={styles.tokenInitial}>{name[0]}</span>
+          (art ?? <span className={styles.tokenInitial}>{name[0]}</span>)
         )}
         {!locked && <span className={styles.tokenLevel}>{level}</span>}
         <span

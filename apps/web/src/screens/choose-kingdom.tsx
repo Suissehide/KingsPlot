@@ -15,6 +15,7 @@ import { useHydrated } from '@/state/use-hydrated'
 import { ResourceCounter, RibbonButton } from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { cx, ScreenBar } from '@/ui/kit'
+import { World } from '@/ui/world'
 import styles from './choose-kingdom.module.css'
 import common from './screens.module.css'
 
@@ -45,7 +46,7 @@ export function ChooseKingdomScreen() {
   }
 
   return (
-    <main className={common.world}>
+    <World scene="clearing">
       <ScreenBar back="/" title="Choisis ton royaume" renown={meta.renown} />
       <div className={common.page}>
         <ul className={styles.banners}>
@@ -135,6 +136,6 @@ export function ChooseKingdomScreen() {
           {notice}
         </p>
       )}
-    </main>
+    </World>
   )
 }

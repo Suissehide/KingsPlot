@@ -1,25 +1,3 @@
 .mini {
-  display: grid;
-  grid-template-columns: repeat(var(--kp-board-cols), var(--cell));
-  grid-template-rows: repeat(var(--kp-board-rows), var(--cell));
-  gap: 1px;
-  padding: 6px;
-  background: var(--kp-color-world-forest-light);
-  border: var(--kp-border-frame) solid var(--kp-color-ui-ink-soft);
-  border-radius: var(--kp-radius-panel);
   width: max-content;
-}
-
-.cell {
-  background: var(--kp-color-terrain-open-cell);
-  border-radius: 2px;
-}
-
-.plot,
-.building {
-  border-radius: 2px;
-}
-
-.building {
-  border: 1px solid var(--kp-color-ui-ink-soft);
 }

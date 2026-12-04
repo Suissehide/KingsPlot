@@ -1,6 +1,7 @@
 import type { Building } from '@kingsplot/data'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import styles from './building-preview.module.css'
+import { ShapeLoad } from './caravan'
 import { FACTION_LABELS, RESOURCE_LABELS, TRIGGER_LABELS } from './catalog'
 
 const RARITY_LABELS = {
@@ -32,11 +33,9 @@ export function BuildingPreview({
         className={styles.header}
         style={{ background: `var(--kp-color-rarity-${b.rarity}-frame)` }}
       >
-        <span
-          aria-hidden="true"
-          className={styles.thumb}
-          style={{ background: `var(--kp-color-faction-${b.faction})` }}
-        />
+        <span aria-hidden="true" className={styles.thumb}>
+          <ShapeLoad shape={b.shape} color={`var(--kp-color-faction-${b.faction})`} />
+        </span>
         <div className={styles.titles}>
           <h3>{b.name}</h3>
           <p className={styles.tags}>

@@ -1,0 +1,42 @@
+/* Carte du monde : sol en aplat, bosquets et nuages en SVG sous l'interface. */
+
+.world {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  background: var(--kp-color-world-ground);
+  color: var(--kp-color-ui-ink);
+}
+
+.scene_combat {
+  background: #b9ab72;
+}
+
+.scene_dusk {
+  background: #6e5e3c;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Écrans qui défilent : la carte reste fixe derrière, à la taille de la fenêtre */
+.world > .backdrop {
+  position: fixed;
+}
+
+.content {
+  position: relative;
+  min-height: inherit;
+}
+
+.river {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

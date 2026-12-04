@@ -7,9 +7,12 @@ import {
   type RunContext,
   type RunState,
 } from '@kingsplot/engine'
-import { type CSSProperties, useMemo } from 'react'
-import { buildingById, plotColor, plotDef } from './catalog'
+import { useMemo } from 'react'
+import { cx } from '@/ui/kit'
+import { BuildingBlock } from './building-block'
+import { buildingById, plotColor, plotDef, plotTerrain } from './catalog'
 import styles from './run-board.module.css'
+import terrain from './terrain.module.css'
 
 const CELLS: Cell[] = Array.from({ length: BOARD_WIDTH * BOARD_HEIGHT }, (_, i) => ({
   x: i % BOARD_WIDTH,
@@ -57,62 +60,55 @@ export function RunBoard({
   held?: string
 }) {
   const previewKeys = useMemo(() => new Set(preview?.cells.map(k)), [preview])
-  const plotColors = useMemo(() => {
-    const map = new Map<string, { color: string; uid: string }>()
+  const plotCells = useMemo(() => {
+    const map = new Map<string, { color: string; terrain: string; uid: string }>()
     for (const p of run.plots) {
       const color = plotColor(p.plotId)
+      const terrain = plotTerrain(p.plotId)
       for (const c of footprint(plotDef(p.plotId).shape, p.origin, p.rotation)) {
-        map.set(k(c), { color, uid: p.uid })
+        map.set(k(c), { color, terrain, uid: p.uid })
       }
     }
     return map
   }, [run.plots])
 
   return (
-    <fieldset className={styles.board} aria-label="Ton domaine">
-      {CELLS.map((c) => {
-        const plot = plotColors.get(k(c))
-        const inPreview = previewKeys.has(k(c))
-        return (
-          <button
-            key={k(c)}
-            type="button"
-            data-target={`cell:${c.x}:${c.y}`}
-            aria-label={`Case ${c.x + 1}-${c.y + 1}${plot ? '' : ', hors parcelle'}`}
-            className={[
-              styles.cell,
-              held && plot?.uid === held ? styles.lifted : '',
-              inPreview ? (preview?.valid ? styles.valid : styles.invalid) : '',
-            ].join(' ')}
-            style={{
-              gridColumn: c.x + 1,
-              gridRow: c.y + 1,
-              background: plot ? plot.color : 'var(--kp-color-terrain-open-cell)',
-            }}
-          />
-        )
-      })}
-      {run.buildings.map((b) => {
-        const def = buildingById(b.buildingId)
-        return buildingCells(ctx, b).map((c, i) => (
-          <div
-            key={`${b.uid}-${k(c)}`}
-            aria-hidden="true"
-            className={[styles.block, b.uid === held ? styles.lifted : ''].join(' ')}
-            style={
-              {
+    <div className={cx(terrain.frame, styles.board)}>
+      <fieldset className={terrain.grid} aria-label="Ton domaine">
+        {CELLS.map((c) => {
+          const plot = plotCells.get(k(c))
+          const inPreview = previewKeys.has(k(c))
+          return (
+            <button
+              key={k(c)}
+              type="button"
+              data-target={`cell:${c.x}:${c.y}`}
+              aria-label={`Case ${c.x + 1}-${c.y + 1}${plot ? '' : ', hors parcelle'}`}
+              className={cx(
+                terrain.cell,
+                terrain[`t_${plot ? plot.terrain : 'open'}`],
+                styles.cell,
+                held && plot?.uid === held && styles.lifted,
+                inPreview && (preview?.valid ? styles.valid : styles.invalid),
+              )}
+              style={{
                 gridColumn: c.x + 1,
                 gridRow: c.y + 1,
-                background: `var(--kp-color-faction-${def.faction})`,
-                '--seal': `var(--kp-color-rarity-${def.rarity}-seal)`,
-              } as CSSProperties
-            }
-          >
-            {i === 0 && <span className={styles.name}>{def.name}</span>}
-            {i === 0 && b.level > 1 && <span className={styles.level}>Niv. {b.level}</span>}
-          </div>
-        ))
-      })}
-    </fieldset>
+                backgroundColor: plot ? plot.color : undefined,
+              }}
+            />
+          )
+        })}
+        {run.buildings.map((b) => (
+          <BuildingBlock
+            key={b.uid}
+            building={buildingById(b.buildingId)}
+            cells={buildingCells(ctx, b)}
+            level={b.level}
+            state={b.uid === held ? styles.lifted : undefined}
+          />
+        ))}
+      </fieldset>
+    </div>
   )
 }

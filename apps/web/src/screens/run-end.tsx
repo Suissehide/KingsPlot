@@ -9,6 +9,7 @@ import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, RibbonButton } from '@/ui/components'
 import { Icon } from '@/ui/icon'
 import { RewardPlate, RibbonTitle } from '@/ui/kit'
+import { World } from '@/ui/world'
 import styles from './run-end.module.css'
 import common from './screens.module.css'
 
@@ -24,9 +25,9 @@ export function RunEndScreen() {
 
   if (!hydrated || !summary) {
     return (
-      <main className={common.world}>
+      <World scene="clearing">
         <p className={common.loading}>Chargement…</p>
-      </main>
+      </World>
     )
   }
 
@@ -39,7 +40,7 @@ export function RunEndScreen() {
   const fragments = Object.entries(rewards.fragments).sort((a, b) => b[1] - a[1])
 
   return (
-    <main className={`${common.world} ${common.dark}`}>
+    <World scene="dusk">
       <div className={common.page}>
         <header className={styles.header}>
           <div>
@@ -140,7 +141,7 @@ export function RunEndScreen() {
           </RibbonButton>
         </footer>
       </div>
-    </main>
+    </World>
   )
 }
 

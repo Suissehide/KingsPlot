@@ -5,6 +5,7 @@ import { type Options, useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, Segmented } from '@/ui/components'
 import { ScreenBar, Slider, Toggle } from '@/ui/kit'
+import { World } from '@/ui/world'
 import styles from './options.module.css'
 import common from './screens.module.css'
 
@@ -52,7 +53,7 @@ export function OptionsScreen() {
   }
 
   return (
-    <main className={common.world}>
+    <World scene="clearing">
       <ScreenBar back="/" title="Options" />
       <div className={common.page}>
         {!hydrated ? (
@@ -144,6 +145,6 @@ export function OptionsScreen() {
           </div>
         )}
       </div>
-    </main>
+    </World>
   )
 }

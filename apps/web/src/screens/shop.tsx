@@ -17,12 +17,21 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { nextRotation } from '@/game/board'
 import { BuildingPreview } from '@/game/building-preview'
-import { buildingById, FACTION_LABELS, plotDef, RARITY_LABELS, relicDef } from '@/game/catalog'
+import { MerchantWagon, Road, ShapeLoad, Wagon } from '@/game/caravan'
+import {
+  buildingById,
+  FACTION_LABELS,
+  plotColor,
+  plotDef,
+  RARITY_LABELS,
+  relicDef,
+} from '@/game/catalog'
 import { type BoardPreview, boardIndex, RunBoard } from '@/game/run-board'
 import { ctxOf, useGame } from '@/state/store'
 import { HudCounter, Panel, PlateButton, RibbonButton, RoundButton } from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { cx, RelicNiche } from '@/ui/kit'
+import { WorldBackdrop } from '@/ui/world'
 import styles from './shop.module.css'
 
 /** Ce que le joueur tient en main : une offre de la caravane, un bâtiment ou une parcelle. */
@@ -311,8 +320,13 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       : plotDef(piece.id).name
     : ''
 
+  const merchantActive = Boolean(piece && held?.kind !== 'offer')
+  const elite = isElite(RUN_RULES, run.round)
+
   return (
     <div className={styles.screen} onPointerDown={onPointerDown}>
+      <WorldBackdrop scene="shop" />
+
       <header className={styles.hud}>
         <span className={styles.round}>Manche {run.round}</span>
         <span className={styles.hearts} role="img" aria-label={`${run.lives} vies sur ${maxLives}`}>
@@ -321,7 +335,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               // biome-ignore lint/suspicious/noArrayIndexKey: cœurs fixes
               key={i}
               id={i < run.lives ? 'c-heart' : 'c-heart-empty'}
-              width={22}
+              width={24}
             />
           ))}
         </span>
@@ -331,8 +345,16 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           label="Victoires"
         />
         <span className={styles.opponent}>
-          Prochain adversaire : <strong>{opponent.name}</strong> ({FACTION_LABELS[opponent.faction]}
-          ){isElite(RUN_RULES, run.round) && <span className={styles.elite}>Élite</span>}
+          <span className={styles.opponentLabel}>Prochain adversaire</span>
+          <span
+            className={styles.opponentBanner}
+            style={{ background: `var(--kp-color-faction-${opponent.faction})` }}
+          >
+            <SpriteSymbol id={`banner-${opponent.faction}`} width={18} />
+            {opponent.name}
+            <small>{FACTION_LABELS[opponent.faction]}</small>
+          </span>
+          {elite && <span className={styles.elite}>Élite</span>}
         </span>
         <span className={styles.hudRight}>
           <HudCounter symbol="c-seal" value={run.seals} label="Sceaux" />
@@ -342,9 +364,22 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
 
       <div className={styles.middle}>
         <aside className={styles.left}>
-          <section className={styles.reserve} aria-label="Réserve royale">
-            <h2>
-              <Icon name="crown" size={16} /> Réserve royale {run.reserve.length}/{run.reserveSlots}
+          <section
+            className={cx(
+              styles.reserve,
+              held && piece?.kind === 'building' && styles.reserveActive,
+            )}
+            aria-label="Réserve royale"
+          >
+            <span aria-hidden="true" className={cx(styles.tower, styles.towerTl)} />
+            <span aria-hidden="true" className={cx(styles.tower, styles.towerTr)} />
+            <span aria-hidden="true" className={cx(styles.tower, styles.towerBl)} />
+            <span aria-hidden="true" className={cx(styles.tower, styles.towerBr)} />
+            <h2 className={styles.reserveTitle}>
+              <Icon name="crown" size={15} /> Réserve royale{' '}
+              <span>
+                {run.reserve.length}/{run.reserveSlots}
+              </span>
             </h2>
             <div className={styles.slots} data-target="reserve">
               {Array.from({ length: run.reserveSlots }, (_, i) => {
@@ -372,13 +407,15 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
                     data-target={`reserveItem:${b.uid}`}
                     className={cx(
                       styles.slot,
+                      styles.slotFull,
                       held?.kind === 'building' && held.uid === b.uid && styles.liftedSlot,
                     )}
-                    style={{ background: `var(--kp-color-faction-${def.faction})` }}
                     onClick={onKeyActivate}
                     onPointerEnter={() => setFocus({ kind: 'building', id: b.buildingId })}
+                    onFocus={() => setFocus({ kind: 'building', id: b.buildingId })}
                     aria-label={`${def.name}, niveau ${b.level}`}
                   >
+                    <ShapeLoad shape={def.shape} color={`var(--kp-color-faction-${def.faction})`} />
                     <span className={styles.slotName}>{def.name}</span>
                     {b.level > 1 && <span className={styles.slotLevel}>Niv. {b.level}</span>}
                   </button>
@@ -416,9 +453,14 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
             held={held && held.kind !== 'offer' ? held.uid : undefined}
           />
           <p className={styles.hint}>
-            {piece
-              ? `${ghostLabel} en main · R pour pivoter (${rotation * 90}°) · Échap pour lâcher`
-              : 'Glisse un chariot sur une parcelle, ou clique pour prendre puis pour poser.'}
+            {piece ? (
+              <>
+                <strong>{ghostLabel}</strong> en main · <kbd>R</kbd> pivoter ({rotation * 90}°) ·{' '}
+                <kbd>Échap</kbd> lâcher
+              </>
+            ) : (
+              'Glisse un chariot sur une parcelle, ou clique pour prendre puis pour poser.'
+            )}
           </p>
         </main>
 
@@ -428,102 +470,61 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           ) : focus?.kind === 'plot' ? (
             <PlotCard plotId={focus.id} />
           ) : (
-            <Panel title="Aperçu">
-              <p>Survole un chariot ou un bâtiment pour voir ses stats.</p>
-            </Panel>
+            <p className={styles.previewHint}>
+              <Icon name="info" size={18} />
+              Survole un chariot ou un bâtiment pour lire ses chiffres.
+            </p>
           )}
         </aside>
       </div>
 
       <section className={styles.caravan} aria-label="Caravane">
-        {run.shop.map((offer, i) => {
-          const isPlot = offer.kind === 'plot'
-          const name = isPlot ? plotDef(offer.id).name : buildingById(offer.id).name
-          const rarity = isPlot ? plotDef(offer.id).rarity : buildingById(offer.id).rarity
-          const faction = isPlot ? 'neutral' : buildingById(offer.id).faction
-          return (
-            <div
+        <Road />
+        <div className={styles.wagons}>
+          {run.shop.map((offer, i) => (
+            <Wagon
               // biome-ignore lint/suspicious/noArrayIndexKey: les chariots sont des emplacements fixes
               key={i}
-              className={cx(
-                styles.wagon,
-                offer.sold && styles.sold,
-                held?.kind === 'offer' && held.index === i && styles.wagonHeld,
-              )}
-            >
-              <button
-                type="button"
-                className={styles.cart}
-                data-target={`offer:${i}`}
-                disabled={offer.sold}
-                onClick={onKeyActivate}
-                onPointerEnter={() => !offer.sold && setFocus({ kind: offer.kind, id: offer.id })}
-                aria-label={`${name}, ${offer.price} Sceaux${offer.sold ? ', vendu' : ''}`}
-              >
-                <span
-                  className={cx(styles.load, isPlot && styles.plotLoad)}
-                  style={{
-                    background: isPlot
-                      ? 'var(--kp-color-terrain-meadow)'
-                      : `var(--kp-color-faction-${faction})`,
-                    borderColor: `var(--kp-color-rarity-${rarity}-frame)`,
-                  }}
-                >
-                  {isPlot ? <Icon name="plot" size={28} /> : name[0]}
-                </span>
-                <span className={styles.wheels} aria-hidden="true" />
-                <span className={styles.wagonName}>{offer.sold ? 'Vendu' : name}</span>
-                {!offer.sold && (
-                  <span className={styles.price}>
-                    <SpriteSymbol id="c-seal" width={16} /> {offer.price}
-                  </span>
-                )}
-              </button>
-              {!offer.sold && (
-                <button
-                  type="button"
-                  className={cx(styles.pin, offer.pinned && styles.pinned)}
-                  aria-pressed={offer.pinned}
-                  aria-label={
-                    offer.pinned
-                      ? 'Retirer la réservation'
-                      : `Réserver (${RUN_RULES.pinCost} Sceau)`
-                  }
-                  title={
-                    offer.pinned
-                      ? 'Réservé pour la manche suivante'
-                      : `Réserver : ${RUN_RULES.pinCost} Sceau`
-                  }
-                  onClick={() => store().togglePin(i)}
-                >
-                  <Icon name="pin" size={16} />
-                </button>
-              )}
-            </div>
-          )
-        })}
-
-        <div
-          className={cx(styles.merchant, piece && held?.kind !== 'offer' && styles.merchantActive)}
-          data-target="merchant"
-        >
-          <Icon name="sell" size={28} />
-          <strong>Marchand</strong>
-          {pendingSell ? (
-            <span className={styles.confirm}>
-              Vendre ?{' '}
-              <button type="button" onClick={() => sellNow(pendingSell)}>
-                Oui
-              </button>{' '}
-              <button type="button" onClick={() => setPendingSell(null)}>
-                Non
-              </button>
-            </span>
-          ) : (
-            <small>
-              {heldValue !== undefined ? `Lâche ici : +${heldValue} Sceaux` : 'Rachat à 50 %'}
-            </small>
-          )}
+              index={i}
+              building={offer.kind === 'building' ? buildingById(offer.id) : undefined}
+              plot={offer.kind === 'plot' ? plotDef(offer.id) : undefined}
+              price={offer.price}
+              sold={offer.sold}
+              pinned={offer.pinned}
+              held={held?.kind === 'offer' && held.index === i}
+              pinLabel={
+                offer.pinned ? 'Retirer la réservation' : `Réserver (${RUN_RULES.pinCost} Sceau)`
+              }
+              pinTitle={
+                offer.pinned
+                  ? 'Réservé pour la manche suivante'
+                  : `Réserver : ${RUN_RULES.pinCost} Sceau`
+              }
+              onActivate={onKeyActivate}
+              onHover={() => setFocus({ kind: offer.kind, id: offer.id })}
+              onPin={() => store().togglePin(i)}
+            />
+          ))}
+          <MerchantWagon active={merchantActive}>
+            {merchantActive && heldValue !== undefined && !pendingSell && (
+              <span className={styles.dropChip}>
+                Vendre <SpriteSymbol id="c-seal" width={18} /> +{heldValue}
+              </span>
+            )}
+            {pendingSell ? (
+              <span className={styles.confirm}>
+                Vendre ?
+                <PlateButton small intent="buy" onClick={() => sellNow(pendingSell)}>
+                  Oui
+                </PlateButton>
+                <PlateButton small onClick={() => setPendingSell(null)}>
+                  Non
+                </PlateButton>
+              </span>
+            ) : (
+              <span className={styles.merchantTag}>Rachat · 50 %</span>
+            )}
+          </MerchantWagon>
         </div>
       </section>
 
@@ -549,16 +550,19 @@ function PlotCard({ plotId }: { plotId: string }) {
   const p = plotDef(plotId)
   return (
     <Panel title={p.name}>
-      <p className={styles.plotMeta}>
-        Parcelle {p.shape} · {p.cells} case{p.cells > 1 ? 's' : ''} · {RARITY_LABELS[p.rarity]}
-      </p>
+      <div className={styles.plotHead}>
+        <ShapeLoad shape={p.shape} color={plotColor(p.id)} terrain />
+        <p className={styles.plotMeta}>
+          Parcelle {p.shape} · {p.cells} case{p.cells > 1 ? 's' : ''} · {RARITY_LABELS[p.rarity]}
+        </p>
+      </div>
       <p>{p.effectText}</p>
       <p className={styles.plotNote}>
         Pour l'instant, une parcelle donne de la place à construire ; son effet n'est pas encore
         appliqué en combat.
       </p>
-      <p className={styles.price}>
-        <SpriteSymbol id="c-seal" width={16} /> {p.price}
+      <p className={styles.plotPrice}>
+        <SpriteSymbol id="c-seal" width={18} /> {p.price}
       </p>
     </Panel>
   )

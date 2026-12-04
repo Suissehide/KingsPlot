@@ -68,13 +68,18 @@ export function relicDef(id: string): Relic {
   return relic
 }
 
-/** Couleur de sol d'une parcelle : jeton `terrain.<slug>` quand il existe, prairie sinon. */
+/** Terrain d'une parcelle : jeton `terrain.<slug>` quand il existe, prairie sinon. */
 const TERRAIN_TOKENS = new Set(['village-square', 'meadow', 'dirt-road', 'fertile-field'])
-export function plotColor(plotId: string): string {
+export function plotTerrain(plotId: string): string {
   const slug = plotDef(plotId)
     .name.toLowerCase()
     .replace(/[^a-z]+/g, '-')
-  return `var(--kp-color-terrain-${TERRAIN_TOKENS.has(slug) ? slug : 'meadow'})`
+  return TERRAIN_TOKENS.has(slug) ? slug : 'meadow'
+}
+
+/** Couleur de sol d'une parcelle. */
+export function plotColor(plotId: string): string {
+  return `var(--kp-color-terrain-${plotTerrain(plotId)})`
 }
 
 /** Identité des factions (GDD §3), affichée au choix du royaume. */

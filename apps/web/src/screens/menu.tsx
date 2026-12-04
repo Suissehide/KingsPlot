@@ -8,8 +8,8 @@ import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton, RibbonButton } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
 import { RenownCounter } from '@/ui/kit'
+import { World } from '@/ui/world'
 import styles from './menu.module.css'
-import common from './screens.module.css'
 
 /** Menu principal (maquette menu.html). */
 export function MenuScreen() {
@@ -21,7 +21,7 @@ export function MenuScreen() {
   const decor = run ?? summary?.run
 
   return (
-    <main className={common.world}>
+    <World scene="meadow" className={styles.screen}>
       <div className={styles.top}>
         <RenownCounter value={meta.renown} />
       </div>
@@ -61,19 +61,20 @@ export function MenuScreen() {
           )}
         </section>
         <section className={styles.decor} aria-label="Dernier royaume">
-          {decor ? (
-            <div className={styles.tilt}>
-              <MiniKingdom run={decor} cell={42} label="Ton dernier royaume" />
-            </div>
-          ) : (
-            <p className={styles.empty}>Ton premier royaume t'attend.</p>
-          )}
+          <div className={styles.tilt}>
+            <MiniKingdom
+              run={decor ?? { plots: [], buildings: [] }}
+              cell={44}
+              label={decor ? 'Ton dernier royaume' : 'Un domaine vide'}
+            />
+          </div>
+          {!decor && <p className={styles.empty}>Ton premier royaume t'attend.</p>}
         </section>
       </div>
       <footer className={styles.footer}>
         <Link href="/sandbox">Bac à sable de combat</Link>
         <Link href="/design-system">Composants d'interface</Link>
       </footer>
-    </main>
+    </World>
   )
 }

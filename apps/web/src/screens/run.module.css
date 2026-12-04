@@ -5,11 +5,12 @@
   display: grid;
   place-items: center;
   overflow-y: auto;
-  background: rgb(36 19 14 / 0.85);
+  background: rgb(36 19 14 / 0.78);
+  backdrop-filter: blur(2px);
 }
 
 .pause {
-  width: min(92vw, 360px);
+  width: min(92vw, 380px);
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -27,7 +28,13 @@
 }
 
 .pause h1 {
-  margin: 0;
+  margin: -6px -6px 4px;
+  padding: 10px 12px;
+  background: var(--kp-color-ui-panel-header);
+  border-top: 2px solid var(--kp-color-ui-brass);
+  border-bottom: 2px solid var(--kp-color-ui-brass);
+  color: var(--kp-color-ui-text-on-dark);
+  letter-spacing: var(--kp-font-display-tracking);
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
   font-size: 32px;
