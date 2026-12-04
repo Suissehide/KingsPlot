@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { assetSlug } from '@/lib/assets'
 import { Icon, SpriteSymbol } from './icon'
 import styles from './kit.module.css'
+import { RelicArt } from './relic-art'
 
 /* Composants d'écran de docs/DESIGN.md §4 qui manquaient : onglets, interrupteur, curseur,
    titre en ruban, plaque de récompense, niche de relique, jeton de collection, barre d'écran. */
@@ -186,6 +188,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   meta: 'Méta',
 }
 
+/** Slug d'un sprite provisoire de relique (apostrophe retirée, ex. `leather-purse`). */
 export const relicSlug = (name: string) =>
   name
     .toLowerCase()
@@ -214,10 +217,13 @@ export function RelicNiche({
   onClick?: () => void
 }) {
   const slug = relicSlug(name)
-  const art = RELIC_ART.has(slug) ? (
+  const provisional = RELIC_ART.has(slug) ? (
     <SpriteSymbol id={`relic-${slug}`} width={mini ? 34 : 72} label={name} />
   ) : (
     <Icon name={CATEGORY_ICON[category] ?? 'relic'} size={mini ? 22 : 44} label={name} />
+  )
+  const art = (
+    <RelicArt slug={assetSlug(name)} size={mini ? 34 : 72} label={name} fallback={provisional} />
   )
   if (mini) {
     return (
