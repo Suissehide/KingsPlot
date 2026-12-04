@@ -32,7 +32,7 @@ interface BoardViewProps {
 }
 
 const defaultGround = { terrain: 'village-square', color: 'var(--kp-color-terrain-village-square)' }
-const openGround = { terrain: 'open', color: 'var(--kp-color-terrain-open-cell)' }
+const openGround = { terrain: 'open', color: undefined }
 
 /**
  * Domaine 9×6 en 2D (rendu provisoire avant le plateau Three.js, DESIGN.md §5). Tant que les
@@ -84,7 +84,7 @@ export function BoardView({
       style={{ '--cell': `var(--cell-${cellVar})` } as CSSProperties}
       onPointerLeave={() => setHover(undefined)}
     >
-      <div className={terrain.grid}>
+      <div className={cx(terrain.grid, selected && terrain.dragging)}>
         {grid.map((cell) => {
           const index = cellIndex(cell)
           const uid = cells.get(index)

@@ -74,7 +74,10 @@ export function RunBoard({
 
   return (
     <div className={cx(terrain.frame, styles.board)}>
-      <fieldset className={terrain.grid} aria-label="Ton domaine">
+      <fieldset
+        className={cx(terrain.grid, (held || preview) && terrain.dragging)}
+        aria-label="Ton domaine"
+      >
         {CELLS.map((c) => {
           const plot = plotCells.get(k(c))
           const inPreview = previewKeys.has(k(c))
