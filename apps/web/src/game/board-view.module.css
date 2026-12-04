@@ -1,7 +1,8 @@
 .board {
   /* Tailles de case du design (tokens.json, board.cellDesktopCombat*, cellMobileCombat*) */
-  --cell-self: calc(var(--kp-board-cell-desktop-combat-self) * 1px);
-  --cell-opponent: calc(var(--kp-board-cell-desktop-combat-opponent) * 1px);
+  /* Écran de combat : --kp-fit-* (tailles ajustées à la hauteur) quand le parent les donne */
+  --cell-self: var(--kp-fit-self, calc(var(--kp-board-cell-desktop-combat-self) * 1px));
+  --cell-opponent: var(--kp-fit-opponent, calc(var(--kp-board-cell-desktop-combat-opponent) * 1px));
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--kp-board-cols), var(--cell));
@@ -19,8 +20,14 @@
 
 @media (max-width: 700px) {
   .board {
-    --cell-self: calc(var(--kp-board-cell-mobile-combat-self) * 1px);
-    --cell-opponent: calc(var(--kp-board-cell-mobile-combat-opponent) * 1px);
+    --cell-self: min(
+      var(--kp-fit-self, 999px),
+      calc(var(--kp-board-cell-mobile-combat-self) * 1px)
+    );
+    --cell-opponent: min(
+      var(--kp-fit-opponent, 999px),
+      calc(var(--kp-board-cell-mobile-combat-opponent) * 1px)
+    );
   }
 }
 

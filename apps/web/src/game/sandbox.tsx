@@ -307,14 +307,16 @@ export function Sandbox() {
               </PlateButton>
             </div>
           </Panel>
-          <RibbonButton icon="sword" onClick={startCombat}>
-            Combattre
-          </RibbonButton>
-          {message && (
-            <p className={styles.message} role="alert">
-              {message}
-            </p>
-          )}
+          <div className={styles.sticky}>
+            <RibbonButton icon="sword" onClick={startCombat}>
+              Combattre
+            </RibbonButton>
+            {message && (
+              <p className={styles.message} role="alert">
+                {message}
+              </p>
+            )}
+          </div>
         </aside>
       ) : (
         playback &&
