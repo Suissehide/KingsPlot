@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  buildingCells,
   type Cell,
   canPlace,
   canPlacePlot,
@@ -14,10 +15,10 @@ import {
   rerollCost,
   sellValue,
 } from '@kingsplot/engine'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { nextRotation } from '@/game/board'
 import { BuildingModel } from '@/game/building-model'
-import { BuildingPreview } from '@/game/building-preview'
+import { BuildingPreview, PlotPreview } from '@/game/building-preview'
 import { caravanStill, MerchantWagon, Road, ShapeLoad, Wagon } from '@/game/caravan'
 import {
   buildingById,
@@ -29,7 +30,7 @@ import {
 } from '@/game/catalog'
 import { type BoardPreview, boardIndex, RunBoard } from '@/game/run-board'
 import { ctxOf, useGame } from '@/state/store'
-import { HudCounter, Panel, PlateButton, RibbonButton, RoundButton } from '@/ui/components'
+import { HudCounter, PlateButton, RibbonButton, RoundButton } from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { cx, RelicNiche } from '@/ui/kit'
 import { WorldBackdrop } from '@/ui/world'
@@ -66,6 +67,57 @@ function targetAt(x: number, y: number): Target | undefined {
 
 const DRAG_THRESHOLD = 6
 
+/** Pièce survolée : sa fiche s'ouvre près d'elle (`anchor`, en coordonnées de la fenêtre). */
+interface Hovered {
+  key: string
+  kind: 'building' | 'plot'
+  id: string
+  level?: number
+  anchor: { left: number; top: number; right: number; bottom: number }
+}
+
+const CARD_W = 300
+const CARD_GAP = 14
+
+/**
+ * Fiche flottante : au-dessus de la pièce quand elle est dans le bas de l'écran (caravane),
+ * sinon à côté (à droite, ou à gauche faute de place). Toujours dans la fenêtre.
+ */
+function HoverCard({ hovered, children }: { hovered: Hovered; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ left: number; top: number }>()
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const h = el.offsetHeight
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const a = hovered.anchor
+    const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
+    let left: number
+    let top: number
+    if (a.top > vh * 0.55) {
+      left = (a.left + a.right) / 2 - CARD_W / 2
+      top = a.top - CARD_GAP - h
+    } else {
+      left = a.right + CARD_GAP
+      if (left + CARD_W > vw - 8) left = a.left - CARD_GAP - CARD_W
+      top = (a.top + a.bottom) / 2 - h / 2
+    }
+    setPos({ left: clamp(left, 8, vw - CARD_W - 8), top: clamp(top, 8, vh - h - 8) })
+  }, [hovered])
+  return (
+    <div
+      ref={ref}
+      className={styles.hoverCard}
+      style={{ width: CARD_W, left: pos?.left ?? -9999, top: pos?.top ?? 0 }}
+      aria-live="polite"
+    >
+      {children}
+    </div>
+  )
+}
+
 /** Construction entre deux combats (maquette boutique.html). */
 export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => void }) {
   const meta = useGame((s) => s.meta)
@@ -78,7 +130,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const [rotation, setRotation] = useState<Rotation>(0)
   const [hover, setHover] = useState<Cell>()
   const [ghost, setGhost] = useState<{ x: number; y: number }>()
-  const [focus, setFocus] = useState<{ kind: 'building' | 'plot'; id: string }>()
+  const [hovered, setHovered] = useState<Hovered>()
   const [pendingSell, setPendingSell] = useState<Held | null>(null)
   const heldRef = useRef(held)
   heldRef.current = held
@@ -105,8 +157,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const pick = (h: Held) => {
     setHeld(h)
     setPendingSell(null)
-    const piece = heldPiece(h)
-    if (piece) setFocus(piece)
+    setHovered(undefined)
     if (h.kind === 'building') {
       setRotation(run.buildings.find((b) => b.uid === h.uid)?.rotation ?? 0)
     } else if (h.kind === 'plot') {
@@ -204,6 +255,65 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
     if (drop(h, t)) release()
   }
 
+  /** Fiche de la pièce sous cet élément (chariot, réserve, bâtiment du domaine), ou rien. */
+  const hoverFor = (el: HTMLElement | null | undefined): Hovered | undefined => {
+    const raw = el?.dataset.target
+    const t = parseTarget(raw)
+    if (!el || !raw || !t) return undefined
+    const box = (r: DOMRect) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })
+    if (t.type === 'offer') {
+      const offer = run.shop[t.index]
+      if (!offer || offer.sold) return undefined
+      const wagon = el.parentElement ?? el
+      return {
+        key: raw,
+        kind: offer.kind,
+        id: offer.id,
+        anchor: box(wagon.getBoundingClientRect()),
+      }
+    }
+    if (t.type === 'reserveItem') {
+      const b = run.reserve.find((x) => x.uid === t.uid)
+      if (!b) return undefined
+      return {
+        key: raw,
+        kind: 'building',
+        id: b.buildingId,
+        level: b.level,
+        anchor: box(el.getBoundingClientRect()),
+      }
+    }
+    if (t.type === 'cell') {
+      const uid = index.buildingAt(t.cell)
+      const b = uid ? run.buildings.find((x) => x.uid === uid) : undefined
+      if (!b) return undefined
+      // Ancre : l'emprise entière du bâtiment, pour que la fiche ne saute pas de case en case
+      const rects = buildingCells(ctx, b)
+        .map((c) => document.querySelector(`[data-target="cell:${c.x}:${c.y}"]`))
+        .filter((x): x is Element => x !== null)
+        .map((x) => x.getBoundingClientRect())
+      if (rects.length === 0) return undefined
+      return {
+        key: `building:${b.uid}`,
+        kind: 'building',
+        id: b.buildingId,
+        level: b.level,
+        anchor: {
+          left: Math.min(...rects.map((r) => r.left)),
+          top: Math.min(...rects.map((r) => r.top)),
+          right: Math.max(...rects.map((r) => r.right)),
+          bottom: Math.max(...rects.map((r) => r.bottom)),
+        },
+      }
+    }
+    return undefined
+  }
+
+  const showHover = (el: HTMLElement | null | undefined) => {
+    const next = heldRef.current ? undefined : hoverFor(el)
+    setHovered((prev) => (prev?.key === next?.key ? prev : next))
+  }
+
   // Glisser-déposer à la souris ou au doigt ; un appui sans mouvement vaut un clic.
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
@@ -228,6 +338,11 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       const p = press.current
       if (p && !p.dragging && Math.hypot(e.clientX - p.x, e.clientY - p.y) > DRAG_THRESHOLD) {
         p.dragging = true
+      }
+      if (!heldRef.current && !p && e.pointerType === 'mouse') {
+        showHover(
+          document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-target]'),
+        )
       }
       if (heldRef.current) {
         const t = targetAt(e.clientX, e.clientY)
@@ -325,7 +440,13 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const elite = isElite(RUN_RULES, run.round)
 
   return (
-    <div className={styles.screen} onPointerDown={onPointerDown}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: délégation des pointeurs et du focus des pièces (boutons) de l'écran
+    <div
+      className={styles.screen}
+      onPointerDown={onPointerDown}
+      onPointerLeave={() => setHovered(undefined)}
+      onFocus={(e) => showHover((e.target as HTMLElement).closest<HTMLElement>('[data-target]'))}
+    >
       <WorldBackdrop scene="shop" />
 
       <header className={styles.hud}>
@@ -412,8 +533,6 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
                       held?.kind === 'building' && held.uid === b.uid && styles.liftedSlot,
                     )}
                     onClick={onKeyActivate}
-                    onPointerEnter={() => setFocus({ kind: 'building', id: b.buildingId })}
-                    onFocus={() => setFocus({ kind: 'building', id: b.buildingId })}
                     aria-label={`${def.name}, niveau ${b.level}`}
                   >
                     <BuildingModel
@@ -472,19 +591,6 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
             )}
           </p>
         </main>
-
-        <aside className={styles.right}>
-          {focus?.kind === 'building' ? (
-            <BuildingPreview building={buildingById(focus.id)} hint="" />
-          ) : focus?.kind === 'plot' ? (
-            <PlotCard plotId={focus.id} />
-          ) : (
-            <p className={styles.previewHint}>
-              <Icon name="info" size={18} />
-              Survole un chariot ou un bâtiment pour lire ses chiffres.
-            </p>
-          )}
-        </aside>
       </div>
 
       <section className={styles.caravan} aria-label="Caravane">
@@ -512,7 +618,6 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
                   : `Réserver : ${RUN_RULES.pinCost} Sceau`
               }
               onActivate={onKeyActivate}
-              onHover={() => setFocus({ kind: offer.kind, id: offer.id })}
               onPin={() => store().togglePin(i)}
             />
           ))}
@@ -548,6 +653,16 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         </RibbonButton>
       </footer>
 
+      {hovered && !held && (
+        <HoverCard hovered={hovered}>
+          {hovered.kind === 'building' ? (
+            <BuildingPreview building={buildingById(hovered.id)} level={hovered.level} />
+          ) : (
+            <PlotPreview plot={plotDef(hovered.id)} />
+          )}
+        </HoverCard>
+      )}
+
       {ghost && piece && (
         <div className={styles.ghost} style={{ left: ghost.x, top: ghost.y }} aria-hidden="true">
           <ShapeLoad
@@ -561,32 +676,11 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
             }
             terrain={piece.kind === 'plot'}
             rotation={rotation}
+            cell="26px"
           />
           <span className={styles.ghostName}>{ghostLabel}</span>
         </div>
       )}
     </div>
-  )
-}
-
-function PlotCard({ plotId }: { plotId: string }) {
-  const p = plotDef(plotId)
-  return (
-    <Panel title={p.name}>
-      <div className={styles.plotHead}>
-        <ShapeLoad shape={p.shape} color={plotColor(p.id)} terrain />
-        <p className={styles.plotMeta}>
-          Parcelle {p.shape} · {p.cells} case{p.cells > 1 ? 's' : ''} · {RARITY_LABELS[p.rarity]}
-        </p>
-      </div>
-      <p>{p.effectText}</p>
-      <p className={styles.plotNote}>
-        Pour l'instant, une parcelle donne de la place à construire ; son effet n'est pas encore
-        appliqué en combat.
-      </p>
-      <p className={styles.plotPrice}>
-        <SpriteSymbol id="c-seal" width={18} /> {p.price}
-      </p>
-    </Panel>
   )
 }

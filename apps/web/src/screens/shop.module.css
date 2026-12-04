@@ -1,9 +1,9 @@
 /* Construction (design/ui/reference/boutique.html) : la carte, le domaine au centre, la caravane
-   sur la route en bas, la Réserve royale à gauche, l'aperçu à droite. Écran fixe, sans défilement. */
+   sur la route en bas, la Réserve royale à gauche ; la fiche d'une pièce s'ouvre au survol. Écran fixe, sans défilement. */
 
 .screen {
   --side-left: 13rem;
-  --side-right: 20rem;
+  --side-right: var(--side-left);
   --wagon-w: clamp(118px, calc((100vw - 200px) / 7), 190px);
   /* Hauteur prise hors domaine : HUD, caravane, pied ; la case du domaine prend le reste */
   --shop-fit: min(
@@ -103,7 +103,7 @@
   gap: var(--kp-space-lg);
 }
 
-/* ── Milieu : réserve, domaine, aperçu ───────────────────── */
+/* ── Milieu : réserve, domaine (la 3e colonne équilibre la réserve) ── */
 
 .middle {
   flex: 1;
@@ -116,8 +116,7 @@
   gap: var(--kp-space-xl);
 }
 
-.left,
-.right {
+.left {
   display: flex;
   flex-direction: column;
   gap: var(--kp-space-md);
@@ -126,12 +125,6 @@
 
 .left {
   align-items: center;
-}
-
-.right {
-  overflow-y: auto;
-  align-self: center;
-  padding: 8px 6px;
 }
 
 /* Réserve royale : cour fortifiée vue du dessus, quatre tours d'angle */
@@ -327,19 +320,6 @@
   text-shadow: none;
 }
 
-.previewHint {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: var(--kp-radius-plate);
-  background: rgb(26 13 8 / 0.55);
-  color: var(--kp-color-ui-text-on-map);
-  font-size: var(--kp-font-size-small);
-  font-weight: 700;
-}
-
 /* ── Caravane sur la route ───────────────────────────────── */
 
 .caravan {
@@ -443,35 +423,11 @@
   white-space: nowrap;
 }
 
-.plotHead {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  --w: 120px;
-}
-
-.plotMeta,
-.plotNote {
-  font-size: var(--kp-font-size-small);
-  color: var(--kp-color-ui-ink-muted);
-}
-
-.plotPrice {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 18px;
-}
-
 /* ── Écran moyen : aperçu plus étroit ────────────────────── */
 
 @media (max-width: 1240px) {
   .screen {
     --side-left: 11rem;
-    --side-right: 17rem;
   }
 
   .opponentLabel {
@@ -503,7 +459,6 @@
   }
 
   .opponent,
-  .right,
   .relics,
   .hint {
     display: none;
@@ -564,5 +519,26 @@
 
   .footer > * {
     zoom: 0.62;
+  }
+}
+
+/* Fiche au survol : flottante, au-dessus de tout, ne capte pas le pointeur */
+.hoverCard {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  animation: kp-card-in 120ms ease-out both;
+}
+
+@keyframes kp-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoverCard {
+    animation: none;
   }
 }

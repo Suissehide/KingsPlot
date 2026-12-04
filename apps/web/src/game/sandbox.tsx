@@ -272,7 +272,12 @@ export function Sandbox() {
               ))}
             </ul>
           </Panel>
-          {selected && <BuildingPreview building={buildingById(selected)} />}
+          {selected && (
+            <BuildingPreview
+              building={buildingById(selected)}
+              hint="Clic pour poser · R pour pivoter"
+            />
+          )}
           <Panel title="Combat">
             {(['A', 'B'] as const).map((side) => (
               <label key={side} className={styles.field2}>
