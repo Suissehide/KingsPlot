@@ -133,6 +133,8 @@ Un composant `<BuildingModel slug view />` avec trois vues du même GLB, servi d
 | `wagon` | chariot de la caravane | trois quarts face ; mini-viewport, ou vignette pré-rendue `thumbs/<slug>.webp` dans le même bucket si 5 viewports coûtent trop cher sur mobile |
 | `token` | jeton de collection, en-tête de l'aperçu | vue du dessus, cadrée dans un cercle |
 
+Implémentation (`apps/web/src/lib/model-sprites.ts`, `game/building-model.tsx`) : un seul moteur WebGL hors écran charge chaque GLB une fois (décodeur meshopt), le rend en vignette, puis l'interface pose l'image à la place du bloc provisoire. Pas un contexte WebGL par bâtiment, donc rien de plus lourd sur mobile. Le slug vient du nom anglais du bâtiment (`Ballista Tower` → `ballista-tower`). Sur le plateau, la vignette tourne avec la pièce ; le liseré de faction, le niveau, le sceau et les étiquettes restent par-dessus.
+
 Tant qu'un GLB manque (colonne « Modèle 3D » du tableur ≠ « Intégré au jeu ») : bloc à l'emprise exacte du bâtiment, teinté `color.faction.<id>`, nom en surimpression. Les dessins de bâtiments des maquettes sont des remplaçants de ce type ; ne pas les reproduire.
 
 L'interface ne dépend d'aucune dimension du modèle : la place réservée est l'emprise (`shape`) sur le plateau, un cadre de 128×104 sur un chariot, un cercle de 96 dans un jeton.

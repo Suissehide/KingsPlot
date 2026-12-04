@@ -16,6 +16,7 @@ import {
 } from '@kingsplot/engine'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { nextRotation } from '@/game/board'
+import { BuildingModel } from '@/game/building-model'
 import { BuildingPreview } from '@/game/building-preview'
 import { caravanStill, MerchantWagon, Road, ShapeLoad, Wagon } from '@/game/caravan'
 import {
@@ -415,7 +416,15 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
                     onFocus={() => setFocus({ kind: 'building', id: b.buildingId })}
                     aria-label={`${def.name}, niveau ${b.level}`}
                   >
-                    <ShapeLoad shape={def.shape} color={`var(--kp-color-faction-${def.faction})`} />
+                    <BuildingModel
+                      building={def}
+                      fallback={
+                        <ShapeLoad
+                          shape={def.shape}
+                          color={`var(--kp-color-faction-${def.faction})`}
+                        />
+                      }
+                    />
                     <span className={styles.slotName}>{def.name}</span>
                     {b.level > 1 && <span className={styles.slotLevel}>Niv. {b.level}</span>}
                   </button>

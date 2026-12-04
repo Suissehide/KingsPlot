@@ -136,6 +136,7 @@ export function BoardView({
               key={placement.uid}
               building={building}
               cells={covered}
+              rotation={placement.rotation}
               state={state}
               label={
                 missing && (
