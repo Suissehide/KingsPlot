@@ -50,7 +50,7 @@ Mécaniques disponibles pour la bibliothèque, en plus des auras, modificateurs 
 
 ## Choix provisoires (à confirmer)
 
-- **PV de base 100, combat de 60 s max, à la limite le royaume qui a le plus de PV gagne** (GDD §9, questions ouvertes).
+- **À la limite de temps, le royaume qui a le plus de PV gagne** (GDD §9, question ouverte). Les PV de base (100) et la durée max (60 s) sont actés en G-14, à revoir pendant les tests.
 - **« À chaque frappe » = seulement quand l'attaque touche.** Un tir raté ne pose ni Siège ni Brûlure.
 - **Soin et Armure du tableur** : à chaque frappe pour un bâtiment qui attaque, à chaque déclenchement sinon ; Armure d'un bâtiment « Début de combat » donnée au lancement.
 - **La Brûlure ignore l'Armure.**

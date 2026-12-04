@@ -161,7 +161,7 @@ Le détail est dans le tableur.
 ## 9. Questions ouvertes (équilibrage, à traiter dans la session équilibrage)
 - Sceaux : départ, gain par victoire et par défaite, courbe par manche.
 - Taille de la boutique, probabilités de rareté par manche, taux d'apparition des modificateurs.
-- PV de base du royaume, durée max du combat, mort subite.
+- Mort subite (règle de fin au temps limite). PV de base (100) et durée max (60 s) : valeurs de départ actées en G-14, à revoir pendant les tests.
 - Bonus des paliers de tags (3/5/7).
 - Stats par niveau de fusion (2 et 3) et coût des évolutions en ressources.
 - Valeurs de la méta : Renommée par run, contenu des coffres, coûts des niveaux 1→10.
