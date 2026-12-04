@@ -539,7 +539,19 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
 
       {ghost && piece && (
         <div className={styles.ghost} style={{ left: ghost.x, top: ghost.y }} aria-hidden="true">
-          {ghostLabel}
+          <ShapeLoad
+            shape={
+              piece.kind === 'building' ? buildingById(piece.id).shape : plotDef(piece.id).shape
+            }
+            color={
+              piece.kind === 'building'
+                ? `var(--kp-color-faction-${buildingById(piece.id).faction})`
+                : plotColor(piece.id)
+            }
+            terrain={piece.kind === 'plot'}
+            rotation={rotation}
+          />
+          <span className={styles.ghostName}>{ghostLabel}</span>
         </div>
       )}
     </div>
