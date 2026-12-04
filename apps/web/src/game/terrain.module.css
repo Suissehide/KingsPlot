@@ -1,0 +1,78 @@
+/* Sol du domaine (DESIGN.md §5) : lisière de forêt autour de la grille, terre ouverte hors
+   parcelle, sol de chaque parcelle. Les motifs de terrain sont posés sur la carte, pas sur
+   l'interface : ils ne contredisent pas la règle des aplats (panneaux, boutons). */
+
+.frame {
+  --rim: calc(var(--cell) * 0.42);
+  position: relative;
+  padding: var(--rim);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 30% 34%, #5c7a36 0 22%, transparent 23%),
+    radial-gradient(circle at 74% 66%, #4e6b2e 0 24%, transparent 25%),
+    radial-gradient(circle at 78% 22%, #42602a 0 14%, transparent 15%),
+    var(--kp-color-world-forest-light);
+  background-size: calc(var(--rim) * 1.2) calc(var(--rim) * 1.2);
+  box-shadow:
+    0 0 0 2px var(--kp-color-ui-ink-soft),
+    0 0 0 6px rgb(94 66 36 / 0.45),
+    0 0 0 12px rgb(94 66 36 / 0.15),
+    0 16px 30px rgb(0 0 0 / 0.3);
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--kp-board-cols), var(--cell));
+  grid-template-rows: repeat(var(--kp-board-rows), var(--cell));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--kp-color-ui-ink-soft);
+  border-radius: 3px;
+  background: var(--kp-color-terrain-open-cell);
+  box-shadow: 0 2px 0 rgb(30 18 8 / 0.4);
+  min-width: 0;
+}
+
+.cell {
+  position: relative;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background-color: var(--kp-color-terrain-open-cell);
+  box-shadow: inset 0 0 0 1px rgb(26 13 8 / 0.22);
+}
+
+/* Sols de parcelle : un motif léger par terrain */
+.t_village-square {
+  background-image:
+    radial-gradient(circle at 25% 30%, rgb(62 44 28 / 0.16) 0 7%, transparent 8%),
+    radial-gradient(circle at 70% 70%, rgb(62 44 28 / 0.16) 0 6%, transparent 7%),
+    radial-gradient(circle at 75% 25%, rgb(255 255 255 / 0.14) 0 5%, transparent 6%);
+}
+
+.t_meadow {
+  background-image:
+    radial-gradient(circle at 22% 70%, rgb(47 107 18 / 0.35) 0 5%, transparent 6%),
+    radial-gradient(circle at 68% 34%, rgb(47 107 18 / 0.3) 0 4%, transparent 5%),
+    radial-gradient(circle at 80% 80%, rgb(255 255 220 / 0.25) 0 3%, transparent 4%);
+}
+
+.t_fertile-field {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 16%,
+    rgb(90 70 20 / 0.28) 16% 22%
+  );
+}
+
+.t_dirt-road {
+  background-image:
+    linear-gradient(transparent 26%, rgb(90 60 20 / 0.22) 26% 32%, transparent 32%),
+    linear-gradient(transparent 66%, rgb(90 60 20 / 0.22) 66% 72%, transparent 72%);
+}
+
+.t_open {
+  background-image: radial-gradient(circle at 60% 40%, rgb(43 33 24 / 0.16) 0 4%, transparent 5%);
+}

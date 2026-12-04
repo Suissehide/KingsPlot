@@ -1,14 +1,15 @@
 'use client'
 
-import { RUN_RULES } from '@kingsplot/engine'
+import { footprint, RUN_RULES, type RunState } from '@kingsplot/engine'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
-import { FACTION_LABELS } from '@/game/catalog'
+import { FACTION_LABELS, plotColor, plotDef, plotTerrain } from '@/game/catalog'
 import { CombatView } from '@/game/combat-view'
 import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
+import { World } from '@/ui/world'
 import { RoundResult } from './round-result'
 import styles from './run.module.css'
 import common from './screens.module.css'
@@ -47,9 +48,9 @@ export function RunScreen() {
 
   if (!hydrated || !run) {
     return (
-      <main className={common.world}>
+      <World scene="clearing">
         <p className={common.loading}>Chargement…</p>
-      </main>
+      </World>
     )
   }
 
@@ -60,7 +61,12 @@ export function RunScreen() {
         <CombatView
           result={lastCombat.result}
           sides={{
-            A: { name: 'Ton royaume', faction: run.faction, placements: lastCombat.buildings },
+            A: {
+              name: 'Ton royaume',
+              faction: run.faction,
+              placements: lastCombat.buildings,
+              ground: plotGround(run.plots),
+            },
             B: {
               name: lastCombat.opponent.name,
               faction: lastCombat.opponent.faction,
@@ -87,15 +93,15 @@ export function RunScreen() {
     )
   } else if (run.phase === 'reward') {
     content = (
-      <main className={`${common.world} ${common.dark}`}>
+      <World scene="dusk">
         <RoundResult run={run} combat={null} />
-      </main>
+      </World>
     )
   } else if (run.phase === 'over') {
     content = (
-      <main className={common.world}>
+      <World scene="clearing">
         <p className={common.loading}>Fin de la run…</p>
-      </main>
+      </World>
     )
   } else {
     content = <ShopScreen run={run} onPause={pause} />
@@ -185,4 +191,16 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
       </section>
     </div>
   )
+}
+
+/** Sol de chaque case du domaine (« x,y ») d'après les parcelles posées. */
+function plotGround(plots: RunState['plots']) {
+  const map = new Map<string, { terrain: string; color: string }>()
+  for (const p of plots) {
+    const ground = { terrain: plotTerrain(p.plotId), color: plotColor(p.plotId) }
+    for (const c of footprint(plotDef(p.plotId).shape, p.origin, p.rotation)) {
+      map.set(`${c.x},${c.y}`, ground)
+    }
+  }
+  return map
 }

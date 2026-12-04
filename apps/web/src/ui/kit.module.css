@@ -311,8 +311,22 @@ button.niche {
   color: var(--kp-color-ui-text-on-map);
 }
 
+.tokenDiscArt {
+  --w: 64px;
+  background: var(--kp-color-terrain-meadow);
+  box-shadow:
+    inset 0 0 0 3px rgb(255 255 220 / 0.25),
+    0 3px 0 rgb(30 18 8 / 0.3);
+}
+
+.tokenDiscArt > span {
+  pointer-events: none;
+}
+
 .tokenLocked .tokenDisc {
-  filter: grayscale(0.9) brightness(0.8);
+  background-color: #5e5a54;
+  color: var(--kp-color-ui-text-on-dark);
+  filter: saturate(0.3);
 }
 
 .tokenInitial {
