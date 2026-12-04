@@ -3,6 +3,7 @@ import { type Rotation, shapeCells } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { cx } from '@/ui/kit'
+import { BuildingModel } from './building-model'
 import styles from './caravan.module.css'
 import { plotColor, RESOURCE_LABELS } from './catalog'
 
@@ -246,9 +247,14 @@ export function Wagon({
         <span className={styles.loadSlot}>
           {!sold &&
             (building ? (
-              <ShapeLoad
-                shape={building.shape}
-                color={`var(--kp-color-faction-${building.faction})`}
+              <BuildingModel
+                building={building}
+                fallback={
+                  <ShapeLoad
+                    shape={building.shape}
+                    color={`var(--kp-color-faction-${building.faction})`}
+                  />
+                }
               />
             ) : plot ? (
               <ShapeLoad shape={plot.shape} color={plotColor(plot.id)} terrain />

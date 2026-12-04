@@ -56,6 +56,7 @@ export function MiniKingdom({
               building={def}
               cells={footprint(def.shape, b.origin, b.rotation)}
               level={b.level}
+              rotation={b.rotation}
               showName={cell >= 36}
             />
           )
