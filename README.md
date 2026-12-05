@@ -8,7 +8,7 @@ Autobattler roguelike sur navigateur (desktop et mobile), dans l'esprit de Backp
 - [Pipeline d'assets](docs/ASSETS.md)
 - [Design d'interface](docs/DESIGN.md) : jetons, composants, écrans, maquettes de référence dans [`design/ui/`](design/ui/)
 - [Exploitation : déploiement Dokploy, stockage MinIO](docs/exploitation.md)
-- Contenu et équilibrage : [`design/Royaume de poche.xlsx`](design/) (source de vérité des chiffres)
+- Contenu et équilibrage : [`design/KingsPlot-Reference.xlsx`](design/KingsPlot-Reference.xlsx) : **tableur de référence**, source de vérité des chiffres et du suivi des assets
 
 Statut : socle (M0) et premier moteur de combat (M1) en place ; client web à construire (M2).
 

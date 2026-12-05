@@ -1,6 +1,6 @@
 # Rapport de compilation des données
 
-> Fichier généré par `pnpm data:build` à partir de `design/Royaume de poche.xlsx`. Ne pas modifier à la main.
+> Fichier généré par `pnpm data:build` à partir de `design/KingsPlot-Reference.xlsx`. Ne pas modifier à la main.
 
 Contenu : 113 bâtiments, 20 aménagements, 19 parcelles, 33 reliques, 17 modificateurs, 14 évolutions.
 

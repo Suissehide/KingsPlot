@@ -1,7 +1,7 @@
 # KingsPlot — Game Design Document
 
 > Nom de code historique : Royaume de poche / PocketKingdom.
-> Source de vérité des chiffres : `design/Royaume de poche.xlsx`. Ce document décrit les règles ; le tableur porte les valeurs.
+> Source de vérité des chiffres : `design/KingsPlot-Reference.xlsx`. Ce document décrit les règles ; le tableur porte les valeurs.
 
 ## 1. Pitch
 

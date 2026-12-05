@@ -1,6 +1,6 @@
 # @kingsplot/data
 
-Contenu du jeu compilé depuis `design/Royaume de poche.xlsx` (source de vérité des chiffres).
+Contenu du jeu compilé depuis `design/KingsPlot-Reference.xlsx` (source de vérité des chiffres).
 
 ```sh
 pnpm data:build   # compile le tableur → src/generated/*.json + DATA_REPORT.md

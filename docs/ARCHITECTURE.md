@@ -20,7 +20,7 @@
 ## Vue d'ensemble
 
 ```
-design/Royaume de poche.xlsx ──(packages/data: build)──► JSON typés et validés (zod)
+design/KingsPlot-Reference.xlsx ──(packages/data: build)──► JSON typés et validés (zod)
                                                                 │
                     ┌───────────────────────────────────────────┼────────────────────────────┐
                     ▼                                           ▼                            ▼
@@ -58,7 +58,7 @@ kingsplot/
 Scripts racine, sur le modèle de Lucko : `dev`, `build`, `typecheck`, `test`, `check`, `check:fix`, `lint:ci`, plus `data:build`, `data:check`, `balance`, `storage:up`/`storage:down`, `docker:up`/`docker:down` et `models:sync`.
 
 ## packages/data : contenu piloté par les données
-- `pnpm data:build` lit `design/Royaume de poche.xlsx` (SheetJS) et génère `buildings.json`, `decor.json`, `plots.json`, `relics.json`, `modifiers.json`, `evolutions.json`. Les fichiers générés (`packages/data/src/generated/`) sont commités, avec le rapport d'incohérences `packages/data/DATA_REPORT.md`. La CI vérifie qu'ils sont à jour (`pnpm data:check`), comme Lucko le fait pour l'api-client.
+- `pnpm data:build` lit `design/KingsPlot-Reference.xlsx` (SheetJS) et génère `buildings.json`, `decor.json`, `plots.json`, `relics.json`, `modifiers.json`, `evolutions.json`. Les fichiers générés (`packages/data/src/generated/`) sont commités, avec le rapport d'incohérences `packages/data/DATA_REPORT.md`. La CI vérifie qu'ils sont à jour (`pnpm data:check`), comme Lucko le fait pour l'api-client.
 - Les valeurs du tableur (français) sont traduites en identifiants anglais (`Nourriture` → `food`, `Actif` → `active`…) ; les textes d'effet restent en français. Les colonnes d'assets (prompts, statut des modèles 3D, sols, icônes) ne sont pas compilées : elles changent sans toucher au jeu.
 - La génération valide les données avec zod : identifiants uniques, formes connues, ressources dans {Nourriture, Or, Bois, Pierre}, nombres positifs, recettes d'évolution qui pointent vers des bâtiments existants.
 - **Effets** : la colonne « Effet » est du texte destiné aux humains. Le moteur utilise (D-04) :

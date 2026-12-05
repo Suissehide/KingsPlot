@@ -1,5 +1,5 @@
 /**
- * pnpm data:build  : compile design/Royaume de poche.xlsx vers src/generated/*.json
+ * pnpm data:build  : compile design/KingsPlot-Reference.xlsx vers src/generated/*.json
  *                    et écrit le rapport d'incohérences DATA_REPORT.md.
  * pnpm data:check  : même compilation sans écrire ; échoue si les fichiers commités
  *                    ne sont pas à jour (utilisé par la CI).
@@ -13,7 +13,7 @@ import type { GameData } from '../src/schemas.js'
 
 const packageDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 const repoDir = join(packageDir, '..', '..')
-const workbookPath = join(repoDir, 'design', 'Royaume de poche.xlsx')
+const workbookPath = join(repoDir, 'design', 'KingsPlot-Reference.xlsx')
 const generatedDir = join(packageDir, 'src', 'generated')
 const reportPath = join(packageDir, 'DATA_REPORT.md')
 const checkOnly = process.argv.includes('--check')
@@ -53,7 +53,7 @@ function renderReport(issues: readonly Issue[], data: GameData | null): string {
   const lines = [
     '# Rapport de compilation des données',
     '',
-    '> Fichier généré par `pnpm data:build` à partir de `design/Royaume de poche.xlsx`. Ne pas modifier à la main.',
+    '> Fichier généré par `pnpm data:build` à partir de `design/KingsPlot-Reference.xlsx`. Ne pas modifier à la main.',
     '',
   ]
   if (data !== null) {
