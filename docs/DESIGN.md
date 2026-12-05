@@ -117,7 +117,7 @@ Coder contre des **emplacements**, pas contre des fichiers. `design/ui/asset-slo
 
 ### Icônes
 
-- Un seul composant `<Icon name="pin" />`. Tant que `assets/icons/ui/<name>.svg` n'existe pas, il affiche le symbole `#i-<name>` du sprite provisoire. À l'arrivée d'une icône définitive, on dépose le fichier : aucun écran ne change.
+- Un seul composant `<Icon name="pin" />`. Les 54 icônes d'action définitives sont livrées : sources une par une dans `design/ui/icons/ui/<name>.svg`, sprite `design/ui/icons/ui.svg` copié dans `public/icons/ui.svg` (`design:sync`) et lu par `<use>`, ce qui garde `currentColor`. Une icône encore absente affiche le symbole `#i-<name>` du sprite provisoire.
 - Les icônes d'action sont au trait, en `currentColor`, grille 24. Les icônes de compteur (`heart`, `seal`, `trophy`, `renown`) sont pleines et colorées.
 - Garder les mêmes identifiants et le même cadrage (24×24, marge de 2) pour les icônes définitives.
 - Ressources : jeton rond `color.resource.<id>` + icône. Bannières : `#banner-<faction>`.

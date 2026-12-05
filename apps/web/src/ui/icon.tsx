@@ -1,12 +1,69 @@
 import type { CSSProperties } from 'react'
 
 /**
- * Icônes définitives déjà livrées dans `public/icons/ui/<name>.svg` (design/ui/asset-slots.json).
- * Tant qu'une icône n'y est pas, <Icon> affiche le symbole provisoire `#i-<name>` du sprite.
- * À l'arrivée d'une icône : déposer le fichier et ajouter son nom ici, aucun écran ne change.
+ * Icônes définitives : sprite `public/icons/ui.svg`, copié de `design/ui/icons/ui.svg`
+ * (sources une par une dans `design/ui/icons/ui/<name>.svg`, voir asset-slots.json).
+ * Servies par <use> pour garder `currentColor`. Une icône absente de cette liste
+ * affiche le symbole provisoire `#i-<name>` du sprite des provisoires.
  */
-const FINAL_ICONS: ReadonlySet<string> = new Set<string>([])
+const FINAL_ICONS: ReadonlySet<string> = new Set<string>([
+  'food',
+  'gold',
+  'wood',
+  'stone',
+  'seal',
+  'heart',
+  'shield',
+  'sword',
+  'clock',
+  'aim',
+  'crit',
+  'flame',
+  'plague',
+  'siege',
+  'moral',
+  'watch',
+  'smoke',
+  'fervor',
+  'stun',
+  'reroll',
+  'lock',
+  'pin',
+  'rotate',
+  'pause',
+  'play',
+  'ff',
+  'skip',
+  'gear',
+  'chest',
+  'crown',
+  'trophy',
+  'book',
+  'close',
+  'info',
+  'arrow',
+  'back',
+  'check',
+  'plus',
+  'merge',
+  'relic',
+  'map',
+  'plot',
+  'fame',
+  'sound',
+  'eye-off',
+  'hammer',
+  'sell',
+  'heal',
+  'menu',
+  'chevron',
+  'chevdown',
+  'filter',
+  'warn',
+  'user',
+])
 
+const FINAL_SPRITE = '/icons/ui.svg'
 const SPRITE = '/icons/placeholders.svg'
 
 interface IconProps {
@@ -21,20 +78,8 @@ interface IconProps {
 
 /** Icône d'action au trait, en `currentColor`, sur une grille de 24. */
 export function Icon({ name, size = 24, label, className, style }: IconProps) {
-  if (FINAL_ICONS.has(name)) {
-    return (
-      // biome-ignore lint/performance/noImgElement: SVG d'interface, pas d'optimisation d'image utile
-      <img
-        src={`/icons/ui/${name}.svg`}
-        width={size}
-        height={size}
-        alt={label ?? ''}
-        className={className}
-        style={style}
-      />
-    )
-  }
-  const use = <use href={`${SPRITE}#i-${name}`} />
+  const sprite = FINAL_ICONS.has(name) ? FINAL_SPRITE : SPRITE
+  const use = <use href={`${sprite}#i-${name}`} />
   return label ? (
     <svg width={size} height={size} className={className} style={style} role="img">
       <title>{label}</title>

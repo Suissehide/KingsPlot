@@ -5,325 +5,325 @@
       "id": "food",
       "label": "Nourriture",
       "placeholder": "#i-food",
-      "final": "assets/icons/ui/food.svg"
+      "final": "design/ui/icons/ui/food.svg"
     },
     {
       "id": "gold",
       "label": "Or",
       "placeholder": "#i-gold",
-      "final": "assets/icons/ui/gold.svg"
+      "final": "design/ui/icons/ui/gold.svg"
     },
     {
       "id": "wood",
       "label": "Bois",
       "placeholder": "#i-wood",
-      "final": "assets/icons/ui/wood.svg"
+      "final": "design/ui/icons/ui/wood.svg"
     },
     {
       "id": "stone",
       "label": "Pierre",
       "placeholder": "#i-stone",
-      "final": "assets/icons/ui/stone.svg"
+      "final": "design/ui/icons/ui/stone.svg"
     },
     {
       "id": "seal",
       "label": "Sceaux",
       "placeholder": "#i-seal",
-      "final": "assets/icons/ui/seal.svg"
+      "final": "design/ui/icons/ui/seal.svg"
     },
     {
       "id": "heart",
       "label": "Vies / PV",
       "placeholder": "#i-heart",
-      "final": "assets/icons/ui/heart.svg"
+      "final": "design/ui/icons/ui/heart.svg"
     },
     {
       "id": "shield",
       "label": "Armure",
       "placeholder": "#i-shield",
-      "final": "assets/icons/ui/shield.svg"
+      "final": "design/ui/icons/ui/shield.svg"
     },
     {
       "id": "sword",
       "label": "Dégâts",
       "placeholder": "#i-sword",
-      "final": "assets/icons/ui/sword.svg"
+      "final": "design/ui/icons/ui/sword.svg"
     },
     {
       "id": "clock",
       "label": "Cooldown",
       "placeholder": "#i-clock",
-      "final": "assets/icons/ui/clock.svg"
+      "final": "design/ui/icons/ui/clock.svg"
     },
     {
       "id": "aim",
       "label": "Précision",
       "placeholder": "#i-aim",
-      "final": "assets/icons/ui/aim.svg"
+      "final": "design/ui/icons/ui/aim.svg"
     },
     {
       "id": "crit",
       "label": "Critique",
       "placeholder": "#i-crit",
-      "final": "assets/icons/ui/crit.svg"
+      "final": "design/ui/icons/ui/crit.svg"
     },
     {
       "id": "flame",
       "label": "Brûlure",
       "placeholder": "#i-flame",
-      "final": "assets/icons/ui/flame.svg"
+      "final": "design/ui/icons/ui/flame.svg"
     },
     {
       "id": "plague",
       "label": "Peste",
       "placeholder": "#i-plague",
-      "final": "assets/icons/ui/plague.svg"
+      "final": "design/ui/icons/ui/plague.svg"
     },
     {
       "id": "siege",
       "label": "Siège",
       "placeholder": "#i-siege",
-      "final": "assets/icons/ui/siege.svg"
+      "final": "design/ui/icons/ui/siege.svg"
     },
     {
       "id": "moral",
       "label": "Moral",
       "placeholder": "#i-moral",
-      "final": "assets/icons/ui/moral.svg"
+      "final": "design/ui/icons/ui/moral.svg"
     },
     {
       "id": "watch",
       "label": "Vigilance",
       "placeholder": "#i-watch",
-      "final": "assets/icons/ui/watch.svg"
+      "final": "design/ui/icons/ui/watch.svg"
     },
     {
       "id": "smoke",
       "label": "Fumée",
       "placeholder": "#i-smoke",
-      "final": "assets/icons/ui/smoke.svg"
+      "final": "design/ui/icons/ui/smoke.svg"
     },
     {
       "id": "fervor",
       "label": "Ferveur",
       "placeholder": "#i-fervor",
-      "final": "assets/icons/ui/fervor.svg"
+      "final": "design/ui/icons/ui/fervor.svg"
     },
     {
       "id": "stun",
       "label": "Étourdissement",
       "placeholder": "#i-stun",
-      "final": "assets/icons/ui/stun.svg"
+      "final": "design/ui/icons/ui/stun.svg"
     },
     {
       "id": "reroll",
       "label": "Relancer",
       "placeholder": "#i-reroll",
-      "final": "assets/icons/ui/reroll.svg"
+      "final": "design/ui/icons/ui/reroll.svg"
     },
     {
       "id": "lock",
       "label": "Verrouillé",
       "placeholder": "#i-lock",
-      "final": "assets/icons/ui/lock.svg"
+      "final": "design/ui/icons/ui/lock.svg"
     },
     {
       "id": "pin",
       "label": "Réserver",
       "placeholder": "#i-pin",
-      "final": "assets/icons/ui/pin.svg"
+      "final": "design/ui/icons/ui/pin.svg"
     },
     {
       "id": "rotate",
       "label": "Pivoter",
       "placeholder": "#i-rotate",
-      "final": "assets/icons/ui/rotate.svg"
+      "final": "design/ui/icons/ui/rotate.svg"
     },
     {
       "id": "pause",
       "label": "Pause",
       "placeholder": "#i-pause",
-      "final": "assets/icons/ui/pause.svg"
+      "final": "design/ui/icons/ui/pause.svg"
     },
     {
       "id": "play",
       "label": "Lecture",
       "placeholder": "#i-play",
-      "final": "assets/icons/ui/play.svg"
+      "final": "design/ui/icons/ui/play.svg"
     },
     {
       "id": "ff",
       "label": "Accélérer",
       "placeholder": "#i-ff",
-      "final": "assets/icons/ui/ff.svg"
+      "final": "design/ui/icons/ui/ff.svg"
     },
     {
       "id": "skip",
       "label": "Passer",
       "placeholder": "#i-skip",
-      "final": "assets/icons/ui/skip.svg"
+      "final": "design/ui/icons/ui/skip.svg"
     },
     {
       "id": "gear",
       "label": "Options",
       "placeholder": "#i-gear",
-      "final": "assets/icons/ui/gear.svg"
+      "final": "design/ui/icons/ui/gear.svg"
     },
     {
       "id": "chest",
       "label": "Coffre",
       "placeholder": "#i-chest",
-      "final": "assets/icons/ui/chest.svg"
+      "final": "design/ui/icons/ui/chest.svg"
     },
     {
       "id": "crown",
       "label": "Couronne",
       "placeholder": "#i-crown",
-      "final": "assets/icons/ui/crown.svg"
+      "final": "design/ui/icons/ui/crown.svg"
     },
     {
       "id": "trophy",
       "label": "Victoires",
       "placeholder": "#i-trophy",
-      "final": "assets/icons/ui/trophy.svg"
+      "final": "design/ui/icons/ui/trophy.svg"
     },
     {
       "id": "book",
       "label": "Codex",
       "placeholder": "#i-book",
-      "final": "assets/icons/ui/book.svg"
+      "final": "design/ui/icons/ui/book.svg"
     },
     {
       "id": "close",
       "label": "Fermer",
       "placeholder": "#i-close",
-      "final": "assets/icons/ui/close.svg"
+      "final": "design/ui/icons/ui/close.svg"
     },
     {
       "id": "info",
       "label": "Info",
       "placeholder": "#i-info",
-      "final": "assets/icons/ui/info.svg"
+      "final": "design/ui/icons/ui/info.svg"
     },
     {
       "id": "arrow",
       "label": "Suivant",
       "placeholder": "#i-arrow",
-      "final": "assets/icons/ui/arrow.svg"
+      "final": "design/ui/icons/ui/arrow.svg"
     },
     {
       "id": "back",
       "label": "Retour",
       "placeholder": "#i-back",
-      "final": "assets/icons/ui/back.svg"
+      "final": "design/ui/icons/ui/back.svg"
     },
     {
       "id": "check",
       "label": "Valider",
       "placeholder": "#i-check",
-      "final": "assets/icons/ui/check.svg"
+      "final": "design/ui/icons/ui/check.svg"
     },
     {
       "id": "plus",
       "label": "Ajouter",
       "placeholder": "#i-plus",
-      "final": "assets/icons/ui/plus.svg"
+      "final": "design/ui/icons/ui/plus.svg"
     },
     {
       "id": "merge",
       "label": "Fusion",
       "placeholder": "#i-merge",
-      "final": "assets/icons/ui/merge.svg"
+      "final": "design/ui/icons/ui/merge.svg"
     },
     {
       "id": "relic",
       "label": "Relique",
       "placeholder": "#i-relic",
-      "final": "assets/icons/ui/relic.svg"
+      "final": "design/ui/icons/ui/relic.svg"
     },
     {
       "id": "map",
       "label": "Carte",
       "placeholder": "#i-map",
-      "final": "assets/icons/ui/map.svg"
+      "final": "design/ui/icons/ui/map.svg"
     },
     {
       "id": "plot",
       "label": "Parcelle",
       "placeholder": "#i-plot",
-      "final": "assets/icons/ui/plot.svg"
+      "final": "design/ui/icons/ui/plot.svg"
     },
     {
       "id": "fame",
       "label": "Renommée",
       "placeholder": "#i-fame",
-      "final": "assets/icons/ui/fame.svg"
+      "final": "design/ui/icons/ui/fame.svg"
     },
     {
       "id": "sound",
       "label": "Son",
       "placeholder": "#i-sound",
-      "final": "assets/icons/ui/sound.svg"
+      "final": "design/ui/icons/ui/sound.svg"
     },
     {
       "id": "eye-off",
       "label": "Masquer",
       "placeholder": "#i-eye-off",
-      "final": "assets/icons/ui/eye-off.svg"
+      "final": "design/ui/icons/ui/eye-off.svg"
     },
     {
       "id": "hammer",
       "label": "Construire",
       "placeholder": "#i-hammer",
-      "final": "assets/icons/ui/hammer.svg"
+      "final": "design/ui/icons/ui/hammer.svg"
     },
     {
       "id": "sell",
       "label": "Revendre",
       "placeholder": "#i-sell",
-      "final": "assets/icons/ui/sell.svg"
+      "final": "design/ui/icons/ui/sell.svg"
     },
     {
       "id": "heal",
       "label": "Soin",
       "placeholder": "#i-heal",
-      "final": "assets/icons/ui/heal.svg"
+      "final": "design/ui/icons/ui/heal.svg"
     },
     {
       "id": "menu",
       "label": "Menu",
       "placeholder": "#i-menu",
-      "final": "assets/icons/ui/menu.svg"
+      "final": "design/ui/icons/ui/menu.svg"
     },
     {
       "id": "chevron",
       "label": "Chevron",
       "placeholder": "#i-chevron",
-      "final": "assets/icons/ui/chevron.svg"
+      "final": "design/ui/icons/ui/chevron.svg"
     },
     {
       "id": "chevdown",
       "label": "Déplier",
       "placeholder": "#i-chevdown",
-      "final": "assets/icons/ui/chevdown.svg"
+      "final": "design/ui/icons/ui/chevdown.svg"
     },
     {
       "id": "filter",
       "label": "Filtrer",
       "placeholder": "#i-filter",
-      "final": "assets/icons/ui/filter.svg"
+      "final": "design/ui/icons/ui/filter.svg"
     },
     {
       "id": "warn",
       "label": "Alerte",
       "placeholder": "#i-warn",
-      "final": "assets/icons/ui/warn.svg"
+      "final": "design/ui/icons/ui/warn.svg"
     },
     {
       "id": "user",
       "label": "Profil",
       "placeholder": "#i-user",
-      "final": "assets/icons/ui/user.svg"
+      "final": "design/ui/icons/ui/user.svg"
     }
   ],
   "counterIcons": [
@@ -331,7 +331,7 @@
       "id": "heart",
       "label": "Vie",
       "placeholder": "#c-heart",
-      "final": "assets/icons/ui/heart.svg"
+      "final": "design/ui/icons/ui/heart.svg"
     },
     {
       "id": "heart-empty",
@@ -343,13 +343,13 @@
       "id": "seal",
       "label": "Sceau",
       "placeholder": "#c-seal",
-      "final": "assets/icons/ui/seal.svg"
+      "final": "design/ui/icons/ui/seal.svg"
     },
     {
       "id": "trophy",
       "label": "Victoire",
       "placeholder": "#c-trophy",
-      "final": "assets/icons/ui/trophy.svg"
+      "final": "design/ui/icons/ui/trophy.svg"
     },
     {
       "id": "renown",

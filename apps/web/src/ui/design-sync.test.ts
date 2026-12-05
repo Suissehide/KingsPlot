@@ -10,6 +10,7 @@ const COPIES = [
   ['design/ui/tokens.css', 'src/styles/tokens.css'],
   ['design/ui/tokens.json', 'src/styles/tokens.json'],
   ['design/ui/icons/placeholders.svg', 'public/icons/placeholders.svg'],
+  ['design/ui/icons/ui.svg', 'public/icons/ui.svg'],
 ] as const
 
 describe('copies du design dans le client', () => {

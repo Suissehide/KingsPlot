@@ -12,6 +12,7 @@ export const DESIGN_COPIES = [
   ['design/ui/tokens.css', 'src/styles/tokens.css'],
   ['design/ui/tokens.json', 'src/styles/tokens.json'],
   ['design/ui/icons/placeholders.svg', 'public/icons/placeholders.svg'],
+  ['design/ui/icons/ui.svg', 'public/icons/ui.svg'],
 ]
 
 for (const [from, to] of DESIGN_COPIES) {
