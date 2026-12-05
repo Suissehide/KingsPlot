@@ -15,3 +15,7 @@ commit-msg:
           echo "Message de commit invalide : utilise Conventional Commits, ex. 'feat(engine): résoudre un tick'"
           exit 1
         }
+    strip-ai-attribution:
+      run: |
+        grep -viE '^(co-authored-by:.*(claude|anthropic)|claude-session:)' {1} > {1}.tmp || true
+        mv {1}.tmp {1}

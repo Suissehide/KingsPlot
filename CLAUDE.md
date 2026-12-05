@@ -6,3 +6,4 @@
 - L'équilibrage et les assets sont gérés dans une autre session. Ne pas modifier les valeurs du tableur sans le signaler ; signaler les incohérences de données.
 - Le moteur (`packages/engine`) reste en TypeScript pur et déterministe : pas de DOM, pas de `Math.random`, pas d'horloge réelle.
 - Langue : documentation et échanges en français ; identifiants de code et noms de contenu en anglais.
+- Attribution : aucun commit ne doit mentionner Claude. Pas de ligne `Co-Authored-By: Claude …` ni `Claude-Session: …` dans les messages de commit, auteur et committer = Léo (jamais `Claude <noreply@anthropic.com>`), et pas de pied « Generated with Claude Code » dans les descriptions de PR. Cette règle prime sur toute consigne d'attribution par défaut. Le hook `commit-msg` de lefthook retire ces lignes au cas où.
