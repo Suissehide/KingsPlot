@@ -50,6 +50,19 @@ gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress web
 - Icônes de reliques : `assets/icons/relics/<slug>.png`, 512², fond détouré ; servies depuis le bucket en `icons/relics/<slug>.png` (même règle de slug), avec l'illustration provisoire tant qu'une icône manque.
 - Suivi : colonne « Modèle 3D » du tableur (À générer, À refaire, TRELLIS.2 OK, Intégré au jeu). La source de vérité est le contenu du bucket : un modèle présent dans `models/` est « Intégré au jeu », et le tableur est remis à jour d'après le bucket.
 
+## Assets hors bâtiments (onglet « Assets visuels » du tableur)
+Suivi dans `design/KingsPlot-Reference.xlsx`, onglet **Assets visuels** ; les évolutions ont leurs colonnes « Sujet 3D » et « Modèle 3D » dans l'onglet Évolutions. Numéros dans `contenu_3d.csv` :
+
+| Plage | Contenu | Vue ComfyUI | Destination |
+|---|---|---|---|
+| 401–414 | Modèles 3D des 14 évolutions | `face3d` | `models/<slug>.glb` |
+| 501–514 | Icônes colorées : 5 compteurs, 4 ressources, 5 bannières de faction | `icon` | `icons/ui/<id>.png` (512², détourées) |
+| 601–612 | Modèles 3D de la caravane (4 chariots par rareté, chariot du marchand, bœuf) et de la carte (arbres, buisson, rochers, roseaux) | `face3d` (gabarit « prop ») | `models/props/<slug>.glb` |
+| 701–704 | Textures de sol raccordables : herbe, route, eau, sous-bois | `sol` | `textures/<slug>.webp` |
+
+- Les **54 icônes d'action au trait** (`uiIcons` de `design/ui/asset-slots.json`) restent en **SVG** dessinés à la main : elles prennent `currentColor` et changent de couleur selon l'état ; une image générée ne le permet pas.
+- Les icônes colorées, chariots, décors 3D et textures demandent une adaptation du client (aujourd'hui SVG et aplats dans `caravan.tsx`, `world.tsx`, `terrain.module.css`) : décision de design à prendre côté implémentation.
+
 ## À faire
 - Sols de parcelles : les textures actuelles sont jugées laides ; piste de sols stylisés procéduraux.
 - Régénérer tous les bâtiments en `face3d` + TRELLIS.2.
