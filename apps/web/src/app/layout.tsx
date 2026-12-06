@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Spectral, Spectral_SC } from 'next/font/google'
+import { Cinzel, Spectral } from 'next/font/google'
 import type { ReactNode } from 'react'
 import '../styles/tokens.css'
 import './globals.css'
 
-// Polices du design (docs/DESIGN.md §3) : Spectral SC pour les titres, boutons et chiffres
-// (petites capitales gravées, chiffres alignés bien distincts), Spectral pour le texte
-const display = Spectral_SC({ weight: '700', subsets: ['latin'], variable: '--font-display' })
+// Polices du design (docs/DESIGN.md §3) : Cinzel pour les titres, boutons et chiffres
+// (capitales lapidaires, chiffres alignés), Spectral pour le texte
+const display = Cinzel({ weight: '700', subsets: ['latin'], variable: '--font-display' })
 const body = Spectral({
   weight: ['400', '600', '700'],
   subsets: ['latin'],

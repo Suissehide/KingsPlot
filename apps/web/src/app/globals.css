@@ -1,7 +1,7 @@
 /* Les jetons --kp-* viennent de styles/tokens.css (copie de design/ui/tokens.css). */
 :root {
   /* Polices chargées par next/font : on garde les familles de repli des jetons */
-  --kp-font-display: var(--font-display), "Spectral SC", Georgia, serif;
+  --kp-font-display: var(--font-display), "Cinzel", Georgia, serif;
   --kp-font-body: var(--font-body), "Spectral", Georgia, serif;
   color-scheme: light;
 }

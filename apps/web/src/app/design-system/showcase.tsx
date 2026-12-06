@@ -16,6 +16,7 @@ import {
   SunTimer,
 } from '@/ui/components'
 import { Icon } from '@/ui/icon'
+import { ScreenBar } from '@/ui/kit'
 import styles from './showcase.module.css'
 
 const ICONS = ['food', 'gold', 'wood', 'stone', 'sword', 'clock', 'aim', 'crit', 'pin', 'rotate']
@@ -27,6 +28,12 @@ export function Showcase() {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>Composants d'interface</h1>
+
+      <Section title="Barre d'écran : Retour, titre, Renommée">
+        <div style={{ width: '100%' }}>
+          <ScreenBar back="/design-system" title="Titre de l'écran" renown={1250} />
+        </div>
+      </Section>
 
       <Section title="Boutons">
         <RibbonButton icon="sword">Combattre</RibbonButton>
