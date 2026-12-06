@@ -10,17 +10,31 @@
 .back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: var(--kp-touch-target-min);
-  padding: 0 14px;
+  gap: 8px;
+  height: var(--kp-touch-target-min);
+  padding: 0 16px 0 12px;
   border-radius: var(--kp-radius-plate);
   border: var(--kp-border-frame) solid var(--kp-color-ui-ink);
   background: var(--kp-color-action-neutral);
-  color: var(--kp-color-action-on-light);
+  /* Filet intérieur gravé et ombre portée de la plaque (maquette « Choix du royaume ») */
+  box-shadow:
+    inset 0 0 0 2px var(--kp-color-action-neutral),
+    inset 0 0 0 3px rgb(43 33 24 / 0.4),
+    0 3px 0 rgb(43 33 24 / 0.35);
+  color: var(--kp-color-ui-ink);
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
-  letter-spacing: 0.06em;
+  font-size: 16px;
+  letter-spacing: 0.08em;
   text-decoration: none;
+}
+
+.back:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 0 0 2px var(--kp-color-action-neutral),
+    inset 0 0 0 3px rgb(43 33 24 / 0.4),
+    0 1px 0 rgb(43 33 24 / 0.35);
 }
 
 .barTitle {
@@ -41,7 +55,8 @@
   gap: 6px;
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
-  font-size: 20px;
+  font-size: 28px;
+  line-height: 1;
   color: var(--kp-color-ui-text-on-map);
   text-shadow: var(--kp-shadow-on-map-text);
   font-variant-numeric: lining-nums tabular-nums;

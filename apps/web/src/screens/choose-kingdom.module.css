@@ -1,4 +1,4 @@
-/* Choix du royaume : référence desktop 1440 × 900 (bannières à x 50, panneau de 370 à x 1026). */
+/* Choix du royaume : bannières de 240 × 644 et panneau de 370, centrés dans l'écran. */
 
 .screen {
   position: relative;
@@ -16,15 +16,17 @@
 .layout {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 946px) 370px;
-  justify-content: start;
+  grid-template-columns: minmax(0, 1026px) 370px;
+  justify-content: center;
+  align-content: center;
   column-gap: 30px;
   row-gap: var(--kp-space-xl);
-  align-items: start;
-  padding: 40px 44px 48px 50px;
+  align-items: center;
+  min-height: calc(100dvh - 76px);
+  padding: 16px 24px 48px;
 }
 
-/* Quatre bannières de 220 × 590 espacées de 22 ; elles rétrécissent en proportion. */
+/* Quatre bannières de 240 × 644 espacées de 22 ; elles rétrécissent en proportion. */
 .banners {
   display: flex;
   gap: 22px;
@@ -34,7 +36,7 @@
 
 .banner {
   flex: 1 1 0;
-  max-width: 220px;
+  max-width: 240px;
 }
 
 .panelWrap {

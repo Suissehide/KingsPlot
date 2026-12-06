@@ -107,8 +107,9 @@
 .name {
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
-  font-size: 29px;
-  letter-spacing: 2px;
+  /* Cinzel est large : 22 px tiennent « Nécropole » dans le cadre intérieur (156 de large) */
+  font-size: 22px;
+  letter-spacing: 1px;
   fill: var(--name);
 }
 
