@@ -1,6 +1,7 @@
 import type { Building, Plot } from '@kingsplot/data'
+import { DEFAULT_RULES } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
-import { formatNumber, useContent, useLocale, useT } from '@/i18n'
+import { formatNumber, type Messages, useContent, useLocale, useT } from '@/i18n'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { BuildingModel } from './building-model'
 import styles from './building-preview.module.css'
@@ -13,6 +14,8 @@ import { plotColor } from './catalog'
  * pas affichées. En boutique elle s'ouvre au survol, près de la pièce survolée.
  * Pas encore : DPS (formule de la Légende non compilée), bonus de position, section combat.
  */
+
+const pctOf = (t: Messages, n: number) => t.preview.percent(Math.round(n * 100))
 
 function kebab(id: string): string {
   return id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
@@ -79,6 +82,7 @@ function Card({
   )
 }
 
+/** Tuile de stat (DESIGN.md §4.1, point 2) : pastille d'icône, valeur, libellé, empilés. */
 function Stat({
   icon,
   color,
@@ -91,19 +95,44 @@ function Stat({
   label: string
 }) {
   return (
-    <span className={styles.stat} style={{ '--stat': color } as CSSProperties} title={label}>
-      <Icon name={icon} size={15} />
+    <span className={styles.stat} style={{ '--stat': color } as CSSProperties}>
+      <span className={styles.statIcon}>
+        <Icon name={icon} size={15} />
+      </span>
       <strong>{value}</strong>
       <small>{label}</small>
     </span>
   )
 }
 
+/** Précision et critique (point 3) : une ligne de pastilles sous les tuiles. */
+function Rate({
+  icon,
+  label,
+  value,
+  title,
+}: {
+  icon: string
+  label: string
+  value: number
+  title: string
+}) {
+  const t = useT()
+  return (
+    <span className={styles.rate} title={title}>
+      <Icon name={icon} size={14} />
+      {label} <b>{pctOf(t, value)}</b>
+    </span>
+  )
+}
+
 function ResourceLine({
   resource,
+  amount,
   children,
 }: {
   resource: Building['costs'][number]['resource']
+  amount: string
   children: ReactNode
 }) {
   const t = useT()
@@ -117,8 +146,18 @@ function ResourceLine({
       >
         <Icon name={resource} size={13} />
       </span>
+      <strong className={styles.amount}>{amount}</strong>
       <span>{children}</span>
     </p>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={styles.section}>
+      <h4 className={styles.sectionTitle}>{title}</h4>
+      {children}
+    </section>
   )
 }
 
@@ -138,10 +177,10 @@ export function BuildingPreview({
   const content = useContent()
   const locale = useLocale()
   const fmt = (n: number) => formatNumber(n, locale)
-  const pct = (n: number) => p_.percent(Math.round(n * 100))
+  const pct = (n: number) => pctOf(t, n)
   const damage =
     b.damageMin !== null && b.damageMax !== null ? `${b.damageMin}–${b.damageMax}` : undefined
-  const stats = [
+  const tiles = [
     damage && (
       <Stat
         key="d"
@@ -160,25 +199,36 @@ export function BuildingPreview({
         label={p_.cooldown}
       />
     ),
-    b.accuracy !== null && (
+    b.heal !== null && (
       <Stat
-        key="a"
-        icon="aim"
-        color="var(--kp-color-ui-ink-soft)"
-        value={pct(b.accuracy)}
-        label={p_.accuracy}
+        key="h"
+        icon="heal"
+        color="var(--kp-color-stat-heal)"
+        value={`+${fmt(b.heal)}`}
+        label={p_.heal}
       />
     ),
-    b.critChance !== null && (
+    b.armor !== null && (
       <Stat
-        key="k"
-        icon="crit"
-        color="var(--kp-color-rarity-legendary-seal)"
-        value={pct(b.critChance)}
-        label={p_.crit}
+        key="r"
+        icon="shield"
+        color="var(--kp-color-stat-armor)"
+        value={`+${fmt(b.armor)}`}
+        label={t.labels.armor}
+      />
+    ),
+    b.maxHp !== null && (
+      <Stat
+        key="p"
+        icon="heart"
+        color="var(--kp-color-stat-damage)"
+        value={`+${fmt(b.maxHp)}`}
+        label={p_.maxHp}
       />
     ),
   ].filter(Boolean)
+  const perSecond = (amount: number) =>
+    b.cooldown ? ` · ${fmt(Math.round((amount / b.cooldown) * 100) / 100)}/s` : ''
 
   return (
     <Card
@@ -204,23 +254,54 @@ export function BuildingPreview({
       level={level}
       hint={hint}
     >
-      {stats.length > 0 && <div className={styles.stats}>{stats}</div>}
+      {tiles.length > 0 && <div className={styles.stats}>{tiles}</div>}
 
-      {(b.costs.length > 0 || b.production.length > 0) && (
-        <div className={styles.resources}>
-          {b.production.map((p) => (
-            <ResourceLine key={`p-${p.resource}`} resource={p.resource}>
-              {p_.produces} <strong>{fmt(p.perSecond)}</strong> {t.labels.resources[p.resource]}
-              <small> / s</small>
-            </ResourceLine>
-          ))}
-          {b.costs.map((c) => (
-            <ResourceLine key={`c-${c.resource}`} resource={c.resource}>
-              {p_.consumes} <strong>{c.amount}</strong> {t.labels.resources[c.resource]}
-              <small> {p_.perHit}</small>
-            </ResourceLine>
-          ))}
+      {(b.accuracy !== null || (b.critChance ?? 0) > 0) && (
+        <div className={styles.rates}>
+          {b.accuracy !== null && (
+            <Rate
+              icon="aim"
+              label={p_.accuracy}
+              value={b.accuracy}
+              title={p_.accuracyHint(
+                pct(DEFAULT_RULES.vigilanceAccuracy),
+                pct(DEFAULT_RULES.smokeAccuracy),
+              )}
+            />
+          )}
+          {(b.critChance ?? 0) > 0 && (
+            <Rate
+              icon="crit"
+              label={p_.crit}
+              value={b.critChance ?? 0}
+              title={p_.critHint(fmt(DEFAULT_RULES.critMultiplier))}
+            />
+          )}
         </div>
+      )}
+
+      {b.production.length > 0 && (
+        <Section title={p_.production}>
+          {b.production.map((p) => (
+            <ResourceLine key={p.resource} resource={p.resource} amount={fmt(p.perSecond)}>
+              {t.labels.resources[p.resource]} <small>{p_.perSecond}</small>
+            </ResourceLine>
+          ))}
+        </Section>
+      )}
+
+      {b.costs.length > 0 && (
+        <Section title={p_.consumption}>
+          {b.costs.map((c) => (
+            <ResourceLine key={c.resource} resource={c.resource} amount={String(c.amount)}>
+              {t.labels.resources[c.resource]}{' '}
+              <small>
+                {p_.perHit}
+                {perSecond(c.amount)}
+              </small>
+            </ResourceLine>
+          ))}
+        </Section>
       )}
 
       {b.effectText && <p className={styles.effect}>{content.effect(b.id)}</p>}

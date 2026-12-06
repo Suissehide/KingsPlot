@@ -107,6 +107,14 @@ export const preview = {
   produces: 'Produit',
   consumes: 'Consomme',
   perHit: 'par frappe',
+  heal: 'Soin',
+  maxHp: 'PV max',
+  accuracyHint: (vigilance: string, smoke: string) =>
+    `Chance de toucher : +${vigilance} par Vigilance, −${smoke} par Fumée.`,
+  critHint: (multiplier: string) => `Chance qu'une frappe fasse ×${multiplier} dégâts.`,
+  production: 'Production',
+  consumption: 'Consommation',
+  perSecond: 'par seconde',
   plot: 'Parcelle',
   cells: (n: number) => `${n} case${n > 1 ? 's' : ''}`,
   plotNote:

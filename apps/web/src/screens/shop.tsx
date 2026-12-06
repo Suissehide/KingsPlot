@@ -20,7 +20,15 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { nextRotation } from '@/game/board'
 import { BuildingModel } from '@/game/building-model'
 import { BuildingPreview, PlotPreview } from '@/game/building-preview'
-import { caravanStill, MerchantWagon, Road, ShapeLoad, Wagon } from '@/game/caravan'
+import {
+  caravanLeaving,
+  caravanStill,
+  leaveDuration,
+  MerchantWagon,
+  Road,
+  ShapeLoad,
+  Wagon,
+} from '@/game/caravan'
 import { buildingById, plotColor, plotDef, relicDef } from '@/game/catalog'
 import { CityStats } from '@/game/city-stats'
 import { type BoardPreview, boardIndex, RunBoard } from '@/game/run-board'
@@ -409,6 +417,27 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const preview = computePreview()
 
   const reroll = rerollCost(RUN_RULES, run.rerolls, run.relics)
+
+  // Nouvelle caravane : l'ancien convoi (marchand compris) repart vers la droite, puis la
+  // relance a lieu et le nouveau convoi arrive par la gauche.
+  const [leaving, setLeaving] = useState(false)
+  const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(leaveTimer.current), [])
+  const newCaravan = () => {
+    if (leaving) return
+    if (options.reducedMotion || run.seals < reroll) {
+      store().reroll()
+      return
+    }
+    release()
+    setHovered(undefined)
+    setPendingSell(null)
+    setLeaving(true)
+    leaveTimer.current = setTimeout(() => {
+      store().reroll()
+      setLeaving(false)
+    }, leaveDuration(run.shop.length))
+  }
   const earned = roundIncome(run, ctx)
   const maxLives = RUN_RULES.lives + (meta.bonuses.lives ?? 0)
   // L'adversaire ne dépend que de la graine et de la manche : inutile de le régénérer à chaque action
@@ -604,14 +633,20 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
 
       <section className={styles.caravan} aria-label={s_.caravan}>
         <Road />
-        <div className={cx(styles.wagons, options.reducedMotion && caravanStill)}>
+        <div
+          className={cx(
+            styles.wagons,
+            options.reducedMotion && caravanStill,
+            leaving && caravanLeaving,
+          )}
+        >
           {run.shop.map((offer, i) => (
             <Wagon
               // Nouvelle clé à chaque caravane (manche ou relance) : les chariots rejouent leur arrivée
               // biome-ignore lint/suspicious/noArrayIndexKey: un chariot est un emplacement fixe de la caravane
               key={`${run.round}-${run.rerolls}-${i}`}
               index={i}
-              order={run.shop.length - 1 - i}
+              order={run.shop.length - i}
               building={offer.kind === 'building' ? buildingById(offer.id) : undefined}
               plot={offer.kind === 'plot' ? plotDef(offer.id) : undefined}
               price={offer.price}
@@ -625,7 +660,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               onPin={() => store().togglePin(i)}
             />
           ))}
-          <MerchantWagon active={merchantActive}>
+          <MerchantWagon key={`${run.round}-${run.rerolls}`} active={merchantActive}>
             {merchantActive && heldValue !== undefined && !pendingSell && (
               <span className={styles.dropChip}>
                 {s_.sell} <SealCoin value={`+${heldValue}`} size={30} />
@@ -651,7 +686,13 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       </section>
 
       <footer className={styles.footer}>
-        <PlateButton intent="reroll" icon="reroll" cost={reroll} onClick={() => store().reroll()}>
+        <PlateButton
+          intent="reroll"
+          icon="reroll"
+          cost={reroll}
+          disabled={leaving}
+          onClick={newCaravan}
+        >
           {s_.reroll}
         </PlateButton>
         <RibbonButton icon="sword" onClick={() => store().fight()}>
