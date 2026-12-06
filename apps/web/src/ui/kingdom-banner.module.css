@@ -1,0 +1,151 @@
+/* KingdomBanner : bannière suspendue de l'écran Choix du royaume (spécification de l'écran). */
+
+.banner {
+  --gold: var(--kp-color-ui-brass-light);
+  --cloth-dark: color-mix(in srgb, var(--cloth) 78%, black);
+  --name: #f6e7c4;
+  display: block;
+  width: 100%;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 8px 10px rgb(20 12 4 / 0.35));
+  transition: transform 120ms ease-out;
+}
+
+.banner:hover {
+  transform: translateY(6px);
+}
+
+.banner:focus-visible {
+  outline: 2px solid var(--kp-color-ui-brass-light);
+  outline-offset: 2px;
+}
+
+.selected,
+.selected:hover {
+  transform: translateY(14px);
+}
+
+.locked {
+  --cloth: var(--kp-color-banner-locked-cloth);
+  --gold: var(--kp-color-banner-locked-embroidery);
+  --name: var(--kp-color-banner-locked-name);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.loops {
+  stroke: var(--cloth-dark);
+}
+
+.inkStroke {
+  stroke: var(--kp-color-ui-ink);
+  fill: none;
+}
+
+.ink {
+  fill: var(--kp-color-ui-ink);
+}
+
+.outline {
+  fill: none;
+  stroke: var(--kp-color-ui-brass);
+}
+
+.cloth {
+  fill: var(--cloth);
+  stroke: var(--kp-color-ui-ink);
+}
+
+.dark {
+  fill: var(--cloth-dark);
+}
+
+.gold {
+  fill: var(--gold);
+  stroke: var(--kp-color-ui-ink);
+}
+
+.goldStroke {
+  stroke: var(--gold);
+  fill: none;
+}
+
+.goldLine {
+  fill: none;
+  stroke: var(--gold);
+}
+
+.medallion {
+  fill: var(--cloth-dark);
+  stroke: var(--gold);
+}
+
+.glyph {
+  fill: var(--gold);
+  stroke: var(--kp-color-ui-ink);
+}
+
+.locked .emblem {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.padlock {
+  fill: none;
+  stroke: #f1e2b8;
+}
+
+.name {
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 29px;
+  letter-spacing: 2px;
+  fill: var(--name);
+}
+
+.costPlate {
+  fill: var(--kp-color-ui-ink);
+  opacity: 0.7;
+}
+
+.star {
+  fill: #f2b53c;
+  stroke: var(--kp-color-ui-ink);
+}
+
+.cost {
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 22px;
+  fill: #f1e2b8;
+}
+
+.rod {
+  fill: #6e4426;
+  stroke: var(--kp-color-ui-ink);
+}
+
+.checkDisc {
+  fill: var(--kp-color-action-buy);
+  stroke: var(--kp-color-ui-ink);
+}
+
+.checkMark {
+  fill: none;
+  stroke: #f6e7c4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    transition: none;
+  }
+}

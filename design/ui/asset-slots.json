@@ -407,6 +407,32 @@
       "final": "assets/icons/factions/necropolis.svg"
     }
   ],
+  "factionEmblems": [
+    {
+      "id": "crown",
+      "placeholder": "glyphe vectoriel or de KingdomBanner (couronne)",
+      "final": "icons/factions/crown.png",
+      "note": "512 × 512, détourée, style des icônes de reliques ; servie par le bucket ; niveaux de gris à 35 % pour un royaume verrouillé"
+    },
+    {
+      "id": "dwarves",
+      "placeholder": "glyphe vectoriel or de KingdomBanner (montagne)",
+      "final": "icons/factions/dwarves.png",
+      "note": "512 × 512, détourée, style des icônes de reliques ; servie par le bucket ; niveaux de gris à 35 % pour un royaume verrouillé"
+    },
+    {
+      "id": "elves",
+      "placeholder": "glyphe vectoriel or de KingdomBanner (feuille)",
+      "final": "icons/factions/elves.png",
+      "note": "512 × 512, détourée, style des icônes de reliques ; servie par le bucket ; niveaux de gris à 35 % pour un royaume verrouillé"
+    },
+    {
+      "id": "necropolis",
+      "placeholder": "glyphe vectoriel or de KingdomBanner (crâne)",
+      "final": "icons/factions/necropolis.png",
+      "note": "512 × 512, détourée, style des icônes de reliques ; servie par le bucket ; niveaux de gris à 35 % pour un royaume verrouillé"
+    }
+  ],
   "relicIcons": {
     "final": "assets/icons/relics/<slug>.png (512², détouré, cf. docs/ASSETS.md)",
     "placeholders": [
