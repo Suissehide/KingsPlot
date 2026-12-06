@@ -32,7 +32,7 @@
   {
     "id": "B02",
     "name": "Windmill",
-    "effectText": "Fermes adjacentes : production +50 %.",
+    "effectText": "Produit de la nourriture ; Fermes adjacentes : production +50 %.",
     "price": 3,
     "costs": [],
     "shape": "1x1",
@@ -42,7 +42,7 @@
       "food",
       "economy"
     ],
-    "trigger": "passive",
+    "trigger": "production",
     "cooldown": null,
     "damageMin": null,
     "damageMax": null,
@@ -51,8 +51,13 @@
     "heal": null,
     "armor": null,
     "maxHp": null,
-    "production": [],
-    "productionText": null,
+    "production": [
+      {
+        "resource": "food",
+        "perSecond": 0.2
+      }
+    ],
+    "productionText": "+0,2 Nourriture/s",
     "unlock": "start"
   },
   {
@@ -84,7 +89,7 @@
     "id": "B04",
     "name": "Well",
     "effectText": "Soigne 3 PV.",
-    "price": 2,
+    "price": 3,
     "costs": [],
     "shape": "1x1",
     "rarity": "common",
@@ -109,7 +114,7 @@
     "id": "B05",
     "name": "Mine",
     "effectText": "+0,2 Pierre/s de plus si sur un bord.",
-    "price": 3,
+    "price": 4,
     "costs": [],
     "shape": "1x1",
     "rarity": "common",
@@ -160,8 +165,13 @@
     "heal": null,
     "armor": null,
     "maxHp": null,
-    "production": [],
-    "productionText": "+0,2 Nourriture/s par Ferme adjacente",
+    "production": [
+      {
+        "resource": "food",
+        "perSecond": 0.3
+      }
+    ],
+    "productionText": "+0,3 Nourriture/s",
     "unlock": "start"
   },
   {
@@ -185,15 +195,20 @@
     "critChance": null,
     "heal": null,
     "armor": null,
-    "maxHp": null,
-    "production": [],
-    "productionText": "jusqu'à +0,4 Or/s",
+    "maxHp": 8,
+    "production": [
+      {
+        "resource": "gold",
+        "perSecond": 0.3
+      }
+    ],
+    "productionText": "+0,3 Or/s",
     "unlock": "start"
   },
   {
     "id": "B08",
     "name": "Tavern",
-    "effectText": "Début de combat : +2 Moral aux Militaires dans un rayon de 2.",
+    "effectText": "Soigne 3 PV ; début de combat : +2 Moral aux Militaires dans un rayon de 2.",
     "price": 5,
     "costs": [],
     "shape": "2x1",
@@ -203,13 +218,13 @@
       "commerce",
       "housing"
     ],
-    "trigger": "combatStart",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 5,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
-    "heal": null,
+    "heal": 3,
     "armor": null,
     "maxHp": null,
     "production": [],
@@ -219,7 +234,7 @@
   {
     "id": "B09",
     "name": "Treasury",
-    "effectText": "Stock max d'Or +20 ; toutes les 5 s : +10 % de l'Or stocké.",
+    "effectText": "Stock max d'Or +20 ; toutes les 5 s : +1 Or et +10 % de l'Or stocké.",
     "price": 9,
     "costs": [],
     "shape": "1x1",
@@ -305,7 +320,7 @@
   {
     "id": "B12",
     "name": "Blacksmith",
-    "effectText": "Militaires adjacents : +2 dégâts.",
+    "effectText": "Forge : +2 Armure ; Militaires adjacents : +2 dégâts.",
     "price": 4,
     "costs": [],
     "shape": "1x1",
@@ -314,14 +329,14 @@
     "tags": [
       "military"
     ],
-    "trigger": "passive",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 4,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
     "heal": null,
-    "armor": null,
+    "armor": 2,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -330,21 +345,26 @@
   {
     "id": "B13",
     "name": "Watchtower",
-    "effectText": "Tours de la même colonne : +10 % de précision et −10 % de cooldown.",
-    "price": 2,
-    "costs": [],
+    "effectText": "Attaque ; Tours de la même colonne : +10 % de précision et −10 % de cooldown.",
+    "price": 3,
+    "costs": [
+      {
+        "resource": "food",
+        "amount": 1
+      }
+    ],
     "shape": "1x1",
     "rarity": "common",
     "faction": "neutral",
     "tags": [
       "defense"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 2.5,
+    "damageMin": 2,
+    "damageMax": 4,
+    "accuracy": 0.9,
+    "critChance": 0.1,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -355,21 +375,26 @@
   {
     "id": "B14",
     "name": "Stable",
-    "effectText": "Militaires adjacents : −15 % de cooldown.",
+    "effectText": "Charge de cavalerie ; Militaires adjacents : −15 % de cooldown.",
     "price": 5,
-    "costs": [],
+    "costs": [
+      {
+        "resource": "food",
+        "amount": 1
+      }
+    ],
     "shape": "2x1",
     "rarity": "rare",
     "faction": "neutral",
     "tags": [
       "military"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 3,
+    "damageMin": 4,
+    "damageMax": 6,
+    "accuracy": 0.85,
+    "critChance": 0.1,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -446,7 +471,7 @@
     "costs": [
       {
         "resource": "wood",
-        "amount": 2
+        "amount": 1
       },
       {
         "resource": "gold",
@@ -461,7 +486,7 @@
       "siege"
     ],
     "trigger": "active",
-    "cooldown": 5,
+    "cooldown": 4.5,
     "damageMin": 12,
     "damageMax": 18,
     "accuracy": 0.75,
@@ -476,7 +501,7 @@
   {
     "id": "B18",
     "name": "Rampart",
-    "effectText": "Début de combat : +8 Armure ; +4 si entièrement sur un bord.",
+    "effectText": "Début de combat : +18 Armure ; +4 si entièrement sur un bord.",
     "price": 3,
     "costs": [],
     "shape": "3x1",
@@ -492,7 +517,7 @@
     "accuracy": null,
     "critChance": null,
     "heal": null,
-    "armor": 8,
+    "armor": 18,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -526,8 +551,8 @@
   {
     "id": "B20",
     "name": "Gatehouse",
-    "effectText": "+4 Armure ; inactive si non adjacente à un Rempart.",
-    "price": 5,
+    "effectText": "+3 Armure ; +2 de plus si adjacente à un Rempart.",
+    "price": 4,
     "costs": [
       {
         "resource": "stone",
@@ -547,7 +572,7 @@
     "accuracy": null,
     "critChance": null,
     "heal": null,
-    "armor": 4,
+    "armor": 3,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -612,7 +637,7 @@
   {
     "id": "B23",
     "name": "Infirmary",
-    "effectText": "Soins reçus +25 % ; Peste ennemie −50 %.",
+    "effectText": "Soigne 3 PV ; soins reçus +25 % ; Peste ennemie −50 %.",
     "price": 5,
     "costs": [],
     "shape": "2x1",
@@ -622,13 +647,13 @@
       "holy",
       "housing"
     ],
-    "trigger": "passive",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 5,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
-    "heal": null,
+    "heal": 3,
     "armor": null,
     "maxHp": null,
     "production": [],
@@ -638,7 +663,7 @@
   {
     "id": "B24",
     "name": "Reliquary",
-    "effectText": "Début de combat : +1 Moral par bâtiment Sacré de la grille.",
+    "effectText": "Soigne 2 PV ; début de combat : +1 Moral par bâtiment Sacré de la grille.",
     "price": 6,
     "costs": [],
     "shape": "1x1",
@@ -647,13 +672,13 @@
     "tags": [
       "holy"
     ],
-    "trigger": "combatStart",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 4,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
-    "heal": null,
+    "heal": 2,
     "armor": null,
     "maxHp": null,
     "production": [],
@@ -663,12 +688,12 @@
   {
     "id": "B25",
     "name": "Cathedral",
-    "effectText": "Soigne 8 PV et retire 1 statut négatif ; Sacrés adjacents −20 % de cooldown.",
+    "effectText": "Soigne 10 PV et retire 1 statut négatif ; Sacrés adjacents −20 % de cooldown.",
     "price": 10,
     "costs": [
       {
         "resource": "gold",
-        "amount": 2
+        "amount": 1
       },
       {
         "resource": "food",
@@ -682,12 +707,12 @@
       "holy"
     ],
     "trigger": "active",
-    "cooldown": 6,
+    "cooldown": 5,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
-    "heal": 8,
+    "heal": 10,
     "armor": null,
     "maxHp": null,
     "production": [],
@@ -701,7 +726,7 @@
     "price": 5,
     "costs": [
       {
-        "resource": "gold",
+        "resource": "food",
         "amount": 1
       }
     ],
@@ -712,7 +737,7 @@
       "arcane"
     ],
     "trigger": "active",
-    "cooldown": 5,
+    "cooldown": 4,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
@@ -727,21 +752,26 @@
   {
     "id": "B27",
     "name": "Library",
-    "effectText": "Arcanes dans un rayon de 1 : −20 % de cooldown.",
+    "effectText": "Dégâts magiques ; Arcanes dans un rayon de 1 : −20 % de cooldown.",
     "price": 5,
-    "costs": [],
+    "costs": [
+      {
+        "resource": "gold",
+        "amount": 1
+      }
+    ],
     "shape": "2x1",
     "rarity": "rare",
     "faction": "neutral",
     "tags": [
       "arcane"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 3.5,
+    "damageMin": 3,
+    "damageMax": 5,
+    "accuracy": 1,
+    "critChance": 0,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -783,8 +813,8 @@
   {
     "id": "B29",
     "name": "Obelisk",
-    "effectText": "Double l'effet passif du bâtiment situé juste au-dessus.",
-    "price": 8,
+    "effectText": "Début de combat : +8 Armure ; double l'effet passif du bâtiment situé juste au-dessus.",
+    "price": 7,
     "costs": [],
     "shape": "1x1",
     "rarity": "epic",
@@ -792,14 +822,14 @@
     "tags": [
       "arcane"
     ],
-    "trigger": "passive",
+    "trigger": "combatStart",
     "cooldown": null,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
     "heal": null,
-    "armor": null,
+    "armor": 8,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -808,15 +838,11 @@
   {
     "id": "B30",
     "name": "Rune Circle",
-    "effectText": "Déclenche immédiatement tous les bâtiments adjacents.",
+    "effectText": "Dégâts magiques ; déclenche immédiatement tous les bâtiments adjacents.",
     "price": 12,
     "costs": [
       {
         "resource": "gold",
-        "amount": 4
-      },
-      {
-        "resource": "stone",
         "amount": 2
       }
     ],
@@ -827,11 +853,11 @@
       "arcane"
     ],
     "trigger": "active",
-    "cooldown": 8,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "cooldown": 6,
+    "damageMin": 8,
+    "damageMax": 12,
+    "accuracy": 1,
+    "critChance": 0,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -903,7 +929,7 @@
   {
     "id": "B33",
     "name": "Dovecote",
-    "effectText": "Tours dans un rayon de 2 : +5 % de critique.",
+    "effectText": "Début de combat : +2 Vigilance ; Tours dans un rayon de 2 : +5 % de critique.",
     "price": 3,
     "costs": [],
     "shape": "1x1",
@@ -912,7 +938,7 @@
     "tags": [
       "housing"
     ],
-    "trigger": "passive",
+    "trigger": "combatStart",
     "cooldown": null,
     "damageMin": null,
     "damageMax": null,
@@ -928,8 +954,8 @@
   {
     "id": "B34",
     "name": "Belfry",
-    "effectText": "Début de combat : +2 Moral global, +1 par Chapelle de la grille.",
-    "price": 6,
+    "effectText": "Début de combat : +3 Moral global, +1 par Chapelle de la grille ; +6 PV max.",
+    "price": 5,
     "costs": [],
     "shape": "1x1",
     "rarity": "rare",
@@ -946,7 +972,7 @@
     "critChance": null,
     "heal": null,
     "armor": null,
-    "maxHp": null,
+    "maxHp": 6,
     "production": [],
     "productionText": null,
     "unlock": "start"
@@ -954,21 +980,26 @@
   {
     "id": "B35",
     "name": "Training Grounds",
-    "effectText": "Militaires dans un rayon de 1 : +10 % de précision et +15 % de dégâts.",
+    "effectText": "Recrues : attaque ; Militaires dans un rayon de 1 : +10 % de précision et +15 % de dégâts.",
     "price": 6,
-    "costs": [],
+    "costs": [
+      {
+        "resource": "food",
+        "amount": 1
+      }
+    ],
     "shape": "2x2",
     "rarity": "rare",
     "faction": "neutral",
     "tags": [
       "military"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 3,
+    "damageMin": 4,
+    "damageMax": 6,
+    "accuracy": 0.85,
+    "critChance": 0.1,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -985,10 +1016,6 @@
       {
         "resource": "food",
         "amount": 2
-      },
-      {
-        "resource": "wood",
-        "amount": 1
       }
     ],
     "shape": "3x1",
@@ -1013,7 +1040,7 @@
   {
     "id": "B37",
     "name": "Observatory",
-    "effectText": "Dégâts magiques +25 % ; vos attaques ignorent la Fumée.",
+    "effectText": "Début de combat : +3 Vigilance ; dégâts magiques +25 % ; vos attaques ignorent la Fumée.",
     "price": 8,
     "costs": [],
     "shape": "1x1",
@@ -1022,7 +1049,7 @@
     "tags": [
       "arcane"
     ],
-    "trigger": "passive",
+    "trigger": "combatStart",
     "cooldown": null,
     "damageMin": null,
     "damageMax": null,
@@ -1088,21 +1115,26 @@
   {
     "id": "B40",
     "name": "Siege Workshop",
-    "effectText": "Bâtiments Siège adjacents : +50 % de dégâts.",
+    "effectText": "Engins de siège : attaque ; bâtiments Siège adjacents : +50 % de dégâts.",
     "price": 9,
-    "costs": [],
+    "costs": [
+      {
+        "resource": "wood",
+        "amount": 1
+      }
+    ],
     "shape": "2x2",
     "rarity": "epic",
     "faction": "neutral",
     "tags": [
       "siege"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 5,
+    "damageMin": 9,
+    "damageMax": 13,
+    "accuracy": 0.8,
+    "critChance": 0.05,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -1131,8 +1163,13 @@
     "heal": null,
     "armor": null,
     "maxHp": null,
-    "production": [],
-    "productionText": "jusqu'à +0,5 Or/s",
+    "production": [
+      {
+        "resource": "gold",
+        "perSecond": 0.2
+      }
+    ],
+    "productionText": "+0,2 Or/s",
     "unlock": "renown"
   },
   {
@@ -1233,7 +1270,7 @@
   {
     "id": "B45",
     "name": "Herald's Stand",
-    "effectText": "Début de combat : +2 Moral aux Militaires de la même ligne.",
+    "effectText": "Toutes les 4 s : +1 Moral global ; début de combat : +2 Moral aux Militaires de la même ligne.",
     "price": 3,
     "costs": [],
     "shape": "1x1",
@@ -1242,8 +1279,8 @@
     "tags": [
       "housing"
     ],
-    "trigger": "combatStart",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 4,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
@@ -1319,14 +1356,9 @@
   {
     "id": "B48",
     "name": "Courthouse",
-    "effectText": "Toutes les 6 s : retire 1 statut négatif.",
+    "effectText": "Toutes les 6 s : +2 Armure et retire 1 statut négatif.",
     "price": 4,
-    "costs": [
-      {
-        "resource": "gold",
-        "amount": 1
-      }
-    ],
+    "costs": [],
     "shape": "1x1",
     "rarity": "rare",
     "faction": "crown",
@@ -1340,7 +1372,7 @@
     "accuracy": null,
     "critChance": null,
     "heal": null,
-    "armor": null,
+    "armor": 2,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -1375,7 +1407,7 @@
   {
     "id": "B50",
     "name": "Mine Gallery",
-    "effectText": "Inactive hors de la rangée du bas.",
+    "effectText": "+0,2 Or/s et +0,2 Pierre/s de plus sur la rangée du bas.",
     "price": 4,
     "costs": [],
     "shape": "3x1",
@@ -1400,16 +1432,16 @@
       },
       {
         "resource": "stone",
-        "perSecond": 0.4
+        "perSecond": 0.2
       }
     ],
-    "productionText": "+0,2 Or/s, +0,4 Pierre/s",
+    "productionText": "+0,2 Or/s, +0,2 Pierre/s",
     "unlock": "kingdom"
   },
   {
     "id": "B51",
     "name": "Great Forge",
-    "effectText": "Militaires dans un rayon de 1 : +3 dégâts, +1 par Mine adjacente.",
+    "effectText": "Toutes les 5 s : +5 Armure ; Militaires dans un rayon de 1 : +3 dégâts, +1 par Mine adjacente.",
     "price": 8,
     "costs": [],
     "shape": "2x2",
@@ -1418,14 +1450,14 @@
     "tags": [
       "military"
     ],
-    "trigger": "passive",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 5,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
     "heal": null,
-    "armor": null,
+    "armor": 5,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -1450,7 +1482,7 @@
       "arcane"
     ],
     "trigger": "active",
-    "cooldown": 5,
+    "cooldown": 6,
     "damageMin": 15,
     "damageMax": 21,
     "accuracy": 0.8,
@@ -1465,7 +1497,7 @@
   {
     "id": "B53",
     "name": "Dwarven Brewery",
-    "effectText": "Début de combat : +1 Moral aux Militaires adjacents.",
+    "effectText": "Soigne 3 PV ; début de combat : +1 Moral aux Militaires adjacents.",
     "price": 4,
     "costs": [],
     "shape": "1x1",
@@ -1475,22 +1507,17 @@
       "food",
       "housing"
     ],
-    "trigger": "production",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 5,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
-    "heal": null,
+    "heal": 3,
     "armor": null,
     "maxHp": null,
-    "production": [
-      {
-        "resource": "food",
-        "perSecond": 0.4
-      }
-    ],
-    "productionText": "+0,4 Nourriture/s",
+    "production": [],
+    "productionText": null,
     "unlock": "kingdom"
   },
   {
@@ -1527,12 +1554,12 @@
   {
     "id": "B55",
     "name": "Foundry",
-    "effectText": "Toutes les 3 s : convertit 2 Pierre en 3 Or.",
+    "effectText": "Toutes les 3 s : convertit 1 Pierre en 3 Or.",
     "price": 5,
     "costs": [
       {
         "resource": "stone",
-        "amount": 2
+        "amount": 1
       }
     ],
     "shape": "2x1",
@@ -1557,8 +1584,8 @@
   {
     "id": "B56",
     "name": "Rune Wall",
-    "effectText": "Début de combat : +12 Armure ; l'Armure bloque aussi les dégâts magiques.",
-    "price": 7,
+    "effectText": "Début de combat : +20 Armure ; l'Armure bloque aussi les dégâts magiques.",
+    "price": 6,
     "costs": [],
     "shape": "3x1",
     "rarity": "rare",
@@ -1574,7 +1601,7 @@
     "accuracy": null,
     "critChance": null,
     "heal": null,
-    "armor": 12,
+    "armor": 20,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -1651,8 +1678,8 @@
     ],
     "trigger": "active",
     "cooldown": 1.5,
-    "damageMin": 2,
-    "damageMax": 4,
+    "damageMin": 3,
+    "damageMax": 5,
     "accuracy": 0.95,
     "critChance": 0.25,
     "heal": null,
@@ -1722,21 +1749,26 @@
   {
     "id": "B62",
     "name": "Bowyer",
-    "effectText": "Postes de rôdeurs adjacents : −20 % de cooldown.",
+    "effectText": "Attaque ; Postes de rôdeurs adjacents : −20 % de cooldown.",
     "price": 4,
-    "costs": [],
+    "costs": [
+      {
+        "resource": "food",
+        "amount": 1
+      }
+    ],
     "shape": "1x1",
     "rarity": "common",
     "faction": "elves",
     "tags": [
       "military"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 2.5,
+    "damageMin": 2,
+    "damageMax": 4,
+    "accuracy": 0.9,
+    "critChance": 0.15,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -1747,7 +1779,7 @@
   {
     "id": "B63",
     "name": "Spirit Sanctuary",
-    "effectText": "Début de combat : +2 PV max par case de Bosquet de la grille.",
+    "effectText": "Soigne 4 PV ; +15 PV max ; début de combat : +2 PV max par case de Bosquet de la grille.",
     "price": 13,
     "costs": [],
     "shape": "2x2",
@@ -1757,15 +1789,15 @@
       "nature",
       "holy"
     ],
-    "trigger": "combatStart",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 5,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
-    "heal": null,
+    "heal": 4,
     "armor": null,
-    "maxHp": null,
+    "maxHp": 15,
     "production": [],
     "productionText": null,
     "unlock": "kingdom"
@@ -1889,7 +1921,7 @@
   {
     "id": "B68",
     "name": "Blood Altar",
-    "effectText": "Sacrifie 3 PV : le prochain Militaire adjacent inflige +6 dégâts.",
+    "effectText": "Sacrifie 2 PV : applique 1 Peste ; le prochain Militaire adjacent inflige +8 dégâts.",
     "price": 5,
     "costs": [],
     "shape": "1x1",
@@ -1916,12 +1948,7 @@
     "name": "Crypt",
     "effectText": "Toutes les 6 s : +6 Armure, +1 par Cimetière de la grille.",
     "price": 8,
-    "costs": [
-      {
-        "resource": "stone",
-        "amount": 2
-      }
-    ],
+    "costs": [],
     "shape": "2x2",
     "rarity": "epic",
     "faction": "necropolis",
@@ -1977,7 +2004,7 @@
     "id": "B71",
     "name": "Lumber Camp",
     "effectText": "+0,1 Bois/s de plus par Bosquet ou parcelle Woodland adjacente.",
-    "price": 2,
+    "price": 4,
     "costs": [],
     "shape": "1x1",
     "rarity": "common",
@@ -2063,7 +2090,7 @@
     "id": "B74",
     "name": "Militia Post",
     "effectText": "Attaque de base ; +1 dégât par Maison adjacente.",
-    "price": 2,
+    "price": 3,
     "costs": [
       {
         "resource": "food",
@@ -2123,21 +2150,26 @@
   {
     "id": "B76",
     "name": "Fletcher",
-    "effectText": "Tours adjacentes : +10 % de critique.",
+    "effectText": "Attaque ; Tours adjacentes : +10 % de critique.",
     "price": 3,
-    "costs": [],
+    "costs": [
+      {
+        "resource": "food",
+        "amount": 1
+      }
+    ],
     "shape": "1x1",
     "rarity": "common",
     "faction": "neutral",
     "tags": [
       "military"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 2.5,
+    "damageMin": 2,
+    "damageMax": 4,
+    "accuracy": 0.9,
+    "critChance": 0.15,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -2208,7 +2240,7 @@
     "costs": [
       {
         "resource": "wood",
-        "amount": 3
+        "amount": 2
       },
       {
         "resource": "stone",
@@ -2223,9 +2255,9 @@
       "siege"
     ],
     "trigger": "active",
-    "cooldown": 7,
-    "damageMin": 25,
-    "damageMax": 35,
+    "cooldown": 6,
+    "damageMin": 28,
+    "damageMax": 38,
     "accuracy": 0.7,
     "critChance": 0,
     "heal": null,
@@ -2238,21 +2270,26 @@
   {
     "id": "B80",
     "name": "Archery Range",
-    "effectText": "Quand un Militaire adjacent rate : sa prochaine attaque gagne +20 % de précision.",
-    "price": 4,
-    "costs": [],
+    "effectText": "Attaque ; quand un Militaire adjacent rate : sa prochaine attaque gagne +20 % de précision.",
+    "price": 5,
+    "costs": [
+      {
+        "resource": "food",
+        "amount": 1
+      }
+    ],
     "shape": "2x1",
     "rarity": "rare",
     "faction": "neutral",
     "tags": [
       "military"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 2.5,
+    "damageMin": 3,
+    "damageMax": 5,
+    "accuracy": 0.95,
+    "critChance": 0.1,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -2263,9 +2300,14 @@
   {
     "id": "B81",
     "name": "Assassins' Guild",
-    "effectText": "Les critiques des Militaires adjacents infligent ×2,5 au lieu de ×2.",
+    "effectText": "Attaque ; les critiques des Militaires adjacents infligent ×2,5 au lieu de ×2.",
     "price": 9,
-    "costs": [],
+    "costs": [
+      {
+        "resource": "gold",
+        "amount": 1
+      }
+    ],
     "shape": "2x1",
     "rarity": "epic",
     "faction": "neutral",
@@ -2273,12 +2315,12 @@
       "military",
       "dark"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 3,
+    "damageMin": 5,
+    "damageMax": 8,
+    "accuracy": 0.9,
+    "critChance": 0.3,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -2363,9 +2405,9 @@
       "military"
     ],
     "trigger": "active",
-    "cooldown": 2.5,
-    "damageMin": 3,
-    "damageMax": 5,
+    "cooldown": 2.2,
+    "damageMin": 4,
+    "damageMax": 6,
     "accuracy": 0.75,
     "critChance": 0.05,
     "heal": null,
@@ -2477,7 +2519,7 @@
   {
     "id": "B88",
     "name": "Treehouse",
-    "effectText": "+0,15 Bois/s par Bosquet adjacent (max 3).",
+    "effectText": "+0,15 Bois/s de plus par Bosquet adjacent (max 3).",
     "price": 3,
     "costs": [],
     "shape": "1x1",
@@ -2496,8 +2538,13 @@
     "heal": null,
     "armor": null,
     "maxHp": null,
-    "production": [],
-    "productionText": "jusqu'à +0,45 Bois/s",
+    "production": [
+      {
+        "resource": "wood",
+        "perSecond": 0.15
+      }
+    ],
+    "productionText": "+0,15 Bois/s",
     "unlock": "kingdom"
   },
   {
@@ -2505,7 +2552,12 @@
     "name": "Sentinel Tree",
     "effectText": "Précision 100 % si adjacent à un Bosquet ; +1 Vigilance à chaque frappe.",
     "price": 3,
-    "costs": [],
+    "costs": [
+      {
+        "resource": "food",
+        "amount": 1
+      }
+    ],
     "shape": "1x1",
     "rarity": "common",
     "faction": "elves",
@@ -2514,7 +2566,7 @@
       "nature"
     ],
     "trigger": "active",
-    "cooldown": 2,
+    "cooldown": 2.5,
     "damageMin": 2,
     "damageMax": 3,
     "accuracy": 0.9,
@@ -2529,7 +2581,7 @@
   {
     "id": "B90",
     "name": "Bone Quarry",
-    "effectText": "+0,15 Pierre/s par Cimetière de la grille (max 3).",
+    "effectText": "+0,15 Pierre/s de plus par Cimetière de la grille (max 3).",
     "price": 3,
     "costs": [],
     "shape": "1x1",
@@ -2548,8 +2600,13 @@
     "heal": null,
     "armor": null,
     "maxHp": null,
-    "production": [],
-    "productionText": "jusqu'à +0,45 Pierre/s",
+    "production": [
+      {
+        "resource": "stone",
+        "perSecond": 0.15
+      }
+    ],
+    "productionText": "+0,15 Pierre/s",
     "unlock": "kingdom"
   },
   {
@@ -2617,7 +2674,7 @@
   {
     "id": "B93",
     "name": "Royal Arsenal",
-    "effectText": "Militaires Couronne de la grille : +10 % de précision ; stock max de Bois +10.",
+    "effectText": "+4 Armure ; Militaires Couronne de la grille : +10 % de précision ; stock max de Bois +10.",
     "price": 6,
     "costs": [],
     "shape": "2x2",
@@ -2626,14 +2683,14 @@
     "tags": [
       "military"
     ],
-    "trigger": "passive",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 5,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
     "heal": null,
-    "armor": null,
+    "armor": 4,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -2677,7 +2734,7 @@
   {
     "id": "B95",
     "name": "Ale Cellar",
-    "effectText": "Militaires Nains adjacents : −1 Nourriture par frappe (minimum 1).",
+    "effectText": "Militaires Nains adjacents : −1 Nourriture par frappe (minimum 1) ; +6 PV max.",
     "price": 3,
     "costs": [],
     "shape": "1x1",
@@ -2694,7 +2751,7 @@
     "critChance": null,
     "heal": null,
     "armor": null,
-    "maxHp": null,
+    "maxHp": 6,
     "production": [
       {
         "resource": "food",
@@ -2707,7 +2764,7 @@
   {
     "id": "B96",
     "name": "Runesmith",
-    "effectText": "Rune Battery et Thunder Cannon adjacents : +20 % de critique.",
+    "effectText": "+3 Armure ; Rune Battery et Thunder Cannon adjacents : +20 % de critique.",
     "price": 5,
     "costs": [],
     "shape": "1x1",
@@ -2717,14 +2774,14 @@
       "military",
       "arcane"
     ],
-    "trigger": "passive",
-    "cooldown": null,
+    "trigger": "active",
+    "cooldown": 5,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,
     "critChance": null,
     "heal": null,
-    "armor": null,
+    "armor": 3,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -2819,12 +2876,12 @@
   {
     "id": "B100",
     "name": "Ancient Treant",
-    "effectText": "+4 Armure à chaque frappe ; +2 dégâts par Bosquet adjacent.",
+    "effectText": "+6 Armure à chaque frappe ; +2 dégâts par Bosquet adjacent.",
     "price": 13,
     "costs": [
       {
         "resource": "wood",
-        "amount": 2
+        "amount": 1
       },
       {
         "resource": "food",
@@ -2839,13 +2896,13 @@
       "military"
     ],
     "trigger": "active",
-    "cooldown": 6,
-    "damageMin": 10,
-    "damageMax": 16,
+    "cooldown": 5,
+    "damageMin": 12,
+    "damageMax": 18,
     "accuracy": 0.9,
     "critChance": 0,
     "heal": null,
-    "armor": 4,
+    "armor": 6,
     "maxHp": null,
     "production": [],
     "productionText": null,
@@ -2889,9 +2946,14 @@
   {
     "id": "B102",
     "name": "Starlight Spire",
-    "effectText": "Arcanes et Nature dans un rayon de 1 : +15 % de critique ; leurs dégâts magiques peuvent critiquer.",
+    "effectText": "Dégâts magiques ; Arcanes et Nature dans un rayon de 1 : +15 % de critique ; leurs dégâts magiques peuvent critiquer.",
     "price": 8,
-    "costs": [],
+    "costs": [
+      {
+        "resource": "gold",
+        "amount": 1
+      }
+    ],
     "shape": "1x1",
     "rarity": "epic",
     "faction": "elves",
@@ -2899,12 +2961,12 @@
       "arcane",
       "nature"
     ],
-    "trigger": "passive",
-    "cooldown": null,
-    "damageMin": null,
-    "damageMax": null,
-    "accuracy": null,
-    "critChance": null,
+    "trigger": "active",
+    "cooldown": 4,
+    "damageMin": 4,
+    "damageMax": 6,
+    "accuracy": 1,
+    "critChance": 0,
     "heal": null,
     "armor": null,
     "maxHp": null,
@@ -2947,7 +3009,7 @@
     "id": "B104",
     "name": "Ghoul Pit",
     "effectText": "Ne mange pas ; vole 1 Nourriture à l'ennemi à chaque frappe.",
-    "price": 5,
+    "price": 6,
     "costs": [],
     "shape": "1x1",
     "rarity": "rare",
@@ -2957,7 +3019,7 @@
       "dark"
     ],
     "trigger": "active",
-    "cooldown": 2,
+    "cooldown": 5,
     "damageMin": 3,
     "damageMax": 5,
     "accuracy": 0.85,
@@ -2977,11 +3039,7 @@
     "costs": [
       {
         "resource": "gold",
-        "amount": 3
-      },
-      {
-        "resource": "stone",
-        "amount": 1
+        "amount": 2
       }
     ],
     "shape": "2x2",
@@ -2992,9 +3050,9 @@
       "dark"
     ],
     "trigger": "active",
-    "cooldown": 7,
-    "damageMin": 12,
-    "damageMax": 16,
+    "cooldown": 6,
+    "damageMin": 16,
+    "damageMax": 20,
     "accuracy": 1,
     "critChance": 0,
     "heal": null,
@@ -3063,7 +3121,7 @@
   {
     "id": "B108",
     "name": "Raiders' Camp",
-    "effectText": "Vole 2 Or à l'ennemi à chaque frappe.",
+    "effectText": "Vole 1 Or à l'ennemi à chaque frappe.",
     "price": 5,
     "costs": [
       {
@@ -3103,7 +3161,7 @@
     "tags": [
       "economy"
     ],
-    "trigger": "passive",
+    "trigger": "production",
     "cooldown": null,
     "damageMin": null,
     "damageMax": null,
@@ -3112,8 +3170,17 @@
     "heal": null,
     "armor": null,
     "maxHp": null,
-    "production": [],
-    "productionText": null,
+    "production": [
+      {
+        "resource": "food",
+        "perSecond": 0.2
+      },
+      {
+        "resource": "wood",
+        "perSecond": 0.2
+      }
+    ],
+    "productionText": "+0,2 Nourriture/s, +0,2 Bois/s",
     "unlock": "renown"
   },
   {
@@ -3191,10 +3258,6 @@
       {
         "resource": "food",
         "amount": 1
-      },
-      {
-        "resource": "gold",
-        "amount": 1
       }
     ],
     "shape": "1x1",
@@ -3220,7 +3283,7 @@
   {
     "id": "B113",
     "name": "Grand Bazaar",
-    "effectText": "Toutes les 6 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare.",
+    "effectText": "Toutes les 8 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare.",
     "price": 9,
     "costs": [],
     "shape": "2x2",
@@ -3230,7 +3293,7 @@
       "commerce"
     ],
     "trigger": "active",
-    "cooldown": 6,
+    "cooldown": 8,
     "damageMin": null,
     "damageMax": null,
     "accuracy": null,

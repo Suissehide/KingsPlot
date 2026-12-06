@@ -51,10 +51,14 @@ const of = <T extends CombatEvent['type']>(events: CombatEvent[], type: T, uid?:
   )
 
 describe('stats : conditions, échos, production', () => {
-  it('Gatehouse est inactive sans Rempart adjacent', () => {
-    expect(kingdom([at('B20', 5, 5, 0, 'g')]).actives).toEqual([])
-    const k = kingdom([at('B20', 0, 0, 0, 'g'), at('B18', 0, 1)])
-    expect(k.actives.map((a) => a.uid)).toEqual(['g'])
+  it('Gatehouse gagne 2 Armure de plus à côté d’un Rempart', () => {
+    const armor = (k: ReturnType<typeof kingdom>) =>
+      (k.actives.find((a) => a.uid === 'g')?.onTrigger ?? [])
+        .filter((a) => a.type === 'gainArmor')
+        .reduce((sum, a) => sum + (a.type === 'gainArmor' ? a.amount : 0), 0)
+    const base = defs('B20').armor ?? 0
+    expect(armor(kingdom([at('B20', 5, 5, 0, 'g')]))).toBe(base)
+    expect(armor(kingdom([at('B20', 0, 0, 0, 'g'), at('B18', 0, 1)]))).toBe(base + 2)
   })
 
   it('Obelisk répète l’aura du bâtiment juste au-dessus', () => {
@@ -65,7 +69,10 @@ describe('stats : conditions, échos, production', () => {
 
   it('Windmill augmente la production des Fermes adjacentes de 50 %', () => {
     const farm = defs('B01').production[0]?.perSecond ?? 0
-    expect(kingdom([at('B01', 0, 0), at('B02', 2, 0)]).production.food).toBe(farm * 1.5)
+    const mill = defs('B02').production[0]?.perSecond ?? 0
+    expect(kingdom([at('B01', 0, 0), at('B02', 2, 0)]).production.food).toBeCloseTo(
+      farm * 1.5 + mill,
+    )
   })
 
   it('Granary augmente le stock max de Nourriture', () => {
@@ -120,14 +127,14 @@ describe('combat : nouvelles actions', () => {
     expect(applied).toBe(Math.floor(hits.length / 2))
   })
 
-  it('Blood Altar sacrifie 3 PV puis renforce la prochaine frappe d’un Militaire adjacent', () => {
+  it('Blood Altar sacrifie 2 PV puis renforce la prochaine frappe d’un Militaire adjacent', () => {
     const r = fight([at('B68', 0, 0, 0, 'altar'), at('B11', 1, 0, 0, 'bar'), at('B01', 0, 1)], [], {
       rules: RICH,
     })
     const sacrifice = of(r.events, 'sacrifice', 'altar')[0]
-    expect(sacrifice?.amount).toBe(3)
+    expect(sacrifice?.amount).toBe(2)
     const empowered = of(r.events, 'hit', 'bar').find((h) => h.tick > (sacrifice?.tick ?? 0))
-    expect(empowered?.damage).toBeGreaterThanOrEqual((defs('B11').damageMin ?? 0) + 6)
+    expect(empowered?.damage).toBeGreaterThanOrEqual((defs('B11').damageMin ?? 0) + 8)
   })
 
   it('Rune Circle déclenche immédiatement les bâtiments adjacents', () => {

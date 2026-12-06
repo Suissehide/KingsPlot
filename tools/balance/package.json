@@ -1,0 +1,18 @@
+{
+  "name": "@kingsplot/balance",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulateur headless d'équilibrage de KingsPlot (valeur marginale des bâtiments, factions)",
+  "scripts": {
+    "balance": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/balance.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@kingsplot/data": "workspace:*",
+    "@kingsplot/engine": "workspace:*",
+    "@types/node": "^22.19.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  }
+}

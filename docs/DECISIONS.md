@@ -20,6 +20,7 @@ Format : ID · décision · raison · statut (✅ actée, 🟡 proposée, à con
 | G-12 | Fusion de doublons (niveaux 2 et 3) en plus des évolutions par recette ; les multiplicateurs par niveau sont fixés par la session équilibrage | donne de la valeur à la réserve et des choix en boutique ; garde les Communs utiles en fin de run | ✅ |
 | G-13 | Solo d'abord (adversaires générés), asynchrone ensuite (ghosts), 1v1 en direct plus tard | réduit le périmètre du MVP | ✅ |
 | G-14 | Combat : 100 PV de base par royaume, 60 s maximum ; valeurs de départ, à revoir pendant les tests | permet de jouer et de tester les premiers combats ; la règle de fin au temps limite reste ouverte (GDD §9) | ✅ |
+| G-15 | Chaque bâtiment a un effet propre (attaque, soin, Armure, production, statut ou PV) en plus de son éventuelle aura : plus aucun bâtiment ne sert seulement à renforcer ses voisins | la place sur la grille est limitée ; un soutien pur ne valait rien seul (gain de victoires proche de 0 en simulation) ; modèle Backpack Battles, où chaque objet sert seul et mieux en synergie | ✅ |
 
 ## Technique
 

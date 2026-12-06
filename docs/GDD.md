@@ -108,6 +108,8 @@ Avoir 3, 5 ou 7 bâtiments d'un même tag débloque un bonus global. Le contenu 
 
 Le détail est dans le tableur.
 
+Règle de conception (G-15) : chaque bâtiment fait quelque chose seul (attaque, soin, Armure, production, statut ou PV). Une aura qui renforce les voisins vient en plus, jamais à la place. Les valeurs sont vérifiées au simulateur `tools/balance` (onglet Équilibrage du tableur).
+
 | Onglet | Nombre | Rôle |
 |---|---|---|
 | Bâtiments | 113 (B01–B113) | Neutres 62, Couronne 13, Nains 13, Elfes 13, Nécropole 12 |

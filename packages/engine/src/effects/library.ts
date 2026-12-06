@@ -47,7 +47,7 @@ export const EFFECTS: EffectLibrary = {
   B10: [{ kind: 'selfMod', mod: { stat: 'damageFlat', value: 1 }, when: 'onEdge' }],
   // Barracks — « Attaque de base de l'infanterie. »
   B11: [],
-  // Blacksmith — « Militaires adjacents : +2 dégâts. »
+  // Blacksmith — « Forge : +2 Armure ; Militaires adjacents : +2 dégâts. »
   B12: [
     {
       kind: 'aura',
@@ -55,7 +55,7 @@ export const EFFECTS: EffectLibrary = {
       mod: { stat: 'damageFlat', value: 2 },
     },
   ],
-  // Stable — « Militaires adjacents : −15 % de cooldown. »
+  // Stable — « Charge de cavalerie ; Militaires adjacents : −15 % de cooldown. »
   B14: [
     {
       kind: 'aura',
@@ -73,7 +73,7 @@ export const EFFECTS: EffectLibrary = {
   B17: [
     { kind: 'onHit', action: { type: 'applyStatus', status: 'burn', amount: 2, target: 'enemy' } },
   ],
-  // Rampart — « Début de combat : +8 Armure ; +4 si entièrement sur un bord. » (+8 = colonne Armure)
+  // Rampart — « Début de combat : +18 Armure ; +4 si entièrement sur un bord. » (+18 = colonne Armure)
   B18: [{ kind: 'combatStart', action: { type: 'gainArmor', amount: 4 }, when: 'fullyOnEdge' }],
   // Keep — « +20 PV max ; toutes les 6 s : +6 Armure. »
   B21: [],
@@ -89,7 +89,7 @@ export const EFFECTS: EffectLibrary = {
       mod: { stat: 'costReduction', resource: 'wood', value: 1 },
     },
   ],
-  // Belfry — « Début de combat : +2 Moral global, +1 par Chapelle de la grille. »
+  // Belfry — « Début de combat : +3 Moral global, +1 par Chapelle de la grille ; +6 PV max. »
   B34: [
     {
       kind: 'combatStart',
@@ -124,11 +124,11 @@ export const EFFECTS: EffectLibrary = {
       action: { type: 'applyStatus', status: 'smoke', amount: 2, target: 'enemy' },
     },
   ],
-  // Raiders' Camp — « Vole 2 Or à l'ennemi à chaque frappe. »
-  B108: [{ kind: 'onHit', action: { type: 'stealResource', resource: 'gold', amount: 2 } }],
+  // Raiders' Camp — « Vole 1 Or à l'ennemi à chaque frappe. »
+  B108: [{ kind: 'onHit', action: { type: 'stealResource', resource: 'gold', amount: 1 } }],
   // ── Jalon M4 : le reste du tableur ─────────────────────────────────────────
 
-  // Windmill — « Fermes adjacentes : production +50 %. »
+  // Windmill — « Produit de la nourriture ; Fermes adjacentes : production +50 %. »
   B02: [
     {
       kind: 'aura',
@@ -151,15 +151,16 @@ export const EFFECTS: EffectLibrary = {
       max: 4,
     },
   ],
-  // Tavern — « Début de combat : +2 Moral aux Militaires dans un rayon de 2. »
+  // Tavern — « Soigne 3 PV ; début de combat : +2 Moral aux Militaires dans un rayon de 2. »
   // Le Moral est un statut du royaume : +2 s'il y a au moins un Militaire dans le rayon.
   B08: [{ ...morale(2), per: { area: 'radius', radius: 2, tag: 'military' }, max: 1 }],
-  // Treasury — « Stock max d'Or +20 ; toutes les 5 s : +10 % de l'Or stocké. »
+  // Treasury — « Stock max d'Or +20 ; toutes les 5 s : +1 Or et +10 % de l'Or stocké. »
   B09: [
     { kind: 'maxStock', resource: 'gold', value: 20 },
+    { kind: 'onTrigger', action: { type: 'gainResource', resource: 'gold', amount: 1 } },
     { kind: 'onTrigger', action: { type: 'gainResourcePct', resource: 'gold', pct: 0.1 } },
   ],
-  // Watchtower — « Tours de la même colonne : +10 % de précision et −10 % de cooldown. »
+  // Watchtower — « Attaque ; Tours de la même colonne : +10 % de précision et −10 % de cooldown. »
   B13: [
     {
       kind: 'aura',
@@ -177,16 +178,23 @@ export const EFFECTS: EffectLibrary = {
     { kind: 'kingdom', mod: { stat: 'incomingDamageFlat', value: 1 } },
     { kind: 'kingdom', mod: { stat: 'statusResist', status: 'siege', value: 0.5 } },
   ],
-  // Gatehouse — « +4 Armure ; inactive si non adjacente à un Rempart. » (+4 = colonne Armure)
-  B20: [{ kind: 'requires', per: adjacent({ buildingId: RAMPART }) }],
-  // Infirmary — « Soins reçus +25 % ; Peste ennemie −50 %. »
+  // Gatehouse — « +3 Armure ; +2 de plus si adjacente à un Rempart. » (+3 = colonne Armure)
+  B20: [
+    {
+      kind: 'onTrigger',
+      action: { type: 'gainArmor', amount: 2 },
+      per: adjacent({ buildingId: RAMPART }),
+      max: 1,
+    },
+  ],
+  // Infirmary — « Soigne 3 PV ; soins reçus +25 % ; Peste ennemie −50 %. »
   B23: [
     { kind: 'kingdom', mod: { stat: 'healingPct', value: 0.25 } },
     { kind: 'kingdom', mod: { stat: 'statusResist', status: 'plague', value: 0.5 } },
   ],
-  // Reliquary — « Début de combat : +1 Moral par bâtiment Sacré de la grille. »
+  // Reliquary — « Soigne 2 PV ; début de combat : +1 Moral par bâtiment Sacré de la grille. »
   B24: [{ ...morale(1), per: grid({ tag: 'holy' }) }],
-  // Cathedral — « Soigne 8 PV et retire 1 statut négatif ; Sacrés adjacents −20 % de cooldown. »
+  // Cathedral — « Soigne 10 PV et retire 1 statut négatif ; Sacrés adjacents −20 % de cooldown. »
   B25: [
     { kind: 'onTrigger', action: { type: 'cleanse', status: 'negative', charges: 'all' } },
     { kind: 'aura', target: adjacent({ tag: 'holy' }), mod: { stat: 'cooldownPct', value: -0.2 } },
@@ -206,29 +214,37 @@ export const EFFECTS: EffectLibrary = {
       },
     },
   ],
-  // Library — « Arcanes dans un rayon de 1 : −20 % de cooldown. »
+  // Library — « Dégâts magiques ; Arcanes dans un rayon de 1 : −20 % de cooldown. »
   B27: [
+    { kind: 'damageType', magic: true },
     {
       kind: 'aura',
       target: { area: 'radius', radius: 1, tag: 'arcane' },
       mod: { stat: 'cooldownPct', value: -0.2 },
     },
   ],
-  // Obelisk — « Double l'effet passif du bâtiment situé juste au-dessus. »
+  // Obelisk — « Début de combat : +8 Armure ; double l'effet passif du bâtiment situé juste au-dessus. »
   B29: [{ kind: 'echo', target: { area: 'above' } }],
-  // Rune Circle — « Déclenche immédiatement tous les bâtiments adjacents. »
-  B30: [{ kind: 'onTrigger', action: { type: 'triggerBuildings', target: adjacent() } }],
+  // Rune Circle — « Dégâts magiques ; déclenche immédiatement tous les bâtiments adjacents. »
+  B30: [
+    { kind: 'damageType', magic: true },
+    { kind: 'onTrigger', action: { type: 'triggerBuildings', target: adjacent() } },
+  ],
   // Bakery — « Maisons adjacentes : +3 PV max. »
   B31: [{ kind: 'maxHp', value: 3, per: adjacent({ buildingId: HOUSE }) }],
-  // Dovecote — « Tours dans un rayon de 2 : +5 % de critique. »
+  // Dovecote — « Début de combat : +2 Vigilance ; Tours dans un rayon de 2 : +5 % de critique. »
   B33: [
+    {
+      kind: 'combatStart',
+      action: { type: 'applyStatus', status: 'vigilance', amount: 2, target: 'self' },
+    },
     {
       kind: 'aura',
       target: { area: 'radius', radius: 2, buildingIds: TOWERS },
       mod: { stat: 'critChance', value: 0.05 },
     },
   ],
-  // Training Grounds — « Militaires dans un rayon de 1 : +10 % de précision et +15 % de dégâts. »
+  // Training Grounds — « Recrues : attaque ; Militaires dans un rayon de 1 : +10 % de précision et +15 % de dégâts. »
   B35: [
     {
       kind: 'aura',
@@ -245,8 +261,12 @@ export const EFFECTS: EffectLibrary = {
   B36: [
     { kind: 'onHit', action: { type: 'applyStatus', status: 'morale', amount: 1, target: 'self' } },
   ],
-  // Observatory — « Dégâts magiques +25 % ; vos attaques ignorent la Fumée. »
+  // Observatory — « Début de combat : +3 Vigilance ; dégâts magiques +25 % ; vos attaques ignorent la Fumée. »
   B37: [
+    {
+      kind: 'combatStart',
+      action: { type: 'applyStatus', status: 'vigilance', amount: 3, target: 'self' },
+    },
     { kind: 'aura', target: grid(), mod: { stat: 'magicDamagePct', value: 0.25 } },
     { kind: 'aura', target: grid(), mod: { stat: 'ignoreSmoke', value: 1 } },
   ],
@@ -263,7 +283,7 @@ export const EFFECTS: EffectLibrary = {
       action: { type: 'applyStatus', status: 'smoke', amount: 2, target: 'enemy' },
     },
   ],
-  // Siege Workshop — « Bâtiments Siège adjacents : +50 % de dégâts. »
+  // Siege Workshop — « Engins de siège : attaque ; bâtiments Siège adjacents : +50 % de dégâts. »
   B40: [
     { kind: 'aura', target: adjacent({ tag: 'siege' }), mod: { stat: 'damagePct', value: 0.5 } },
   ],
@@ -289,19 +309,28 @@ export const EFFECTS: EffectLibrary = {
   B43: [{ kind: 'production', resource: 'gold', perSecond: 0.1, perDistinctTag: true, max: 6 }],
   // Knights' Hall — « +1 Armure à chaque frappe. »
   B44: [{ kind: 'onHit', action: { type: 'gainArmor', amount: 1 } }],
-  // Herald's Stand — « Début de combat : +2 Moral aux Militaires de la même ligne. »
-  B45: [{ ...morale(2), per: { area: 'sameRow', tag: 'military' }, max: 1 }],
+  // Herald's Stand — « Toutes les 4 s : +1 Moral global ; début de combat : +2 Moral aux Militaires de la même ligne. »
+  B45: [
+    {
+      kind: 'onTrigger',
+      action: { type: 'applyStatus', status: 'morale', amount: 1, target: 'self' },
+    },
+    { ...morale(2), per: { area: 'sameRow', tag: 'military' }, max: 1 },
+  ],
   // Royal Guardhouse — « +2 Armure à chaque frappe. »
   B46: [{ kind: 'onHit', action: { type: 'gainArmor', amount: 2 } }],
   // Royal Market Hall — « Le premier reroll de chaque manche est gratuit. » (hors combat)
   B47: [],
-  // Courthouse — « Toutes les 6 s : retire 1 statut négatif. »
+  // Courthouse — « Toutes les 6 s : +2 Armure et retire 1 statut négatif. »
   B48: [{ kind: 'onTrigger', action: { type: 'cleanse', status: 'negative', charges: 'all' } }],
   // Royal Palace — « Début de combat : +1 Moral par tag différent de la grille ; +30 PV max. »
   B49: [{ ...morale(1), perDistinctTag: true }],
-  // Mine Gallery — « Inactive hors de la rangée du bas. »
-  B50: [{ kind: 'requires', when: 'onBottomRow' }],
-  // Great Forge — « Militaires dans un rayon de 1 : +3 dégâts, +1 par Mine adjacente. »
+  // Mine Gallery — « +0,2 Or/s et +0,2 Pierre/s de plus sur la rangée du bas. »
+  B50: [
+    { kind: 'production', resource: 'gold', perSecond: 0.2, when: 'onBottomRow' },
+    { kind: 'production', resource: 'stone', perSecond: 0.2, when: 'onBottomRow' },
+  ],
+  // Great Forge — « Toutes les 5 s : +5 Armure ; Militaires dans un rayon de 1 : +3 dégâts, +1 par Mine adjacente. »
   B51: [
     {
       kind: 'aura',
@@ -315,7 +344,7 @@ export const EFFECTS: EffectLibrary = {
       per: adjacent({ buildingId: MINE }),
     },
   ],
-  // Dwarven Brewery — « Début de combat : +1 Moral aux Militaires adjacents. »
+  // Dwarven Brewery — « Soigne 3 PV ; début de combat : +1 Moral aux Militaires adjacents. »
   B53: [{ ...morale(1), per: adjacent({ tag: 'military' }), max: 1 }],
   // Hall of Ancestors — « Toutes les 6 s : +8 Armure, +2 par bâtiment posé sur la rangée du bas. »
   B54: [
@@ -325,9 +354,9 @@ export const EFFECTS: EffectLibrary = {
       per: grid({ where: 'onBottomRow' }),
     },
   ],
-  // Foundry — « Toutes les 3 s : convertit 2 Pierre en 3 Or. » (2 Pierre = coût du tableur)
+  // Foundry — « Toutes les 3 s : convertit 1 Pierre en 3 Or. » (2 Pierre = coût du tableur)
   B55: [{ kind: 'onTrigger', action: { type: 'gainResource', resource: 'gold', amount: 3 } }],
-  // Rune Wall — « Début de combat : +12 Armure ; l'Armure bloque aussi les dégâts magiques. »
+  // Rune Wall — « Début de combat : +20 Armure ; l'Armure bloque aussi les dégâts magiques. »
   B56: [{ kind: 'kingdom', mod: { stat: 'armorBlocksMagic', value: 1 } }],
   // Grove — « Grandit d'une case vide adjacente par manche (max 4) ; bâtiments adjacents −5 %
   // de cooldown par case. » Croissance hors combat : en combat, un Bosquet fait une case.
@@ -358,7 +387,7 @@ export const EFFECTS: EffectLibrary = {
       action: { type: 'applyStatus', status: 'plague', amount: 1, target: 'enemy' },
     },
   ],
-  // Bowyer — « Postes de rôdeurs adjacents : −20 % de cooldown. »
+  // Bowyer — « Attaque ; Postes de rôdeurs adjacents : −20 % de cooldown. »
   B62: [
     {
       kind: 'aura',
@@ -366,7 +395,7 @@ export const EFFECTS: EffectLibrary = {
       mod: { stat: 'cooldownPct', value: -0.2 },
     },
   ],
-  // Spirit Sanctuary — « Début de combat : +2 PV max par case de Bosquet de la grille. »
+  // Spirit Sanctuary — « Soigne 4 PV ; +15 PV max ; début de combat : +2 PV max par case de Bosquet de la grille. »
   B63: [{ kind: 'maxHp', value: 2, per: grid({ buildingId: GROVE }) }],
   // Graveyard — « Applique 1 Peste ; corrompt les cases vides adjacentes. » (corruption hors combat)
   B64: [
@@ -390,12 +419,16 @@ export const EFFECTS: EffectLibrary = {
     { kind: 'onHit', action: { type: 'lifesteal', pct: 1 } },
     { kind: 'onHit', action: { type: 'gainResource', resource: 'food', amount: -1 } },
   ],
-  // Blood Altar — « Sacrifie 3 PV : le prochain Militaire adjacent inflige +6 dégâts. »
+  // Blood Altar — « Sacrifie 2 PV : applique 1 Peste ; le prochain Militaire adjacent inflige +8 dégâts. »
   B68: [
-    { kind: 'onTrigger', action: { type: 'sacrifice', amount: 3 } },
+    { kind: 'onTrigger', action: { type: 'sacrifice', amount: 2 } },
     {
       kind: 'onTrigger',
-      action: { type: 'empower', target: adjacent({ tag: 'military' }), amount: 6 },
+      action: { type: 'applyStatus', status: 'plague', amount: 1, target: 'enemy' },
+    },
+    {
+      kind: 'onTrigger',
+      action: { type: 'empower', target: adjacent({ tag: 'military' }), amount: 8 },
     },
   ],
   // Crypt — « Toutes les 6 s : +6 Armure, +1 par Cimetière de la grille. »
@@ -448,7 +481,7 @@ export const EFFECTS: EffectLibrary = {
       action: { type: 'applyStatus', status: 'smoke', amount: 2, target: 'enemy' },
     },
   ],
-  // Fletcher — « Tours adjacentes : +10 % de critique. »
+  // Fletcher — « Attaque ; Tours adjacentes : +10 % de critique. »
   B76: [
     {
       kind: 'aura',
@@ -462,7 +495,7 @@ export const EFFECTS: EffectLibrary = {
     { kind: 'onHit', action: { type: 'applyStatus', status: 'siege', amount: 3, target: 'enemy' } },
     { kind: 'onMiss', action: { type: 'refundCooldown', fraction: 0.5 } },
   ],
-  // Archery Range — « Quand un Militaire adjacent rate : sa prochaine attaque gagne +20 % de précision. »
+  // Archery Range — « Attaque ; quand un Militaire adjacent rate : sa prochaine attaque gagne +20 % de précision. »
   B80: [
     {
       kind: 'aura',
@@ -470,7 +503,7 @@ export const EFFECTS: EffectLibrary = {
       mod: { stat: 'missAccuracy', value: 0.2 },
     },
   ],
-  // Assassins' Guild — « Les critiques des Militaires adjacents infligent ×2,5 au lieu de ×2. »
+  // Assassins' Guild — « Attaque ; les critiques des Militaires adjacents infligent ×2,5 au lieu de ×2. »
   B81: [
     {
       kind: 'aura',
@@ -511,7 +544,7 @@ export const EFFECTS: EffectLibrary = {
     { kind: 'damageType', ignoreArmor: true },
     { kind: 'onCrit', action: { type: 'stun', ms: 500 } },
   ],
-  // Treehouse — « +0,15 Bois/s par Bosquet adjacent (max 3). »
+  // Treehouse — « +0,15 Bois/s de plus par Bosquet adjacent (max 3). »
   B88: [
     {
       kind: 'production',
@@ -534,7 +567,7 @@ export const EFFECTS: EffectLibrary = {
       action: { type: 'applyStatus', status: 'vigilance', amount: 1, target: 'self' },
     },
   ],
-  // Bone Quarry — « +0,15 Pierre/s par Cimetière de la grille (max 3). »
+  // Bone Quarry — « +0,15 Pierre/s de plus par Cimetière de la grille (max 3). »
   B90: [
     {
       kind: 'production',
@@ -557,7 +590,7 @@ export const EFFECTS: EffectLibrary = {
       mod: { stat: 'costReduction', resource: 'gold', value: 1 },
     },
   ],
-  // Royal Arsenal — « Militaires Couronne de la grille : +10 % de précision ; stock max de Bois +10. »
+  // Royal Arsenal — « +4 Armure ; Militaires Couronne de la grille : +10 % de précision ; stock max de Bois +10. »
   B93: [
     {
       kind: 'aura',
@@ -568,7 +601,7 @@ export const EFFECTS: EffectLibrary = {
   ],
   // Paladin Chapter — « Soigne 3 PV à chaque frappe. » (colonne Soin)
   B94: [],
-  // Ale Cellar — « Militaires Nains adjacents : −1 Nourriture par frappe (minimum 1). »
+  // Ale Cellar — « Militaires Nains adjacents : −1 Nourriture par frappe (minimum 1) ; +6 PV max. »
   B95: [
     {
       kind: 'aura',
@@ -576,7 +609,7 @@ export const EFFECTS: EffectLibrary = {
       mod: { stat: 'costReduction', resource: 'food', value: 1, min: 1 },
     },
   ],
-  // Runesmith — « Rune Battery et Thunder Cannon adjacents : +20 % de critique. »
+  // Runesmith — « +3 Armure ; Rune Battery et Thunder Cannon adjacents : +20 % de critique. »
   B96: [
     {
       kind: 'aura',
@@ -605,7 +638,7 @@ export const EFFECTS: EffectLibrary = {
   ],
   // Silverleaf Archers — « Sur critique : tire immédiatement une seconde flèche (une fois par déclenchement). »
   B99: [{ kind: 'onCrit', action: { type: 'extraAttack' } }],
-  // Ancient Treant — « +4 Armure à chaque frappe ; +2 dégâts par Bosquet adjacent. » (+4 = colonne Armure)
+  // Ancient Treant — « +6 Armure à chaque frappe ; +2 dégâts par Bosquet adjacent. » (+6 = colonne Armure)
   B100: [
     {
       kind: 'selfMod',
@@ -615,9 +648,10 @@ export const EFFECTS: EffectLibrary = {
   ],
   // Elven Gardens — « Bosquets adjacents : +1 case de taille max. » (hors combat)
   B101: [],
-  // Starlight Spire — « Arcanes et Nature dans un rayon de 1 : +15 % de critique ; leurs dégâts
-  // magiques peuvent critiquer. »
+  // Starlight Spire — « Dégâts magiques ; Arcanes et Nature dans un rayon de 1 : +15 % de critique ;
+  // leurs dégâts magiques peuvent critiquer. »
   B102: [
+    { kind: 'damageType', magic: true },
     {
       kind: 'aura',
       target: { area: 'radius', radius: 1, anyTag: ['arcane', 'nature'] },
@@ -675,7 +709,7 @@ export const EFFECTS: EffectLibrary = {
   B111: [{ kind: 'onEnemyCrit', action: { type: 'gainArmor', amount: 3 } }],
   // Apothecary — « Soigne 5 PV et retire 1 Brûlure. »
   B112: [{ kind: 'onTrigger', action: { type: 'cleanse', status: 'burn', charges: 1 } }],
-  // Grand Bazaar — « Toutes les 6 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare. »
+  // Grand Bazaar — « Toutes les 8 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare. »
   B113: [{ kind: 'onTrigger', action: { type: 'exchange', amount: 3 } }],
 }
 

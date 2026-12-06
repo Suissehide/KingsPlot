@@ -19,8 +19,12 @@
       "fr": "Moulin à vent"
     },
     "effect": {
-      "fr": "Fermes adjacentes : production +50 %.",
-      "en": "Adjacent Farms: +50% production."
+      "fr": "Produit de la nourriture ; Fermes adjacentes : production +50 %.",
+      "en": "Produces food; adjacent Farms: +50% production."
+    },
+    "production": {
+      "fr": "+0,2 Nourriture/s",
+      "en": "+0.2 Food/s"
     }
   },
   "B03": {
@@ -67,8 +71,8 @@
       "en": "Max Food stock +10; +0.2 Food/s per adjacent Farm."
     },
     "production": {
-      "fr": "+0,2 Nourriture/s par Ferme adjacente",
-      "en": "+0.2 Food/s per adjacent Farm"
+      "fr": "+0,3 Nourriture/s",
+      "en": "+0.3 Food/s"
     }
   },
   "B07": {
@@ -81,8 +85,8 @@
       "en": "+0.1 Gold/s per House within radius 1 (max 4)."
     },
     "production": {
-      "fr": "jusqu'à +0,4 Or/s",
-      "en": "up to +0.4 Gold/s"
+      "fr": "+0,3 Or/s",
+      "en": "+0.3 Gold/s"
     }
   },
   "B08": {
@@ -91,8 +95,8 @@
       "fr": "Taverne"
     },
     "effect": {
-      "fr": "Début de combat : +2 Moral aux Militaires dans un rayon de 2.",
-      "en": "Combat start: +2 Morale to Military within radius 2."
+      "fr": "Soigne 3 PV ; début de combat : +2 Moral aux Militaires dans un rayon de 2.",
+      "en": "Heals 3 HP; combat start: +2 Morale to Military within radius 2."
     }
   },
   "B09": {
@@ -101,8 +105,8 @@
       "fr": "Trésor"
     },
     "effect": {
-      "fr": "Stock max d'Or +20 ; toutes les 5 s : +10 % de l'Or stocké.",
-      "en": "Max Gold stock +20; every 5 s: +10% of stored Gold."
+      "fr": "Stock max d'Or +20 ; toutes les 5 s : +1 Or et +10 % de l'Or stocké.",
+      "en": "Max Gold stock +20; every 5 s: +1 Gold and +10% of stored Gold."
     },
     "production": {
       "fr": "+10 % du stock d'Or toutes les 5 s",
@@ -135,8 +139,8 @@
       "fr": "Forge"
     },
     "effect": {
-      "fr": "Militaires adjacents : +2 dégâts.",
-      "en": "Adjacent Military: +2 damage."
+      "fr": "Forge : +2 Armure ; Militaires adjacents : +2 dégâts.",
+      "en": "Forge: +2 Armor; adjacent Military: +2 damage."
     }
   },
   "B13": {
@@ -145,8 +149,8 @@
       "fr": "Tour de guet"
     },
     "effect": {
-      "fr": "Tours de la même colonne : +10 % de précision et −10 % de cooldown.",
-      "en": "Towers in the same column: +10% accuracy and −10% cooldown."
+      "fr": "Attaque ; Tours de la même colonne : +10 % de précision et −10 % de cooldown.",
+      "en": "Attacks; Towers in the same column: +10% accuracy and −10% cooldown."
     }
   },
   "B14": {
@@ -155,8 +159,8 @@
       "fr": "Écurie"
     },
     "effect": {
-      "fr": "Militaires adjacents : −15 % de cooldown.",
-      "en": "Adjacent Military: −15% cooldown."
+      "fr": "Charge de cavalerie ; Militaires adjacents : −15 % de cooldown.",
+      "en": "Cavalry charge; adjacent Military: −15% cooldown."
     }
   },
   "B15": {
@@ -195,8 +199,8 @@
       "fr": "Rempart"
     },
     "effect": {
-      "fr": "Début de combat : +8 Armure ; +4 si entièrement sur un bord.",
-      "en": "Combat start: +8 Armor; +4 if entirely on an edge."
+      "fr": "Début de combat : +18 Armure ; +4 si entièrement sur un bord.",
+      "en": "Combat start: +18 Armor; +4 if entirely on an edge."
     }
   },
   "B19": {
@@ -215,8 +219,8 @@
       "fr": "Corps de garde"
     },
     "effect": {
-      "fr": "+4 Armure ; inactive si non adjacente à un Rempart.",
-      "en": "+4 Armor; inactive if not adjacent to a Rampart."
+      "fr": "+3 Armure ; +2 de plus si adjacente à un Rempart.",
+      "en": "+3 Armor; +2 more if adjacent to a Rampart."
     }
   },
   "B21": {
@@ -245,8 +249,8 @@
       "fr": "Infirmerie"
     },
     "effect": {
-      "fr": "Soins reçus +25 % ; Peste ennemie −50 %.",
-      "en": "Healing received +25%; enemy Plague −50%."
+      "fr": "Soigne 3 PV ; soins reçus +25 % ; Peste ennemie −50 %.",
+      "en": "Heals 3 HP; healing received +25%; enemy Plague −50%."
     }
   },
   "B24": {
@@ -255,8 +259,8 @@
       "fr": "Reliquaire"
     },
     "effect": {
-      "fr": "Début de combat : +1 Moral par bâtiment Sacré de la grille.",
-      "en": "Combat start: +1 Morale per Holy building on the grid."
+      "fr": "Soigne 2 PV ; début de combat : +1 Moral par bâtiment Sacré de la grille.",
+      "en": "Heals 2 HP; combat start: +1 Morale per Holy building on the grid."
     }
   },
   "B25": {
@@ -265,8 +269,8 @@
       "fr": "Cathédrale"
     },
     "effect": {
-      "fr": "Soigne 8 PV et retire 1 statut négatif ; Sacrés adjacents −20 % de cooldown.",
-      "en": "Heals 8 HP and removes 1 negative status; adjacent Holy −20% cooldown."
+      "fr": "Soigne 10 PV et retire 1 statut négatif ; Sacrés adjacents −20 % de cooldown.",
+      "en": "Heals 10 HP and removes 1 negative status; adjacent Holy −20% cooldown."
     }
   },
   "B26": {
@@ -285,8 +289,8 @@
       "fr": "Bibliothèque"
     },
     "effect": {
-      "fr": "Arcanes dans un rayon de 1 : −20 % de cooldown.",
-      "en": "Arcane within radius 1: −20% cooldown."
+      "fr": "Dégâts magiques ; Arcanes dans un rayon de 1 : −20 % de cooldown.",
+      "en": "Magic damage; Arcane within radius 1: −20% cooldown."
     }
   },
   "B28": {
@@ -305,8 +309,8 @@
       "fr": "Obélisque"
     },
     "effect": {
-      "fr": "Double l'effet passif du bâtiment situé juste au-dessus.",
-      "en": "Doubles the passive effect of the building directly above."
+      "fr": "Début de combat : +8 Armure ; double l'effet passif du bâtiment situé juste au-dessus.",
+      "en": "Combat start: +8 Armor; doubles the passive effect of the building directly above."
     }
   },
   "B30": {
@@ -315,8 +319,8 @@
       "fr": "Cercle de runes"
     },
     "effect": {
-      "fr": "Déclenche immédiatement tous les bâtiments adjacents.",
-      "en": "Immediately triggers all adjacent buildings."
+      "fr": "Dégâts magiques ; déclenche immédiatement tous les bâtiments adjacents.",
+      "en": "Magic damage; immediately triggers all adjacent buildings."
     }
   },
   "B31": {
@@ -353,8 +357,8 @@
       "fr": "Pigeonnier"
     },
     "effect": {
-      "fr": "Tours dans un rayon de 2 : +5 % de critique.",
-      "en": "Towers within radius 2: +5% crit."
+      "fr": "Début de combat : +2 Vigilance ; Tours dans un rayon de 2 : +5 % de critique.",
+      "en": "Combat start: +2 Vigilance; Towers within radius 2: +5% crit."
     }
   },
   "B34": {
@@ -363,8 +367,8 @@
       "fr": "Beffroi"
     },
     "effect": {
-      "fr": "Début de combat : +2 Moral global, +1 par Chapelle de la grille.",
-      "en": "Combat start: +2 global Morale, +1 per Chapel on the grid."
+      "fr": "Début de combat : +3 Moral global, +1 par Chapelle de la grille ; +6 PV max.",
+      "en": "Combat start: +3 global Morale, +1 per Chapel on the grid; +6 max HP."
     }
   },
   "B35": {
@@ -373,8 +377,8 @@
       "fr": "Terrain d'entraînement"
     },
     "effect": {
-      "fr": "Militaires dans un rayon de 1 : +10 % de précision et +15 % de dégâts.",
-      "en": "Military within radius 1: +10% accuracy and +15% damage."
+      "fr": "Recrues : attaque ; Militaires dans un rayon de 1 : +10 % de précision et +15 % de dégâts.",
+      "en": "Recruits: attacks; Military within radius 1: +10% accuracy and +15% damage."
     }
   },
   "B36": {
@@ -393,8 +397,8 @@
       "fr": "Observatoire"
     },
     "effect": {
-      "fr": "Dégâts magiques +25 % ; vos attaques ignorent la Fumée.",
-      "en": "Magic damage +25%; your attacks ignore Smoke."
+      "fr": "Début de combat : +3 Vigilance ; dégâts magiques +25 % ; vos attaques ignorent la Fumée.",
+      "en": "Combat start: +3 Vigilance; magic damage +25%; your attacks ignore Smoke."
     }
   },
   "B38": {
@@ -423,8 +427,8 @@
       "fr": "Atelier de siège"
     },
     "effect": {
-      "fr": "Bâtiments Siège adjacents : +50 % de dégâts.",
-      "en": "Adjacent Siege buildings: +50% damage."
+      "fr": "Engins de siège : attaque ; bâtiments Siège adjacents : +50 % de dégâts.",
+      "en": "Siege engines: attacks; adjacent Siege buildings: +50% damage."
     }
   },
   "B41": {
@@ -437,8 +441,8 @@
       "en": "+0.1 Gold/s per Commerce building on the grid (max 5)."
     },
     "production": {
-      "fr": "jusqu'à +0,5 Or/s",
-      "en": "up to +0.5 Gold/s"
+      "fr": "+0,2 Or/s",
+      "en": "+0.2 Gold/s"
     }
   },
   "B42": {
@@ -481,8 +485,8 @@
       "fr": "Estrade du héraut"
     },
     "effect": {
-      "fr": "Début de combat : +2 Moral aux Militaires de la même ligne.",
-      "en": "Combat start: +2 Morale to Military in the same row."
+      "fr": "Toutes les 4 s : +1 Moral global ; début de combat : +2 Moral aux Militaires de la même ligne.",
+      "en": "Every 4 s: +1 global Morale; combat start: +2 Morale to Military in the same row."
     }
   },
   "B46": {
@@ -515,8 +519,8 @@
       "fr": "Tribunal"
     },
     "effect": {
-      "fr": "Toutes les 6 s : retire 1 statut négatif.",
-      "en": "Every 6 s: removes 1 negative status."
+      "fr": "Toutes les 6 s : +2 Armure et retire 1 statut négatif.",
+      "en": "Every 6 s: +2 Armor and removes 1 negative status."
     }
   },
   "B49": {
@@ -535,12 +539,12 @@
       "fr": "Galerie de mine"
     },
     "effect": {
-      "fr": "Inactive hors de la rangée du bas.",
-      "en": "Inactive outside the bottom row."
+      "fr": "+0,2 Or/s et +0,2 Pierre/s de plus sur la rangée du bas.",
+      "en": "+0.2 more Gold/s and +0.2 more Stone/s on the bottom row."
     },
     "production": {
-      "fr": "+0,2 Or/s, +0,4 Pierre/s",
-      "en": "+0.2 Gold/s, +0.4 Stone/s"
+      "fr": "+0,2 Or/s, +0,2 Pierre/s",
+      "en": "+0.2 Gold/s, +0.2 Stone/s"
     }
   },
   "B51": {
@@ -549,8 +553,8 @@
       "fr": "Grande forge"
     },
     "effect": {
-      "fr": "Militaires dans un rayon de 1 : +3 dégâts, +1 par Mine adjacente.",
-      "en": "Military within radius 1: +3 damage, +1 per adjacent Mine."
+      "fr": "Toutes les 5 s : +5 Armure ; Militaires dans un rayon de 1 : +3 dégâts, +1 par Mine adjacente.",
+      "en": "Every 5 s: +5 Armor; Military within radius 1: +3 damage, +1 per adjacent Mine."
     }
   },
   "B52": {
@@ -569,12 +573,8 @@
       "fr": "Brasserie naine"
     },
     "effect": {
-      "fr": "Début de combat : +1 Moral aux Militaires adjacents.",
-      "en": "Combat start: +1 Morale to adjacent Military."
-    },
-    "production": {
-      "fr": "+0,4 Nourriture/s",
-      "en": "+0.4 Food/s"
+      "fr": "Soigne 3 PV ; début de combat : +1 Moral aux Militaires adjacents.",
+      "en": "Heals 3 HP; combat start: +1 Morale to adjacent Military."
     }
   },
   "B54": {
@@ -593,8 +593,8 @@
       "fr": "Fonderie"
     },
     "effect": {
-      "fr": "Toutes les 3 s : convertit 2 Pierre en 3 Or.",
-      "en": "Every 3 s: converts 2 Stone into 3 Gold."
+      "fr": "Toutes les 3 s : convertit 1 Pierre en 3 Or.",
+      "en": "Every 3 s: converts 1 Stone into 3 Gold."
     },
     "production": {
       "fr": "+3 Or par déclenchement",
@@ -607,8 +607,8 @@
       "fr": "Mur runique"
     },
     "effect": {
-      "fr": "Début de combat : +12 Armure ; l'Armure bloque aussi les dégâts magiques.",
-      "en": "Combat start: +12 Armor; Armor also blocks magic damage."
+      "fr": "Début de combat : +20 Armure ; l'Armure bloque aussi les dégâts magiques.",
+      "en": "Combat start: +20 Armor; Armor also blocks magic damage."
     }
   },
   "B57": {
@@ -671,8 +671,8 @@
       "fr": "Facteur d'arcs"
     },
     "effect": {
-      "fr": "Postes de rôdeurs adjacents : −20 % de cooldown.",
-      "en": "Adjacent Ranger Outposts: −20% cooldown."
+      "fr": "Attaque ; Postes de rôdeurs adjacents : −20 % de cooldown.",
+      "en": "Attacks; adjacent Ranger Outposts: −20% cooldown."
     }
   },
   "B63": {
@@ -681,8 +681,8 @@
       "fr": "Sanctuaire des esprits"
     },
     "effect": {
-      "fr": "Début de combat : +2 PV max par case de Bosquet de la grille.",
-      "en": "Combat start: +2 max HP per Grove cell on the grid."
+      "fr": "Soigne 4 PV ; +15 PV max ; début de combat : +2 PV max par case de Bosquet de la grille.",
+      "en": "Heals 4 HP; +15 max HP; combat start: +2 max HP per Grove cell on the grid."
     }
   },
   "B64": {
@@ -731,8 +731,8 @@
       "fr": "Autel de sang"
     },
     "effect": {
-      "fr": "Sacrifie 3 PV : le prochain Militaire adjacent inflige +6 dégâts.",
-      "en": "Sacrifices 3 HP: the next adjacent Military deals +6 damage."
+      "fr": "Sacrifie 2 PV : applique 1 Peste ; le prochain Militaire adjacent inflige +8 dégâts.",
+      "en": "Sacrifices 2 HP: applies 1 Plague; the next adjacent Military deals +8 damage."
     }
   },
   "B69": {
@@ -819,8 +819,8 @@
       "fr": "Flécherie"
     },
     "effect": {
-      "fr": "Tours adjacentes : +10 % de critique.",
-      "en": "Adjacent Towers: +10% crit."
+      "fr": "Attaque ; Tours adjacentes : +10 % de critique.",
+      "en": "Attacks; adjacent Towers: +10% crit."
     }
   },
   "B77": {
@@ -859,8 +859,8 @@
       "fr": "Champ de tir"
     },
     "effect": {
-      "fr": "Quand un Militaire adjacent rate : sa prochaine attaque gagne +20 % de précision.",
-      "en": "When an adjacent Military misses: its next attack gets +20% accuracy."
+      "fr": "Attaque ; quand un Militaire adjacent rate : sa prochaine attaque gagne +20 % de précision.",
+      "en": "Attacks; when an adjacent Military misses: its next attack gets +20% accuracy."
     }
   },
   "B81": {
@@ -869,8 +869,8 @@
       "fr": "Guilde des assassins"
     },
     "effect": {
-      "fr": "Les critiques des Militaires adjacents infligent ×2,5 au lieu de ×2.",
-      "en": "Crits from adjacent Military deal ×2.5 instead of ×2."
+      "fr": "Attaque ; les critiques des Militaires adjacents infligent ×2,5 au lieu de ×2.",
+      "en": "Attacks; crits from adjacent Military deal ×2.5 instead of ×2."
     }
   },
   "B82": {
@@ -951,12 +951,12 @@
       "fr": "Cabane perchée"
     },
     "effect": {
-      "fr": "+0,15 Bois/s par Bosquet adjacent (max 3).",
-      "en": "+0.15 Wood/s per adjacent Grove (max 3)."
+      "fr": "+0,15 Bois/s de plus par Bosquet adjacent (max 3).",
+      "en": "+0.15 more Wood/s per adjacent Grove (max 3)."
     },
     "production": {
-      "fr": "jusqu'à +0,45 Bois/s",
-      "en": "up to +0.45 Wood/s"
+      "fr": "+0,15 Bois/s",
+      "en": "+0.15 Wood/s"
     }
   },
   "B89": {
@@ -975,12 +975,12 @@
       "fr": "Carrière d'os"
     },
     "effect": {
-      "fr": "+0,15 Pierre/s par Cimetière de la grille (max 3).",
-      "en": "+0.15 Stone/s per Graveyard on the grid (max 3)."
+      "fr": "+0,15 Pierre/s de plus par Cimetière de la grille (max 3).",
+      "en": "+0.15 more Stone/s per Graveyard on the grid (max 3)."
     },
     "production": {
-      "fr": "jusqu'à +0,45 Pierre/s",
-      "en": "up to +0.45 Stone/s"
+      "fr": "+0,15 Pierre/s",
+      "en": "+0.15 Stone/s"
     }
   },
   "B91": {
@@ -1013,8 +1013,8 @@
       "fr": "Arsenal royal"
     },
     "effect": {
-      "fr": "Militaires Couronne de la grille : +10 % de précision ; stock max de Bois +10.",
-      "en": "Crown Military on the grid: +10% accuracy; max Wood stock +10."
+      "fr": "+4 Armure ; Militaires Couronne de la grille : +10 % de précision ; stock max de Bois +10.",
+      "en": "+4 Armor; Crown Military on the grid: +10% accuracy; max Wood stock +10."
     }
   },
   "B94": {
@@ -1033,8 +1033,8 @@
       "fr": "Cave à bière"
     },
     "effect": {
-      "fr": "Militaires Nains adjacents : −1 Nourriture par frappe (minimum 1).",
-      "en": "Adjacent Dwarven Military: −1 Food per hit (minimum 1)."
+      "fr": "Militaires Nains adjacents : −1 Nourriture par frappe (minimum 1) ; +6 PV max.",
+      "en": "Adjacent Dwarven Military: −1 Food per hit (minimum 1); +6 max HP."
     },
     "production": {
       "fr": "+0,3 Nourriture/s",
@@ -1047,8 +1047,8 @@
       "fr": "Forgerune"
     },
     "effect": {
-      "fr": "Rune Battery et Thunder Cannon adjacents : +20 % de critique.",
-      "en": "Adjacent Rune Batteries and Thunder Cannons: +20% crit."
+      "fr": "+3 Armure ; Rune Battery et Thunder Cannon adjacents : +20 % de critique.",
+      "en": "+3 Armor; adjacent Rune Batteries and Thunder Cannons: +20% crit."
     }
   },
   "B97": {
@@ -1091,8 +1091,8 @@
       "fr": "Tréant ancien"
     },
     "effect": {
-      "fr": "+4 Armure à chaque frappe ; +2 dégâts par Bosquet adjacent.",
-      "en": "+4 Armor on each hit; +2 damage per adjacent Grove."
+      "fr": "+6 Armure à chaque frappe ; +2 dégâts par Bosquet adjacent.",
+      "en": "+6 Armor on each hit; +2 damage per adjacent Grove."
     }
   },
   "B101": {
@@ -1115,8 +1115,8 @@
       "fr": "Flèche astrale"
     },
     "effect": {
-      "fr": "Arcanes et Nature dans un rayon de 1 : +15 % de critique ; leurs dégâts magiques peuvent critiquer.",
-      "en": "Arcane and Nature within radius 1: +15% crit; their magic damage can crit."
+      "fr": "Dégâts magiques ; Arcanes et Nature dans un rayon de 1 : +15 % de critique ; leurs dégâts magiques peuvent critiquer.",
+      "en": "Magic damage; Arcane and Nature within radius 1: +15% crit; their magic damage can crit."
     }
   },
   "B103": {
@@ -1187,8 +1187,8 @@
       "fr": "Camp de pillards"
     },
     "effect": {
-      "fr": "Vole 2 Or à l'ennemi à chaque frappe.",
-      "en": "Steals 2 Gold from the enemy on each hit."
+      "fr": "Vole 1 Or à l'ennemi à chaque frappe.",
+      "en": "Steals 1 Gold from the enemy on each hit."
     }
   },
   "B109": {
@@ -1199,6 +1199,10 @@
     "effect": {
       "fr": "Bâtiments adjacents à deux ressources : ne paient que la plus chère.",
       "en": "Adjacent buildings with two resources: only pay the more expensive one."
+    },
+    "production": {
+      "fr": "+0,2 Nourriture/s, +0,2 Bois/s",
+      "en": "+0.2 Food/s, +0.2 Wood/s"
     }
   },
   "B110": {
@@ -1237,8 +1241,8 @@
       "fr": "Grand bazar"
     },
     "effect": {
-      "fr": "Toutes les 6 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare.",
-      "en": "Every 6 s: trades 3 of your most abundant resource for 3 of the scarcest."
+      "fr": "Toutes les 8 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare.",
+      "en": "Every 8 s: trades 3 of your most abundant resource for 3 of the scarcest."
     },
     "production": {
       "fr": "+0,2 Or/s",
