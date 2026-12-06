@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
-import { buildingById, FACTION_LABELS } from '@/game/catalog'
+import { buildingById } from '@/game/catalog'
 import { MiniKingdom } from '@/game/mini-kingdom'
+import { useContent, useT } from '@/i18n'
 import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, RibbonButton } from '@/ui/components'
@@ -18,6 +19,9 @@ export function RunEndScreen() {
   const hydrated = useHydrated()
   const router = useRouter()
   const summary = useGame((s) => s.summary)
+  const t = useT()
+  const e = t.runEnd
+  const content = useContent()
 
   useEffect(() => {
     if (hydrated && !summary) router.replace('/')
@@ -26,7 +30,7 @@ export function RunEndScreen() {
   if (!hydrated || !summary) {
     return (
       <World scene="clearing">
-        <p className={common.loading}>Chargement…</p>
+        <p className={common.loading}>{t.common.loading}</p>
       </World>
     )
   }
@@ -45,32 +49,25 @@ export function RunEndScreen() {
         <header className={styles.header}>
           <div>
             <RibbonTitle tone={victory ? 'gold' : 'dark'}>
-              {victory ? 'Royaume triomphant' : 'Le royaume est tombé'}
+              {victory ? t.roundResult.triumph : t.roundResult.fallen}
             </RibbonTitle>
             <p className={styles.subtitle}>
-              Fin de run · {FACTION_LABELS[run.faction]} · manche {run.round}
+              {e.subtitle(t.labels.factions[run.faction], run.round)}
             </p>
           </div>
-          <RewardPlate
-            symbol="c-renown"
-            value={`+${rewards.renown} Renommée`}
-            detail="selon le nombre de victoires"
-          />
+          <RewardPlate symbol="c-renown" value={e.renown(rewards.renown)} detail={e.renownDetail} />
         </header>
 
         <div className={styles.columns}>
-          <Panel title="Bilan de la run">
+          <Panel title={e.summary}>
             <div className={styles.stats}>
-              <Stat value={run.wins} label={`victoire${run.wins > 1 ? 's' : ''}`} />
-              <Stat
-                value={run.losses}
-                label={`vie${run.losses > 1 ? 's' : ''} perdue${run.losses > 1 ? 's' : ''}`}
-              />
-              <Stat value={run.history.length} label="manches" />
+              <Stat value={run.wins} label={e.wins(run.wins)} />
+              <Stat value={run.losses} label={e.livesLost(run.losses)} />
+              <Stat value={run.history.length} label={e.rounds} />
             </div>
-            <h3 className={styles.h3}>Dégâts infligés</h3>
+            <h3 className={styles.h3}>{e.damage}</h3>
             {damage.length === 0 ? (
-              <p className={common.muted}>Aucun dégât infligé.</p>
+              <p className={common.muted}>{e.noDamage}</p>
             ) : (
               <ul className={styles.bars}>
                 {damage.map(([id, amount], i) => {
@@ -81,7 +78,7 @@ export function RunEndScreen() {
                         className={styles.swatch}
                         style={{ background: `var(--kp-color-faction-${b.faction})` }}
                       />
-                      <span className={styles.barName}>{b.name}</span>
+                      <span className={styles.barName}>{content.name(b.id)}</span>
                       <span className={styles.bar}>
                         <span
                           className={i === 0 ? styles.barTop : undefined}
@@ -94,24 +91,24 @@ export function RunEndScreen() {
                 })}
               </ul>
             )}
-            <h3 className={styles.h3}>Royaume final</h3>
+            <h3 className={styles.h3}>{e.finalKingdom}</h3>
             <div className={styles.final}>
-              <MiniKingdom run={run} cell={30} label="Ton royaume final" />
+              <MiniKingdom run={run} cell={30} label={e.yourFinalKingdom} />
             </div>
           </Panel>
 
-          <Panel title="Coffre">
+          <Panel title={e.chest}>
             <div className={styles.chest}>
               <Icon name="chest" size={72} />
             </div>
             {rewards.unlocked && (
               <div className={styles.unlock}>
-                <small>Nouveau bâtiment débloqué</small>
-                <strong>{buildingById(rewards.unlocked).name}</strong>
+                <small>{e.unlocked}</small>
+                <strong>{content.name(rewards.unlocked)}</strong>
               </div>
             )}
             {fragments.length === 0 ? (
-              <p className={common.muted}>Pas de fragments : il faut au moins une victoire.</p>
+              <p className={common.muted}>{e.noFragments}</p>
             ) : (
               <ul className={styles.fragments}>
                 {fragments.map(([id, n]) => (
@@ -120,24 +117,22 @@ export function RunEndScreen() {
                       className={styles.swatch}
                       style={{ background: `var(--kp-color-faction-${buildingById(id).faction})` }}
                     />
-                    Fragments {buildingById(id).name}
+                    {e.fragmentsOf(content.name(id))}
                     <strong>+{n}</strong>
                   </li>
                 ))}
               </ul>
             )}
-            <p className={common.muted}>
-              Les fragments font monter le niveau permanent des bâtiments, dans Royaume.
-            </p>
+            <p className={common.muted}>{e.fragmentsHint}</p>
           </Panel>
         </div>
 
         <footer className={styles.footer}>
           <PlateButton icon="back" onClick={() => router.push('/')}>
-            Menu
+            {t.kingdom.menu}
           </PlateButton>
           <RibbonButton icon="reroll" onClick={() => router.push('/run/new')}>
-            Rejouer
+            {e.playAgain}
           </RibbonButton>
         </footer>
       </div>

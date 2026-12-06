@@ -9,6 +9,7 @@ import {
   STATUSES,
 } from '@kingsplot/engine'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { useContent, useT } from '@/i18n'
 import {
   type FactionId,
   KingdomStandard,
@@ -20,8 +21,7 @@ import {
 } from '@/ui/components'
 import { River, WorldBackdrop } from '@/ui/world'
 import { BoardView } from './board-view'
-import { buildingById, RESOURCE_LABELS } from './catalog'
-import { describeEvent, STATUS_LABELS } from './labels'
+import { describeEvent } from './labels'
 import { Playback } from './playback'
 import styles from './sandbox.module.css'
 
@@ -111,14 +111,17 @@ export function CombatView({
     return () => window.removeEventListener('keydown', onKey)
   }, [paused, speed, onSpeed, playback])
 
+  const t = useT()
+  const content = useContent()
   const names = useMemo(() => {
     const map = new Map<string, string>()
     for (const side of ['A', 'B'] as const) {
-      for (const p of sides[side].placements) map.set(p.uid, buildingById(p.buildingId).name)
+      for (const p of sides[side].placements) map.set(p.uid, content.name(p.buildingId))
     }
     return map
-  }, [sides])
-  const nameOf = (uid: string) => (uid === '__kingdom__' ? 'Reliques' : (names.get(uid) ?? uid))
+  }, [sides, content])
+  const nameOf = (uid: string) =>
+    uid === '__kingdom__' ? t.combat.relics : (names.get(uid) ?? uid)
   const endSeconds = DEFAULT_RULES.maxDurationSeconds
 
   return (
@@ -150,14 +153,14 @@ export function CombatView({
                       key={s}
                       status={s}
                       charges={snapshot.statuses[s]}
-                      label={STATUS_LABELS[s]}
+                      label={t.labels.statuses[s]}
                     />
                   ))}
                   {snapshot.stunMs > 0 && (
                     <StatusPennant
                       status="stun"
                       charges={Math.ceil(snapshot.stunMs / 1000)}
-                      label="Étourdissement"
+                      label={t.labels.statuses.stun}
                     />
                   )}
                 </KingdomStandard>
@@ -175,13 +178,13 @@ export function CombatView({
                   ground={sides[side].ground}
                 />
               </div>
-              <ul className={styles.resources} aria-label="Ressources">
+              <ul className={styles.resources} aria-label={t.combat.resources}>
                 {RESOURCES.map((r) => (
                   <li key={r}>
                     <ResourceCounter
                       resource={r}
                       amount={snapshot.resources[r]}
-                      label={RESOURCE_LABELS[r]}
+                      label={t.labels.resources[r]}
                     />
                   </li>
                 ))}
@@ -193,11 +196,11 @@ export function CombatView({
       </main>
 
       <aside className={styles.side}>
-        <Panel title="Journal">
+        <Panel title={t.combat.log}>
           <ol className={styles.log}>
             {frame.log.map((event, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: journal en lecture seule, recalculé à chaque image
-              <li key={i}>{describeEvent(event, nameOf)}</li>
+              <li key={i}>{describeEvent(event, nameOf, t)}</li>
             ))}
           </ol>
         </Panel>
@@ -207,7 +210,7 @@ export function CombatView({
       <footer className={styles.controls}>
         <RoundButton
           icon={playing ? 'pause' : 'play'}
-          label={playing ? 'Pause' : finished ? 'Revoir' : 'Lecture'}
+          label={playing ? t.combat.pause : finished ? t.combat.replay : t.combat.play}
           onClick={() => {
             if (finished) setTick(0)
             setPlaying((p) => !p)
@@ -216,14 +219,18 @@ export function CombatView({
         {COMBAT_SPEEDS.map((s) => (
           <RoundButton
             key={s}
-            label={`Vitesse ×${s}`}
+            label={t.combat.speed(s)}
             active={s === speed}
             onClick={() => onSpeed(s)}
           >
             ×{s}
           </RoundButton>
         ))}
-        <RoundButton icon="skip" label="Passer" onClick={() => setTick(playback.totalTicks)} />
+        <RoundButton
+          icon="skip"
+          label={t.combat.skip}
+          onClick={() => setTick(playback.totalTicks)}
+        />
       </footer>
     </div>
   )

@@ -1,0 +1,239 @@
+/** Menu principal. */
+export const menu = {
+  tagline: 'Bâtis ton royaume case par case. Il se bat tout seul.',
+  mainMenu: 'Menu principal',
+  newRun: 'Nouvelle run',
+  continue: 'Continuer',
+  kingdom: 'Royaume',
+  codex: 'Codex',
+  options: 'Options',
+  status: (round: number, wins: number, lives: number) =>
+    `Manche ${round} en cours · ${wins} victoire${wins > 1 ? 's' : ''} · ${lives} vie${lives > 1 ? 's' : ''}`,
+  lastKingdom: 'Dernier royaume',
+  yourLastKingdom: 'Ton dernier royaume',
+  emptyDomain: 'Un domaine vide',
+  firstKingdom: "Ton premier royaume t'attend.",
+  sandbox: 'Bac à sable de combat',
+  designSystem: "Composants d'interface",
+}
+
+/** Choix du royaume. */
+export const chooseKingdom = {
+  title: 'Choisis ton royaume',
+  kingdom: 'Royaume',
+  missingRenown: (n: number) =>
+    `Il vous manque ${n} Renommée. Elle se gagne à la fin de chaque run.`,
+  unlock: 'Débloquer',
+  start: 'Départ',
+  lives: 'Vies',
+  plot: (name: string) => `Parcelle ${name}`,
+  winsToWin: 'Victoires pour gagner',
+  stock: 'Stock de combat',
+  replaceRun: 'Remplacer la run',
+  launchRun: 'Lancer la run',
+  replaceWarning: "Une run est en cours : la lancer l'abandonne. Clique encore pour confirmer.",
+}
+
+/** Méta-progression : collection et bonus permanents. */
+export const kingdom = {
+  tabs: { collection: 'Collection', bonus: 'Bonus permanents', codex: 'Codex' },
+  menu: 'Menu',
+  title: 'Mon royaume',
+  sections: 'Sections du royaume',
+  allFactions: 'Toutes',
+  filter: 'Royaume',
+  owned: (owned: number, total: number, ready: number) =>
+    `${owned} / ${total} · ${ready} amélioration${ready > 1 ? 's' : ''} prête${ready > 1 ? 's' : ''}`,
+  level: (level: number) => `Niveau ${level}`,
+  locked: 'Verrouillé',
+  maxLevel: 'Niveau maximal atteint.',
+  fragments: (have: number, need: number, bonus: number) =>
+    `Fragments : ${have} / ${need}. Chaque niveau ajoute ${bonus} % aux stats.`,
+  upgrade: (cost: number) => `Améliorer · ${cost} Renommée`,
+  buyHint: "Ce bâtiment s'achète avec de la Renommée, ou sort d'un coffre de fin de run.",
+  unlock: (cost: number) => `Débloquer · ${cost} Renommée`,
+  unlockKingdom: (faction: string) => `Débloque le royaume ${faction} pour l'obtenir.`,
+  bonuses: {
+    seals: { label: 'Sceaux de départ', perRank: (n: number) => `+${n} Sceau par rang` },
+    lives: { label: 'Vie supplémentaire', perRank: (n: number) => `+${n} vie par rang` },
+    reserve: {
+      label: 'Place de Réserve royale',
+      perRank: (n: number) => `+${n} place par rang`,
+    },
+    food: { label: 'Nourriture de départ', perRank: (n: number) => `+${n} Nourriture par rang` },
+    gold: { label: 'Or de départ', perRank: (n: number) => `+${n} Or par rang` },
+    wood: { label: 'Bois de départ', perRank: (n: number) => `+${n} Bois par rang` },
+    stone: { label: 'Pierre de départ', perRank: (n: number) => `+${n} Pierre par rang` },
+  },
+  rank: (rank: number, ranks: number) => `Rang ${rank} sur ${ranks}`,
+  maximum: 'Maximum',
+}
+
+/** Codex : règles du combat expliquées au joueur. */
+export const codex = {
+  statusesTitle: 'Statuts',
+  statuses: {
+    burn: (damage: number, decay: number) =>
+      `${damage} dégât par seconde et par charge ; perd une charge toutes les ${decay} s.`,
+    plague: (pct: number) => `−${pct} % de soins reçus par charge.`,
+    siege: (pct: number, max: number) =>
+      `+${pct} % aux temps de recharge ennemis par charge (${max} au plus).`,
+    morale: (pct: number, decay: number) =>
+      `+${pct} % de dégâts par charge ; perd une charge toutes les ${decay} s.`,
+    vigilance: (pct: number) => `+${pct} % de précision par charge.`,
+    smoke: (pct: number) => `−${pct} % de précision par charge.`,
+    fervor: (pct: number) => `+${pct} % de vitesse de déclenchement par charge.`,
+  },
+  triggersTitle: 'Déclencheurs',
+  triggers: {
+    active: 'Agit à chaque fin de recharge : frappe, tir, sort.',
+    production: 'Produit des ressources à chaque fin de recharge.',
+    passive: 'Bonus permanent, sans recharge.',
+    combatStart: 'Agit une fois, au début du combat.',
+    roundEnd: 'Agit après le combat, entre deux manches.',
+  },
+  resourcesTitle: 'Ressources',
+  resources: {
+    food: 'Endurance : les militaires en consomment à chaque frappe.',
+    gold: 'Mana : magie, mercenaires, gros bâtiments.',
+    wood: 'Munitions : tirs et engins de siège.',
+    stone: 'Défense : Armure active et réparations.',
+  },
+  stock: (start: number, max: number) => `Départ : ${start}, maximum ${max}.`,
+  placementTitle: 'Placement',
+  placement: [
+    'On ne construit que sur une parcelle ; la Place du village est déjà posée.',
+    "Les parcelles s'achètent au chariot, pivotent et se vendent tant qu'elles sont vides.",
+    'Trois exemplaires du même bâtiment au même niveau fusionnent (niveau 3 au plus).',
+    'Les effets « adjacent » comptent les quatre cases voisines du bâtiment.',
+  ],
+  relicsTitle: 'Reliques',
+  soon: 'Pas encore en jeu',
+}
+
+/** Run en cours et menu pause. */
+export const run = {
+  pause: 'Pause',
+  ending: 'Fin de la run…',
+  round: (round: number) => `Manche ${round}`,
+  resume: 'Reprendre',
+  quit: 'Quitter vers le menu',
+  confirmAbandon: 'Confirmer l’abandon',
+  abandon: 'Abandonner la run',
+  abandonNote: 'La run sera perdue ; tu gardes la Renommée de tes victoires.',
+  savedNote: 'La run est sauvegardée à chaque action.',
+}
+
+/** Résultat d'une manche. */
+export const roundResult = {
+  triumph: 'Royaume triomphant',
+  fallen: 'Le royaume est tombé',
+  draw: 'Égalité',
+  victory: 'Victoire',
+  defeat: 'Défaite',
+  subtitle: (round: number, elite: boolean, opponent: string) =>
+    `Manche ${round}${elite ? " · combat d'élite" : ''} · contre ${opponent}`,
+  seals: (n: number) => `+${n} Sceaux`,
+  income: 'revenu de fin de manche',
+  wins: (wins: number, of: number) => `${wins} victoire${wins > 1 ? 's' : ''} sur ${of}`,
+  lives: (lives: number, of: number) => `${lives} vie${lives > 1 ? 's' : ''} sur ${of}`,
+  lifeLost: 'une vie perdue',
+  noLifeLost: 'aucune vie perdue',
+  relicChoice: 'Choix de relique',
+  chooseRelic: 'Choisis une relique',
+  skip: 'Ne rien prendre',
+  summary: 'Voir le bilan',
+  next: 'Manche suivante',
+}
+
+/** Bilan de fin de run. */
+export const runEnd = {
+  subtitle: (faction: string, round: number) => `Fin de run · ${faction} · manche ${round}`,
+  renown: (n: number) => `+${n} Renommée`,
+  renownDetail: 'selon le nombre de victoires',
+  summary: 'Bilan de la run',
+  wins: (n: number) => `victoire${n > 1 ? 's' : ''}`,
+  livesLost: (n: number) => `vie${n > 1 ? 's' : ''} perdue${n > 1 ? 's' : ''}`,
+  rounds: 'manches',
+  damage: 'Dégâts infligés',
+  noDamage: 'Aucun dégât infligé.',
+  finalKingdom: 'Royaume final',
+  yourFinalKingdom: 'Ton royaume final',
+  chest: 'Coffre',
+  unlocked: 'Nouveau bâtiment débloqué',
+  noFragments: 'Pas de fragments : il faut au moins une victoire.',
+  fragmentsOf: (name: string) => `Fragments ${name}`,
+  fragmentsHint: 'Les fragments font monter le niveau permanent des bâtiments, dans Royaume.',
+  playAgain: 'Rejouer',
+}
+
+/** Options. */
+export const options = {
+  saveFileName: 'kingsplot-sauvegarde.json',
+  language: 'Langue',
+  languageLabel: "Langue de l'interface",
+  sound: 'Son',
+  master: 'Général',
+  music: 'Musique',
+  effects: 'Effets',
+  noSound: "Le jeu n'a pas encore de sons : ces réglages sont gardés pour plus tard.",
+  game: 'Jeu',
+  combatSpeed: 'Vitesse de combat',
+  damageNumbers: 'Chiffres de dégâts',
+  placementHints: 'Aide au placement',
+  placementHintsHint: 'Surligne les destinations pendant le glisser',
+  confirmSell: 'Confirmer avant de vendre',
+  display: 'Affichage',
+  reducedMotion: 'Réduire les animations',
+  reducedMotionHint: 'Combat sans tremblements ni chiffres qui flottent',
+  shortcuts: 'Raccourcis',
+  shortcutList: [
+    ['R', 'Pivoter la pièce tenue'],
+    ['Échap', 'Lâcher la pièce / pause'],
+    ['Espace', 'Pause du combat'],
+    ['F', 'Accélérer le combat'],
+    ['C', 'Combattre'],
+  ] as [string, string][],
+  save: 'Sauvegarde',
+  saveHint:
+    'La partie est gardée dans ce navigateur. Exporte-la pour la garder ailleurs ou la passer sur un autre appareil.',
+  export: 'Exporter',
+  import: 'Importer',
+  imported: 'Sauvegarde importée.',
+}
+
+/** Textes communs. */
+export const common = {
+  loading: 'Chargement…',
+}
+
+/** Construction (boutique). */
+export const shop = {
+  wins: 'Victoires',
+  nextOpponent: 'Prochain adversaire',
+  elite: 'Élite',
+  incomeTitle: (win: number, loss: number) =>
+    `Après le combat : +${win} Sceaux en cas de victoire, +${loss} sinon`,
+  sealsInHand: 'Sceaux en caisse',
+  treasury: 'Trésor',
+  income: (loss: number, win: number) => `+${loss} à +${win} après le combat`,
+  reserve: 'Réserve royale',
+  emptySlot: 'Emplacement libre',
+  kingdomRelics: 'Reliques du royaume',
+  inHand: 'en main',
+  rotate: (degrees: number) => `pivoter (${degrees}°)`,
+  escKey: 'Échap',
+  drop: 'lâcher',
+  hint: 'Glisse un chariot sur une parcelle, ou clique pour prendre puis pour poser.',
+  caravan: 'Caravane',
+  unpin: 'Retirer la réservation',
+  pin: (cost: number) => `Réserver (${cost} Sceau)`,
+  pinnedTitle: 'Réservé pour la manche suivante',
+  pinTitle: (cost: number) => `Réserver : ${cost} Sceau`,
+  sell: 'Vendre',
+  sellConfirm: 'Vendre ?',
+  yes: 'Oui',
+  no: 'Non',
+  buyback: (pct: number) => `Rachat · ${pct} %`,
+  reroll: 'Nouvelle caravane',
+}

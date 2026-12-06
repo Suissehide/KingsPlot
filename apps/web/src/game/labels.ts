@@ -1,64 +1,64 @@
-import type { CombatEvent, Status } from '@kingsplot/engine'
-import { buildingById, RESOURCE_LABELS } from './catalog'
-
-export const STATUS_LABELS: Record<Status, string> = {
-  burn: 'Brûlure',
-  plague: 'Peste',
-  siege: 'Siège',
-  morale: 'Moral',
-  vigilance: 'Vigilance',
-  smoke: 'Fumée',
-  fervor: 'Ferveur',
-}
-
-export const SIDE_LABELS = { A: 'Ton royaume', B: 'Adversaire' } as const
+import type { CombatEvent } from '@kingsplot/engine'
+import type { Messages } from '@/i18n/messages'
 
 /** Texte d'un événement du journal ; `nameOf` donne le nom d'un bâtiment posé d'après son uid. */
-export function describeEvent(event: CombatEvent, nameOf: (uid: string) => string): string {
+export function describeEvent(
+  event: CombatEvent,
+  nameOf: (uid: string) => string,
+  t: Messages,
+): string {
+  const { labels } = t
+  const log = labels.log
   const seconds = `${(event.tick / 10).toFixed(1)} s`
-  const who = 'uid' in event && event.uid ? nameOf(event.uid) : SIDE_LABELS[sideOf(event)]
-  switch (event.type) {
-    case 'hit': {
-      const crit = event.crit ? ' (critique)' : ''
-      const armor = event.absorbed > 0 ? `, ${event.absorbed} absorbés par l'Armure` : ''
-      return `${seconds} · ${who} touche : ${event.hpDamage} PV${crit}${armor}`
+  const side = (s: 'A' | 'B') => labels.sides[s]
+  const resource = (r: keyof typeof labels.resources) => labels.resources[r]
+  const who = 'uid' in event && event.uid ? nameOf(event.uid) : side(sideOf(event))
+  const line = (() => {
+    switch (event.type) {
+      case 'hit':
+        return log.hit(who, event.hpDamage, event.crit, event.absorbed)
+      case 'miss':
+        return log.miss(who)
+      case 'skipped':
+        return log.skipped(who, event.missing.map(resource).join(labels.and))
+      case 'heal':
+        return log.heal(who, event.amount)
+      case 'armor':
+        return log.armor(who, event.amount)
+      case 'status': {
+        const sign = event.delta > 0 ? '+' : ''
+        return log.status(
+          labels.statuses[event.status],
+          `${sign}${event.delta}`,
+          side(event.side),
+          event.total,
+        )
+      }
+      case 'steal':
+        return log.steal(who, event.amount, resource(event.resource))
+      case 'resource':
+        return log.resource(
+          who,
+          side(event.side),
+          event.amount > 0,
+          Math.abs(event.amount),
+          resource(event.resource),
+        )
+      case 'stun':
+        return log.stun(who, side(event.side), event.ms / 1000)
+      case 'sacrifice':
+        return log.sacrifice(who, event.amount)
+      case 'burn':
+        return log.burn(event.damage, side(event.side))
+      case 'combatEnd':
+        return log.combatEnd
+      default:
+        return event.type
     }
-    case 'miss':
-      return `${seconds} · ${who} rate sa cible`
-    case 'skipped':
-      return `${seconds} · ${who} manque de ${event.missing.map((r) => RESOURCE_LABELS[r]).join(' et ')}`
-    case 'heal':
-      return `${seconds} · ${who} soigne ${event.amount} PV`
-    case 'armor':
-      return `${seconds} · ${who} donne ${event.amount} d'Armure`
-    case 'status': {
-      const sign = event.delta > 0 ? '+' : ''
-      return `${seconds} · ${STATUS_LABELS[event.status]} ${sign}${event.delta} sur ${SIDE_LABELS[event.side]} (${event.total})`
-    }
-    case 'steal':
-      return `${seconds} · ${who} vole ${event.amount} ${RESOURCE_LABELS[event.resource]}`
-    case 'resource': {
-      const verb = event.amount > 0 ? 'gagne' : 'perd'
-      return `${seconds} · ${who} : ${SIDE_LABELS[event.side]} ${verb} ${Math.abs(event.amount)} ${RESOURCE_LABELS[event.resource]}`
-    }
-    case 'stun':
-      return `${seconds} · ${who} étourdit ${SIDE_LABELS[event.side]} ${event.ms / 1000} s`
-    case 'sacrifice':
-      return `${seconds} · ${who} sacrifie ${event.amount} PV`
-    case 'burn':
-      return `${seconds} · Brûlure : ${event.damage} PV à ${SIDE_LABELS[event.side]}`
-    case 'combatEnd':
-      return `${seconds} · Fin du combat`
-    default:
-      return `${seconds} · ${event.type}`
-  }
+  })()
+  return `${seconds} · ${line}`
 }
 
 function sideOf(event: CombatEvent): 'A' | 'B' {
   return 'side' in event ? event.side : 'A'
-}
-
-/** Nom d'un bâtiment posé, d'après son uid (`A-3` → bâtiment de la liste de A). */
-export function buildingName(buildingId: string): string {
-  return buildingById(buildingId).name
 }

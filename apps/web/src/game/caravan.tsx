@@ -1,6 +1,7 @@
 import type { Building, Plot } from '@kingsplot/data'
 import { type Rotation, shapeCells } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
+import { useContent, useT } from '@/i18n'
 import { SealCoin } from '@/ui/components'
 import { Icon } from '@/ui/icon'
 import { cx } from '@/ui/kit'
@@ -73,11 +74,12 @@ export function Footprint({
   const h = Math.max(...cells.map((c) => c.y)) + 1
   const filled = new Set(cells.map((c) => `${c.x}-${c.y}`))
   const n = cells.length
+  const t = useT()
   return (
     <span
       className={styles.footprint}
-      title={`Occupe ${n} case${n > 1 ? 's' : ''} (${w}×${h})`}
-      aria-label={`${n} case${n > 1 ? 's' : ''}, ${w} sur ${h}`}
+      title={t.game.footprintTitle(n, w, h)}
+      aria-label={t.game.footprintLabel(n, w, h)}
       role="img"
     >
       <span
@@ -247,6 +249,9 @@ export function Wagon({
   const rarity = def.rarity
   const basePrice = def.price
   const onSale = !sold && price < basePrice
+  const t = useT()
+  const content = useContent()
+  const name = content.name(def.id)
   return (
     <div
       className={cx(
@@ -270,7 +275,7 @@ export function Wagon({
         onClick={onActivate}
         onPointerEnter={() => !sold && onHover?.()}
         onFocus={() => !sold && onHover?.()}
-        aria-label={`${def.name}, ${price} Sceaux${sold ? ', vendu' : short ? ', trop cher' : ''}`}
+        aria-label={t.game.wagonLabel(name, price, sold, Boolean(short))}
       >
         <span className={styles.loadSlot}>
           {!sold &&
@@ -290,12 +295,12 @@ export function Wagon({
             ) : null)}
         </span>
         <WagonArt rarity={rarity} empty={sold} />
-        {pinned && !sold && <span className={styles.pinRibbon}>Épinglé</span>}
-        {onSale && <span className={styles.sale}>Solde</span>}
+        {pinned && !sold && <span className={styles.pinRibbon}>{t.game.pinned}</span>}
+        {onSale && <span className={styles.sale}>{t.game.sale}</span>}
       </button>
 
       {sold ? (
-        <span className={styles.soldTag}>Vendu</span>
+        <span className={styles.soldTag}>{t.game.sold}</span>
       ) : (
         <>
           <span className={styles.tags}>
@@ -308,7 +313,7 @@ export function Wagon({
               color={building ? `var(--kp-color-faction-${building.faction})` : plotColor(def.id)}
             />
           </span>
-          <span className={styles.name}>{def.name}</span>
+          <span className={styles.name}>{name}</span>
           <button
             type="button"
             className={cx(styles.pin, pinned && styles.pinOn)}

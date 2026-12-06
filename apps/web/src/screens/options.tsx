@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { LOCALES, useT } from '@/i18n'
 import { type Options, useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, Segmented } from '@/ui/components'
@@ -15,14 +16,6 @@ const SPEEDS = [
   { value: 4, label: '×4' },
 ] as const
 
-const SHORTCUTS = [
-  ['R', 'Pivoter la pièce tenue'],
-  ['Échap', 'Lâcher la pièce / pause'],
-  ['Espace', 'Pause du combat'],
-  ['F', 'Accélérer le combat'],
-  ['C', 'Combattre'],
-] as const
-
 /** Réglages (maquette options.html). Tout est gardé dans la sauvegarde locale. */
 export function OptionsScreen() {
   const hydrated = useHydrated()
@@ -33,6 +26,8 @@ export function OptionsScreen() {
   const notice = useGame((s) => s.notice)
   const file = useRef<HTMLInputElement>(null)
   const [imported, setImported] = useState(false)
+  const t = useT()
+  const o = t.options
 
   const volume = (key: keyof Options['volume']) => (v: number) =>
     setOptions({ volume: { ...options.volume, [key]: v } })
@@ -42,7 +37,7 @@ export function OptionsScreen() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'kingsplot-sauvegarde.json'
+    a.download = o.saveFileName
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -54,61 +49,75 @@ export function OptionsScreen() {
 
   return (
     <World scene="clearing">
-      <ScreenBar back="/" title="Options" />
+      <ScreenBar back="/" title={t.menu.options} />
       <div className={common.page}>
         {!hydrated ? (
-          <p className={common.loading}>Chargement…</p>
+          <p className={common.loading}>{t.common.loading}</p>
         ) : (
           <div className={styles.grid}>
-            <Panel title="Son">
-              <Slider label="Général" value={options.volume.master} onChange={volume('master')} />
-              <Slider label="Musique" value={options.volume.music} onChange={volume('music')} />
-              <Slider label="Effets" value={options.volume.effects} onChange={volume('effects')} />
-              <p className={common.muted}>
-                Le jeu n'a pas encore de sons : ces réglages sont gardés pour plus tard.
-              </p>
+            <Panel title={o.language}>
+              <div className={styles.line}>
+                <span>{o.languageLabel}</span>
+                <Segmented
+                  label={o.languageLabel}
+                  options={LOCALES}
+                  value={options.locale}
+                  onChange={(locale) => setOptions({ locale })}
+                />
+              </div>
             </Panel>
 
-            <Panel title="Jeu">
+            <Panel title={o.sound}>
+              <Slider label={o.master} value={options.volume.master} onChange={volume('master')} />
+              <Slider label={o.music} value={options.volume.music} onChange={volume('music')} />
+              <Slider
+                label={o.effects}
+                value={options.volume.effects}
+                onChange={volume('effects')}
+              />
+              <p className={common.muted}>{o.noSound}</p>
+            </Panel>
+
+            <Panel title={o.game}>
               <div className={styles.line}>
-                <span>Vitesse de combat</span>
+                <span>{o.combatSpeed}</span>
                 <Segmented
-                  label="Vitesse de combat"
+                  label={o.combatSpeed}
                   options={SPEEDS}
                   value={options.combatSpeed}
                   onChange={(combatSpeed) => setOptions({ combatSpeed })}
                 />
               </div>
               <Toggle
-                label="Chiffres de dégâts"
+                label={o.damageNumbers}
                 checked={options.damageNumbers}
                 onChange={(damageNumbers) => setOptions({ damageNumbers })}
               />
               <Toggle
-                label="Aide au placement"
-                hint="Surligne les destinations pendant le glisser"
+                label={o.placementHints}
+                hint={o.placementHintsHint}
                 checked={options.placementHints}
                 onChange={(placementHints) => setOptions({ placementHints })}
               />
               <Toggle
-                label="Confirmer avant de vendre"
+                label={o.confirmSell}
                 checked={options.confirmSell}
                 onChange={(confirmSell) => setOptions({ confirmSell })}
               />
             </Panel>
 
-            <Panel title="Affichage">
+            <Panel title={o.display}>
               <Toggle
-                label="Réduire les animations"
-                hint="Combat sans tremblements ni chiffres qui flottent"
+                label={o.reducedMotion}
+                hint={o.reducedMotionHint}
                 checked={options.reducedMotion}
                 onChange={(reducedMotion) => setOptions({ reducedMotion })}
               />
             </Panel>
 
-            <Panel title="Raccourcis">
+            <Panel title={o.shortcuts}>
               <dl className={styles.shortcuts}>
-                {SHORTCUTS.map(([key, action]) => (
+                {o.shortcutList.map(([key, action]) => (
                   <div key={key}>
                     <dt>
                       <kbd>{key}</kbd>
@@ -119,17 +128,14 @@ export function OptionsScreen() {
               </dl>
             </Panel>
 
-            <Panel title="Sauvegarde">
-              <p className={common.muted}>
-                La partie est gardée dans ce navigateur. Exporte-la pour la garder ailleurs ou la
-                passer sur un autre appareil.
-              </p>
+            <Panel title={o.save}>
+              <p className={common.muted}>{o.saveHint}</p>
               <div className={common.row}>
                 <PlateButton icon="arrow" onClick={download}>
-                  Exporter
+                  {o.export}
                 </PlateButton>
                 <PlateButton icon="plus" onClick={() => file.current?.click()}>
-                  Importer
+                  {o.import}
                 </PlateButton>
                 <input
                   ref={file}
@@ -139,7 +145,7 @@ export function OptionsScreen() {
                   onChange={(e) => void upload(e.target.files?.[0])}
                 />
               </div>
-              {imported && <p role="status">Sauvegarde importée.</p>}
+              {imported && <p role="status">{o.imported}</p>}
               {notice && <p role="alert">{notice}</p>}
             </Panel>
           </div>

@@ -23,3 +23,14 @@ Incohérences (signalées dans `DATA_REPORT.md`, non bloquantes) : prix hors de 
 `production` ne contient que les taux fixes (« +0,3 Or/s, +0,2 Pierre/s ») ; les productions conditionnelles restent dans `productionText` et relèvent de la bibliothèque d'effets du moteur.
 
 Les fichiers générés sont exclus de Biome : ne pas les modifier à la main.
+
+## Traductions
+
+L'onglet **Traductions** du tableur donne, pour chaque ID (bâtiments, aménagements, parcelles,
+reliques, modificateurs, évolutions), le nom français et les textes d'effet et de production
+anglais. Les colonnes « Nom (EN) », « Effet (FR) » et « Production (FR) » recopient l'onglet
+d'origine : si celui-ci change, `pnpm data:build` signale la traduction à revoir dans
+`DATA_REPORT.md`. Une traduction vide retombe sur le texte d'origine.
+
+Le résultat est `src/generated/texts.json`, exposé par `texts`, `contentName`, `contentEffect` et
+`contentProduction`. Les noms anglais du tableur restent la référence des slugs d'assets.

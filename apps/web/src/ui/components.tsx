@@ -1,4 +1,7 @@
+'use client'
+
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { useT } from '@/i18n'
 import { Icon, SpriteSymbol } from './icon'
 import styles from './ui.module.css'
 
@@ -62,7 +65,7 @@ export function SealCoin({
   value,
   size = 34,
   short,
-  label = 'Sceaux',
+  label,
   className,
 }: {
   value: ReactNode
@@ -71,12 +74,13 @@ export function SealCoin({
   label?: string
   className?: string
 }) {
+  const t = useT()
   return (
     <span
       className={cx(styles.sealCoin, short && styles.sealShort, className)}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}
       role="img"
-      aria-label={`${value} ${label}`}
+      aria-label={`${value} ${label ?? t.labels.seals}`}
     >
       <svg aria-hidden="true" viewBox="0 0 100 100" className={styles.sealWax}>
         <path d={WAX} className={styles.sealBlob} />
@@ -183,10 +187,11 @@ export function Segmented<T extends string | number>({
 export function HpBar({ hp, maxHp, width = 220 }: { hp: number; maxHp: number; width?: number }) {
   const ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)))
   const shown = Math.ceil(Math.max(0, hp))
+  const t = useT()
   return (
     <div
       role="progressbar"
-      aria-label="Points de vie"
+      aria-label={t.ui.hitPoints}
       aria-valuemin={0}
       aria-valuemax={maxHp}
       aria-valuenow={shown}
@@ -203,8 +208,9 @@ export function HpBar({ hp, maxHp, width = 220 }: { hp: number; maxHp: number; w
 
 /** Bouclier portant la valeur d'Armure. */
 export function ArmorShield({ value, size = 30 }: { value: number; size?: number }) {
+  const t = useT()
   return (
-    <div role="img" aria-label={`Armure ${value}`} className={styles.shield}>
+    <div role="img" aria-label={`${t.labels.armor} ${value}`} className={styles.shield}>
       <svg aria-hidden="true" width={size} height={size * 1.15} viewBox="0 0 24 28">
         <path
           d="M12 1.5 21.5 5v8c0 6.5-4.2 11-9.5 13.5C6.7 24 2.5 19.5 2.5 13V5z"
@@ -385,10 +391,11 @@ export function SunTimer({
   }
   const sun = point(seconds)
   const night = seconds >= suddenDeath
+  const t = useT()
   return (
     <div
       role="img"
-      aria-label={`Temps : ${Math.floor(seconds)} secondes, mort subite à ${suddenDeath} secondes`}
+      aria-label={t.ui.sunTimer(Math.floor(seconds), suddenDeath)}
       className={styles.sunTimer}
     >
       <svg aria-hidden="true" width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
@@ -416,7 +423,7 @@ export function SunTimer({
         />
       </svg>
       <span className={cx(styles.onMap, styles.sunLabel)}>
-        {night ? 'Nuit : mort subite' : `${Math.floor(seconds)} s`}
+        {night ? t.ui.suddenDeath : `${Math.floor(seconds)} s`}
       </span>
     </div>
   )

@@ -2,7 +2,8 @@
 
 import { RUN_RULES, type RunState } from '@kingsplot/engine'
 import { useState } from 'react'
-import { RARITY_LABELS, RELIC_SOURCE_LABELS, relicDef } from '@/game/catalog'
+import { relicDef } from '@/game/catalog'
+import { useContent, useT } from '@/i18n'
 import { type LastCombat, useGame } from '@/state/store'
 import { PlateButton, RibbonButton } from '@/ui/components'
 import { RelicNiche, RewardPlate, RibbonTitle } from '@/ui/kit'
@@ -18,17 +19,20 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
   const [chosen, setChosen] = useState<string | null>(null)
   const maxLives = RUN_RULES.lives + (meta.bonuses.lives ?? 0)
   const last = run.history[run.history.length - 1]
+  const t = useT()
+  const r_ = t.roundResult
+  const content = useContent()
 
   const title =
     run.outcome === 'victory'
-      ? 'Royaume triomphant'
+      ? r_.triumph
       : run.outcome === 'defeat'
-        ? 'Le royaume est tombé'
+        ? r_.fallen
         : last?.draw
-          ? 'Égalité'
+          ? r_.draw
           : last?.won
-            ? 'Victoire'
-            : 'Défaite'
+            ? r_.victory
+            : r_.defeat
 
   const next = () => {
     if (run.phase === 'reward') chooseRelic(chosen)
@@ -42,44 +46,35 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
         {title}
       </RibbonTitle>
       {last && (
-        <p className={styles.subtitle}>
-          Manche {last.round}
-          {last.elite ? " · combat d'élite" : ''} · contre {last.opponentName}
-        </p>
+        <p className={styles.subtitle}>{r_.subtitle(last.round, last.elite, last.opponentName)}</p>
       )}
       <div className={styles.plates}>
         {combat && run.phase !== 'over' && (
-          <RewardPlate
-            symbol="c-seal"
-            value={`+${combat.sealsGained} Sceaux`}
-            detail="revenu de fin de manche"
-          />
+          <RewardPlate symbol="c-seal" value={r_.seals(combat.sealsGained)} detail={r_.income} />
         )}
-        <RewardPlate
-          symbol="c-trophy"
-          value={`${run.wins} victoire${run.wins > 1 ? 's' : ''} sur ${RUN_RULES.winsToWin}`}
-        />
+        <RewardPlate symbol="c-trophy" value={r_.wins(run.wins, RUN_RULES.winsToWin)} />
         <RewardPlate
           symbol="c-heart"
-          value={`${run.lives} vie${run.lives > 1 ? 's' : ''} sur ${maxLives}`}
-          detail={combat ? (combat.lifeLost ? 'une vie perdue' : 'aucune vie perdue') : undefined}
+          value={r_.lives(run.lives, maxLives)}
+          detail={combat ? (combat.lifeLost ? r_.lifeLost : r_.noLifeLost) : undefined}
         />
       </div>
 
       {run.phase === 'reward' && (
-        <section className={styles.relics} aria-label="Choix de relique">
-          <h2>Choisis une relique</h2>
+        <section className={styles.relics} aria-label={r_.relicChoice}>
+          <h2>{r_.chooseRelic}</h2>
           <div className={styles.niches}>
             {run.relicChoices.map((id) => {
               const r = relicDef(id)
               return (
                 <RelicNiche
                   key={id}
-                  name={r.name}
+                  name={content.name(r.id)}
+                  assetName={r.name}
                   category={r.category}
-                  rarityLabel={RARITY_LABELS[r.rarity]}
-                  source={RELIC_SOURCE_LABELS[r.source]}
-                  effect={r.effectText}
+                  rarityLabel={t.labels.rarities[r.rarity]}
+                  source={t.labels.relicSources[r.source]}
+                  effect={content.effect(r.id)}
                   chosen={chosen === id}
                   onClick={() => setChosen(chosen === id ? null : id)}
                 />
@@ -97,11 +92,11 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
               dismissCombat()
             }}
           >
-            Ne rien prendre
+            {r_.skip}
           </PlateButton>
         )}
         <RibbonButton icon="arrow" disabled={run.phase === 'reward' && !chosen} onClick={next}>
-          {run.phase === 'over' ? 'Voir le bilan' : 'Manche suivante'}
+          {run.phase === 'over' ? r_.summary : r_.next}
         </RibbonButton>
       </footer>
     </div>

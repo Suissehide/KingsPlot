@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Cinzel, Spectral } from 'next/font/google'
 import type { ReactNode } from 'react'
+import { LocaleSync } from '@/i18n/locale-sync'
 import '../styles/tokens.css'
 import './globals.css'
 
@@ -27,7 +28,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        <LocaleSync />
+        {children}
+      </body>
     </html>
   )
 }

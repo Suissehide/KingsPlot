@@ -11,15 +11,14 @@ import {
   summarizeKingdom,
 } from '@kingsplot/engine'
 import { useMemo } from 'react'
+import { formatNumber, type Locale, useLocale, useT } from '@/i18n'
 import { Icon } from '@/ui/icon'
 import { cx } from '@/ui/kit'
-import { buildingById, RESOURCE_LABELS } from './catalog'
+import { buildingById } from './catalog'
 import styles from './city-stats.module.css'
 
-const fmt = (v: number, digits = 1) =>
-  v.toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: 0 })
-
-const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v))}`
+const signed = (v: number, locale: Locale) =>
+  `${v > 0 ? '+' : v < 0 ? '−' : ''}${formatNumber(Math.abs(v), locale, 1)}`
 
 /**
  * Ce que vaut la ville du joueur avant le combat (écran de construction) : PV, Armure de départ,
@@ -35,58 +34,55 @@ export function CityStats({ run, ctx }: { run: RunState; ctx: RunContext }) {
     return { summary, used, room: plotCells(run, ctx).size }
   }, [run, ctx])
   const { summary, used, room } = view
+  const t = useT()
+  const c = t.cityStats
+  const locale = useLocale()
+  const fmt = (v: number, digits = 1) => formatNumber(v, locale, digits)
 
   return (
-    <section className={styles.panel} aria-label="Ta ville">
+    <section className={styles.panel} aria-label={c.title}>
       <h2 className={styles.title}>
-        <Icon name="crown" size={15} /> Ta ville
+        <Icon name="crown" size={15} /> {c.title}
       </h2>
       <dl className={styles.tiles}>
-        <div className={styles.tile} title="Points de vie du royaume au début du combat">
+        <div className={styles.tile} title={c.hpHint}>
           <dt>
-            <Icon name="heart" size={16} label="PV" />
+            <Icon name="heart" size={16} label={t.labels.hp} />
           </dt>
           <dd>{summary.maxHp}</dd>
-          <span>PV</span>
+          <span>{t.labels.hp}</span>
         </div>
-        <div className={styles.tile} title="Armure donnée au début du combat">
+        <div className={styles.tile} title={c.armorHint}>
           <dt>
-            <Icon name="shield" size={16} label="Armure" />
+            <Icon name="shield" size={16} label={t.labels.armor} />
           </dt>
           <dd>{summary.startArmor}</dd>
-          <span>Armure</span>
+          <span>{t.labels.armor}</span>
         </div>
-        <div
-          className={cx(styles.tile, styles.wide)}
-          title="Dégâts moyens par seconde, précision et critiques comprises, sans manque de ressources ni Armure adverse"
-        >
+        <div className={cx(styles.tile, styles.wide)} title={c.dpsHint}>
           <dt>
-            <Icon name="sword" size={16} label="Dégâts par seconde" />
+            <Icon name="sword" size={16} label={c.dps} />
           </dt>
           <dd>{fmt(summary.damagePerSecond)}</dd>
-          <span>
-            dégâts/s · {summary.attackers} attaquant{summary.attackers > 1 ? 's' : ''}
-          </span>
+          <span>{c.dpsUnit(summary.attackers)}</span>
         </div>
       </dl>
       <p className={styles.room}>
         <Icon name="plot" size={15} />
-        <span>
-          {run.buildings.length} bâtiment{run.buildings.length > 1 ? 's' : ''} · {used}/{room} cases
-        </span>
+        <span>{c.room(run.buildings.length, used, room)}</span>
       </p>
       <table className={styles.resources}>
-        <caption>Ressources en combat</caption>
+        <caption>{c.resources}</caption>
         <thead>
           <tr>
             <th scope="col">
-              <span className={styles.sr}>Ressource</span>
+              <span className={styles.sr}>{c.resource}</span>
             </th>
-            <th scope="col" title="Stock au début du combat">
-              Départ
+            <th scope="col" title={c.startHint}>
+              {c.start}
             </th>
-            <th scope="col" title="Production moins consommation, par seconde">
-              Bilan/s
+            <th scope="col" title={c.netHint}>
+              {c.net}
             </th>
           </tr>
         </thead>
@@ -97,19 +93,23 @@ export function CityStats({ run, ctx }: { run: RunState; ctx: RunContext }) {
             return (
               <tr
                 key={r}
-                title={`${RESOURCE_LABELS[r]} : +${fmt(s.produced, 2)}/s produits, −${fmt(s.consumed, 2)}/s consommés`}
+                title={c.resourceHint(
+                  t.labels.resources[r],
+                  fmt(s.produced, 2),
+                  fmt(s.consumed, 2),
+                )}
               >
                 <th scope="row">
                   <span
                     className={styles.token}
                     style={{ background: `var(--kp-color-resource-${r})` }}
                   >
-                    <Icon name={r} size={13} label={RESOURCE_LABELS[r]} />
+                    <Icon name={r} size={13} label={t.labels.resources[r]} />
                   </span>
                 </th>
                 <td>{fmt(s.start)}</td>
                 <td className={cx(net < -1e-9 && styles.deficit, net > 1e-9 && styles.surplus)}>
-                  {Math.abs(net) < 1e-9 ? '0' : signed(net)}
+                  {Math.abs(net) < 1e-9 ? '0' : signed(net, locale)}
                 </td>
               </tr>
             )

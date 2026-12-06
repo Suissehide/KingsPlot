@@ -12,6 +12,7 @@ import {
   simulateCombat,
 } from '@kingsplot/engine'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useContent, useT } from '@/i18n'
 import {
   type FactionId,
   KingdomStandard,
@@ -28,26 +29,15 @@ import { River, WorldBackdrop } from '@/ui/world'
 import { nextRotation, place, remove } from './board'
 import { BoardView } from './board-view'
 import { BuildingPreview } from './building-preview'
-import { buildingById, FACTION_LABELS, playableBuildings, RESOURCE_LABELS } from './catalog'
-import { describeEvent, STATUS_LABELS } from './labels'
+import { buildingById, FACTIONS, playableBuildings } from './catalog'
+import { describeEvent } from './labels'
 import { Playback } from './playback'
 import styles from './sandbox.module.css'
 
 const TICK_MS = 100
 const SPEEDS = [1, 2, 4] as const
-const FACTIONS = Object.keys(FACTION_LABELS) as FactionId[]
 
 type Boards = Record<Side, Placement[]>
-
-const SHELVES: readonly { value: FactionId | 'all'; label: string }[] = [
-  { value: 'all', label: `Tous (${playableBuildings.length})` },
-  ...FACTIONS.map((f) => ({
-    value: f,
-    label: `${FACTION_LABELS[f]} (${playableBuildings.filter((b) => b.faction === f).length})`,
-  })),
-]
-
-const KINGDOM_NAMES: Record<Side, string> = { A: 'Ton royaume', B: 'Adversaire' }
 
 /**
  * Bac à sable de combat, mis en page comme l'écran de combat du design (combat.html) :
@@ -58,6 +48,17 @@ export function Sandbox() {
   const [boards, setBoards] = useState<Boards>({ A: [], B: [] })
   const [factions, setFactions] = useState<Record<Side, FactionId>>({ A: 'crown', B: 'elves' })
   const [selected, setSelected] = useState<string | undefined>(playableBuildings[0]?.id)
+  const t = useT()
+  const s_ = t.sandbox
+  const content = useContent()
+  const KINGDOM_NAMES = t.labels.sides
+  const SHELVES: readonly { value: FactionId | 'all'; label: string }[] = [
+    { value: 'all', label: s_.all(playableBuildings.length) },
+    ...FACTIONS.map((f) => ({
+      value: f,
+      label: `${t.labels.factions[f]} (${playableBuildings.filter((b) => b.faction === f).length})`,
+    })),
+  ]
   const [shelf, setShelf] = useState<FactionId | 'all'>('all')
   const shown = useMemo(
     () => playableBuildings.filter((b) => shelf === 'all' || b.faction === shelf),
@@ -113,18 +114,14 @@ export function Sandbox() {
       const uid = `${side}-${nextUid.current}`
       const outcome = place(boards[side], { uid, buildingId: selected, origin, rotation })
       if (!outcome.ok) {
-        setMessage(
-          outcome.reason === 'overlap'
-            ? 'Une case est déjà occupée.'
-            : 'Le bâtiment dépasse du domaine.',
-        )
+        setMessage(outcome.reason === 'overlap' ? t.errors.overlap : t.errors.outOfBounds)
         return
       }
       nextUid.current++
       setMessage(undefined)
       setBoards((b) => ({ ...b, [side]: outcome.placements }))
     },
-    [boards, selected, rotation],
+    [boards, selected, rotation, t],
   )
 
   const removeFrom = (side: Side, uid: string) =>
@@ -135,7 +132,7 @@ export function Sandbox() {
 
   const startCombat = () => {
     if (boards.A.length === 0 || boards.B.length === 0) {
-      setMessage('Pose au moins un bâtiment dans chaque domaine.')
+      setMessage(s_.needBuildings)
       return
     }
     try {
@@ -164,7 +161,7 @@ export function Sandbox() {
   const nameOf = (uid: string) => {
     const side = uid.startsWith('B-') ? 'B' : 'A'
     const placement = boards[side].find((p) => p.uid === uid)
-    return placement ? buildingById(placement.buildingId).name : uid
+    return placement ? content.name(placement.buildingId) : uid
   }
   const endSeconds = DEFAULT_RULES.maxDurationSeconds
   const seconds = frame ? frame.tick / 10 : 0
@@ -200,14 +197,14 @@ export function Sandbox() {
                         key={s}
                         status={s}
                         charges={snapshot.statuses[s]}
-                        label={STATUS_LABELS[s]}
+                        label={t.labels.statuses[s]}
                       />
                     ))}
                   {snapshot && snapshot.stunMs > 0 && (
                     <StatusPennant
                       status="stun"
                       charges={Math.ceil(snapshot.stunMs / 1000)}
-                      label="Étourdissement"
+                      label={t.labels.statuses.stun}
                     />
                   )}
                 </KingdomStandard>
@@ -227,13 +224,13 @@ export function Sandbox() {
                 />
               </div>
 
-              <ul className={styles.resources} aria-label="Ressources">
+              <ul className={styles.resources} aria-label={t.combat.resources}>
                 {RESOURCES.map((r) => (
                   <li key={r}>
                     <ResourceCounter
                       resource={r}
                       amount={snapshot?.resources[r] ?? DEFAULT_RULES.startingStock[r]}
-                      label={RESOURCE_LABELS[r]}
+                      label={t.labels.resources[r]}
                     />
                   </li>
                 ))}
@@ -246,12 +243,13 @@ export function Sandbox() {
 
       {editing ? (
         <aside className={styles.side}>
-          <Panel title="Bâtiments">
+          <Panel title={s_.buildings}>
             <p className={styles.hint}>
-              Choisis un bâtiment puis une case. <kbd>R</kbd> pour pivoter ({rotation * 90}°), clic
-              sur un bâtiment posé pour le retirer.
+              {s_.hintBefore}
+              <kbd>R</kbd>
+              {s_.hintAfter(rotation * 90)}
             </p>
-            <Segmented label="Faction" options={SHELVES} value={shelf} onChange={setShelf} />
+            <Segmented label={s_.faction} options={SHELVES} value={shelf} onChange={setShelf} />
             <ul className={styles.buildingList}>
               {shown.map((b) => (
                 <li key={b.id}>
@@ -265,23 +263,18 @@ export function Sandbox() {
                       className={styles.swatch}
                       style={{ background: `var(--kp-color-faction-${b.faction})` }}
                     />
-                    <span className={styles.buildingName}>{b.name}</span>
+                    <span className={styles.buildingName}>{content.name(b.id)}</span>
                     <span className={styles.shape}>{b.shape}</span>
                   </button>
                 </li>
               ))}
             </ul>
           </Panel>
-          {selected && (
-            <BuildingPreview
-              building={buildingById(selected)}
-              hint="Clic pour poser · R pour pivoter"
-            />
-          )}
-          <Panel title="Combat">
+          {selected && <BuildingPreview building={buildingById(selected)} hint={s_.previewHint} />}
+          <Panel title={s_.combat}>
             {(['A', 'B'] as const).map((side) => (
               <label key={side} className={styles.field2}>
-                Faction de {side === 'A' ? 'ton royaume' : "l'adversaire"}
+                {s_.factionOf(side)}
                 <select
                   value={factions[side]}
                   onChange={(e) =>
@@ -290,14 +283,14 @@ export function Sandbox() {
                 >
                   {FACTIONS.map((f) => (
                     <option key={f} value={f}>
-                      {FACTION_LABELS[f]}
+                      {t.labels.factions[f]}
                     </option>
                   ))}
                 </select>
               </label>
             ))}
             <label className={styles.field2}>
-              Seed
+              {s_.seed}
               <input
                 type="number"
                 value={seed}
@@ -307,16 +300,16 @@ export function Sandbox() {
             </label>
             <div className={styles.actions}>
               <PlateButton small onClick={mirror}>
-                Copier mon royaume
+                {s_.mirror}
               </PlateButton>
               <PlateButton small intent="danger" onClick={() => setBoards({ A: [], B: [] })}>
-                Tout vider
+                {s_.clear}
               </PlateButton>
             </div>
           </Panel>
           <div className={styles.sticky}>
             <RibbonButton icon="sword" onClick={startCombat}>
-              Combattre
+              {s_.fight}
             </RibbonButton>
             {message && (
               <p className={styles.message} role="alert">
@@ -333,23 +326,23 @@ export function Sandbox() {
             {frame.finished && (
               <p className={styles.outcome}>
                 {result.winner === 'draw'
-                  ? 'Égalité'
+                  ? s_.draw
                   : result.winner === 'A'
-                    ? 'Victoire'
-                    : 'Le royaume est tombé'}
-                {result.reason === 'timeout' && <small> (temps écoulé)</small>}
+                    ? s_.victory
+                    : s_.defeat}
+                {result.reason === 'timeout' && <small> {s_.timeout}</small>}
               </p>
             )}
-            <Panel title="Journal">
+            <Panel title={t.combat.log}>
               <ol className={styles.log}>
                 {frame.log.map((event, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: journal en lecture seule, recalculé à chaque image
-                  <li key={i}>{describeEvent(event, nameOf)}</li>
+                  <li key={i}>{describeEvent(event, nameOf, t)}</li>
                 ))}
               </ol>
             </Panel>
             <PlateButton icon="back" onClick={backToEdit}>
-              Modifier les royaumes
+              {s_.edit}
             </PlateButton>
           </aside>
         )
@@ -359,7 +352,7 @@ export function Sandbox() {
         <footer className={styles.controls}>
           <RoundButton
             icon={playing ? 'pause' : 'play'}
-            label={playing ? 'Pause' : frame.finished ? 'Rejouer' : 'Lecture'}
+            label={playing ? t.combat.pause : frame.finished ? t.combat.replay : t.combat.play}
             onClick={() => {
               if (frame.finished) setTick(0)
               setPlaying((p) => !p)
@@ -368,7 +361,7 @@ export function Sandbox() {
           {SPEEDS.map((s) => (
             <RoundButton
               key={s}
-              label={`Vitesse ×${s}`}
+              label={t.combat.speed(s)}
               active={s === speed}
               onClick={() => setSpeed(s)}
             >
@@ -377,7 +370,7 @@ export function Sandbox() {
           ))}
           <RoundButton
             icon="skip"
-            label="Passer"
+            label={t.combat.skip}
             onClick={() => {
               setPlaying(false)
               setTick(playback.totalTicks)
@@ -386,7 +379,7 @@ export function Sandbox() {
           <input
             className={styles.scrub}
             type="range"
-            aria-label="Position dans le combat"
+            aria-label={s_.scrub}
             min={0}
             max={playback.totalTicks}
             value={Math.floor(tick)}

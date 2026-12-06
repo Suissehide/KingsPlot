@@ -1,6 +1,7 @@
 import type { Building } from '@kingsplot/data'
 import type { Cell } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
+import { useContent, useT } from '@/i18n'
 import styles from './building-block.module.css'
 import { useModelSprite } from './building-model'
 
@@ -75,6 +76,8 @@ export function BuildingBlock({
   rotation?: number
 }) {
   const sprite = useModelSprite(building, 'board', rotation)
+  const t = useT()
+  const content = useContent()
   const minX = Math.min(...cells.map((c) => c.x))
   const minY = Math.min(...cells.map((c) => c.y))
   const spanX = Math.max(...cells.map((c) => c.x)) - minX + 1
@@ -108,12 +111,12 @@ export function BuildingBlock({
           }
         >
           {i === first && showName && !sprite && (
-            <span className={styles.name}>{building.name}</span>
+            <span className={styles.name}>{content.name(building.id)}</span>
           )}
           {i === first && label}
           {i === last && (
             <span className={styles.foot}>
-              {level > 1 && <span className={styles.level}>Niv. {level}</span>}
+              {level > 1 && <span className={styles.level}>{t.game.levelShort(level)}</span>}
               <span className={styles.seal} />
             </span>
           )}

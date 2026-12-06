@@ -12,20 +12,8 @@ export function buildingById(id: string): Building {
   return building
 }
 
-export const RESOURCE_LABELS = {
-  food: 'Nourriture',
-  gold: 'Or',
-  wood: 'Bois',
-  stone: 'Pierre',
-} as const
-
-export const FACTION_LABELS = {
-  neutral: 'Neutre',
-  crown: 'Couronne',
-  dwarves: 'Nains',
-  elves: 'Elfes',
-  necropolis: 'Nécropole',
-} as const
+/** Factions, dans l'ordre d'affichage. */
+export const FACTIONS = ['neutral', 'crown', 'dwarves', 'elves', 'necropolis'] as const
 
 /** Couleur d'une case selon le déclencheur du bâtiment : on lit d'un coup d'œil qui attaque et qui produit. */
 export const TRIGGER_COLORS = {
@@ -34,21 +22,6 @@ export const TRIGGER_COLORS = {
   passive: '#3f6f9f',
   combatStart: '#8a6aa8',
   roundEnd: '#8c7b5a',
-} as const
-
-export const TRIGGER_LABELS = {
-  active: 'Actif',
-  production: 'Production',
-  passive: 'Passif',
-  combatStart: 'Début de combat',
-  roundEnd: 'Fin de manche',
-} as const
-
-export const RARITY_LABELS = {
-  common: 'Commun',
-  rare: 'Rare',
-  epic: 'Épique',
-  legendary: 'Légendaire',
 } as const
 
 /** Contenu de la run (bâtiments, parcelles, reliques) tel que le moteur l'attend. */
@@ -81,19 +54,3 @@ export function plotTerrain(plotId: string): string {
 export function plotColor(plotId: string): string {
   return `var(--kp-color-terrain-${plotTerrain(plotId)})`
 }
-
-/** Identité des factions (GDD §3), affichée au choix du royaume. */
-export const FACTION_PITCH = {
-  crown: "Économie d'Or, Moral, armée régulière.",
-  dwarves: 'Rangée du bas, Pierre et Or, canons qui ignorent l’Armure.',
-  elves: 'Bosquets qui grandissent, critiques, précision.',
-  necropolis: 'Peste, cimetières, vol de ressources, magie.',
-} as const
-
-export const RELIC_SOURCE_LABELS = {
-  shop: 'Boutique',
-  elite: 'Élite',
-  boss: 'Boss',
-  event: 'Événement',
-  finalBoss: 'Boss final',
-} as const

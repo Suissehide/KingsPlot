@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useT } from '@/i18n'
 import { factionEmblemUrl } from '@/lib/assets'
 import styles from './kingdom-banner.module.css'
 import { cx } from './kit'
@@ -119,6 +120,7 @@ export function KingdomBanner({
   const selected = state === 'selected' || state === 'locked-selected'
   const emblem = useEmblem(faction)
   const nameRef = useFittedName(name)
+  const t = useT()
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: bannière dessinée, radio ARIA voulu par la spécification
@@ -126,7 +128,7 @@ export function KingdomBanner({
       type="button"
       role="radio"
       aria-checked={selected}
-      aria-label={locked ? `${name}, verrouillé, ${unlockCost} Renommée` : name}
+      aria-label={locked ? `${name}, ${t.ui.locked}, ${unlockCost} ${t.ui.renown}` : name}
       {...props}
       className={cx(styles.banner, selected && styles.selected, locked && styles.locked, className)}
       style={
