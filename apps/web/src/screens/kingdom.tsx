@@ -16,14 +16,8 @@ import { useState } from 'react'
 import { BuildingModel } from '@/game/building-model'
 import { BuildingPreview } from '@/game/building-preview'
 import { ShapeLoad } from '@/game/caravan'
-import {
-  FACTION_LABELS,
-  RARITY_LABELS,
-  RELIC_SOURCE_LABELS,
-  RESOURCE_LABELS,
-  TRIGGER_LABELS,
-} from '@/game/catalog'
-import { STATUS_LABELS } from '@/game/labels'
+import { FACTIONS } from '@/game/catalog'
+import { useContent, useT } from '@/i18n'
 import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, Segmented, STATUS_ICONS } from '@/ui/components'
@@ -34,11 +28,6 @@ import styles from './kingdom.module.css'
 import common from './screens.module.css'
 
 type Tab = 'collection' | 'bonus' | 'codex'
-const TABS = [
-  { value: 'collection', label: 'Collection' },
-  { value: 'bonus', label: 'Bonus permanents' },
-  { value: 'codex', label: 'Codex' },
-] as const
 
 /** Méta-progression : collection, bonus permanents et codex (maquettes royaume-*.html, codex.html). */
 export function KingdomScreen() {
@@ -52,19 +41,27 @@ export function KingdomScreen() {
     initial === 'bonus' || initial === 'codex' ? initial : 'collection',
   )
 
-  const change = (t: Tab) => {
-    setTab(t)
-    router.replace(t === 'collection' ? '/kingdom' : `/kingdom?tab=${t}`, { scroll: false })
+  const t = useT()
+  const k = t.kingdom
+  const tabs = [
+    { value: 'collection', label: k.tabs.collection },
+    { value: 'bonus', label: k.tabs.bonus },
+    { value: 'codex', label: k.tabs.codex },
+  ] as const
+
+  const change = (next: Tab) => {
+    setTab(next)
+    router.replace(next === 'collection' ? '/kingdom' : `/kingdom?tab=${next}`, { scroll: false })
   }
 
   return (
     <World scene="clearing">
-      <ScreenBar back="/" backLabel="Menu" title="Mon royaume" renown={meta.renown} />
+      <ScreenBar back="/" backLabel={k.menu} title={k.title} renown={meta.renown} />
       <div className={common.page}>
-        <Tabs tabs={TABS} value={tab} onChange={change} label="Sections du royaume" />
+        <Tabs tabs={tabs} value={tab} onChange={change} label={k.sections} />
         <div className={styles.sheet}>
           {!hydrated ? (
-            <p className={common.muted}>Chargement…</p>
+            <p className={common.muted}>{t.common.loading}</p>
           ) : tab === 'collection' ? (
             <Collection />
           ) : tab === 'bonus' ? (
@@ -84,13 +81,6 @@ export function KingdomScreen() {
 }
 
 type FactionFilter = 'all' | Building['faction']
-const FILTERS = [
-  { value: 'all', label: 'Toutes' },
-  ...(['neutral', 'crown', 'dwarves', 'elves', 'necropolis'] as const).map((f) => ({
-    value: f,
-    label: FACTION_LABELS[f],
-  })),
-] as const
 
 function Collection() {
   const meta = useGame((s) => s.meta)
@@ -98,6 +88,13 @@ function Collection() {
   const upgradeLevel = useGame((s) => s.upgradeLevel)
   const [filter, setFilter] = useState<FactionFilter>('all')
   const [selectedId, setSelectedId] = useState(buildings[0]?.id ?? '')
+  const t = useT()
+  const k = t.kingdom
+  const content = useContent()
+  const filters: readonly { value: FactionFilter; label: string }[] = [
+    { value: 'all', label: k.allFactions },
+    ...FACTIONS.map((f) => ({ value: f, label: t.labels.factions[f] })),
+  ]
 
   const level = (id: string) => meta.levels[id] ?? 1
   const fragments = (id: string) => meta.fragments[id] ?? 0
@@ -117,11 +114,8 @@ function Collection() {
     <div className={common.columns}>
       <section>
         <div className={styles.toolbar}>
-          <Segmented label="Royaume" options={FILTERS} value={filter} onChange={setFilter} />
-          <span className={common.muted}>
-            {owned} / {buildings.length} · {readyCount} amélioration
-            {readyCount > 1 ? 's' : ''} prête{readyCount > 1 ? 's' : ''}
-          </span>
+          <Segmented label={k.filter} options={filters} value={filter} onChange={setFilter} />
+          <span className={common.muted}>{k.owned(owned, buildings.length, readyCount)}</span>
         </div>
         <div className={styles.tokens}>
           {shown.map((b) => {
@@ -129,7 +123,7 @@ function Collection() {
             return (
               <CollectionToken
                 key={b.id}
-                name={b.name}
+                name={content.name(b.id)}
                 faction={b.faction}
                 rarity={b.rarity}
                 level={level(b.id)}
@@ -156,15 +150,18 @@ function Collection() {
       {selected && (
         <aside className={`${common.stack} ${styles.side}`}>
           <BuildingPreview building={selected} hint="" />
-          <Panel title={isUnlocked(selected, meta) ? `Niveau ${level(selected.id)}` : 'Verrouillé'}>
+          <Panel title={isUnlocked(selected, meta) ? k.level(level(selected.id)) : k.locked}>
             {isUnlocked(selected, meta) ? (
               level(selected.id) >= META_RULES.maxLevel ? (
-                <p>Niveau maximal atteint.</p>
+                <p>{k.maxLevel}</p>
               ) : (
                 <>
                   <p>
-                    Fragments : {fragments(selected.id)} / {needed(selected.id)}. Chaque niveau
-                    ajoute {Math.round(DEFAULT_RULES.permanentLevelBonus * 100)} % aux stats.
+                    {k.fragments(
+                      fragments(selected.id),
+                      needed(selected.id),
+                      Math.round(DEFAULT_RULES.permanentLevelBonus * 100),
+                    )}
                   </p>
                   <PlateButton
                     intent="buy"
@@ -172,24 +169,24 @@ function Collection() {
                     disabled={!ready(selected)}
                     onClick={() => upgradeLevel(selected.id)}
                   >
-                    Améliorer · {META_RULES.levelRenown(level(selected.id))} Renommée
+                    {k.upgrade(META_RULES.levelRenown(level(selected.id)))}
                   </PlateButton>
                 </>
               )
             ) : selected.unlock === 'renown' ? (
               <>
-                <p>Ce bâtiment s'achète avec de la Renommée, ou sort d'un coffre de fin de run.</p>
+                <p>{k.buyHint}</p>
                 <PlateButton
                   intent="buy"
                   icon="lock"
                   disabled={meta.renown < unlockCost(selected)}
                   onClick={() => buyUnlock(selected.id)}
                 >
-                  Débloquer · {unlockCost(selected)} Renommée
+                  {k.unlock(unlockCost(selected))}
                 </PlateButton>
               </>
             ) : (
-              <p>Débloque le royaume {FACTION_LABELS[selected.faction]} pour l'obtenir.</p>
+              <p>{k.unlockKingdom(t.labels.factions[selected.faction])}</p>
             )}
           </Panel>
         </aside>
@@ -198,19 +195,21 @@ function Collection() {
   )
 }
 
-const BONUS_LABELS: Record<BonusId, { label: string; symbol: string; unit: string }> = {
-  seals: { label: 'Sceaux de départ', symbol: 'c-seal', unit: 'Sceau' },
-  lives: { label: 'Vie supplémentaire', symbol: 'c-heart', unit: 'vie' },
-  reserve: { label: 'Place de Réserve royale', symbol: 'i-chest', unit: 'place' },
-  food: { label: 'Nourriture de départ', symbol: 'i-food', unit: RESOURCE_LABELS.food },
-  gold: { label: 'Or de départ', symbol: 'i-gold', unit: RESOURCE_LABELS.gold },
-  wood: { label: 'Bois de départ', symbol: 'i-wood', unit: RESOURCE_LABELS.wood },
-  stone: { label: 'Pierre de départ', symbol: 'i-stone', unit: RESOURCE_LABELS.stone },
+const BONUS_SYMBOLS: Record<BonusId, string> = {
+  seals: 'c-seal',
+  lives: 'c-heart',
+  reserve: 'i-chest',
+  food: 'i-food',
+  gold: 'i-gold',
+  wood: 'i-wood',
+  stone: 'i-stone',
 }
 
 function Bonuses() {
   const meta = useGame((s) => s.meta)
   const buyBonus = useGame((s) => s.buyBonus)
+  const t = useT()
+  const k = t.kingdom
   return (
     <ul className={styles.bonuses}>
       {BONUS_IDS.map((id) => {
@@ -218,17 +217,15 @@ function Bonuses() {
         const rank = meta.bonuses[id] ?? 0
         const maxed = rank >= rule.ranks
         const cost = bonusCost(id, rank)
-        const info = BONUS_LABELS[id]
+        const info = k.bonuses[id]
         return (
           <li key={id} className={styles.bonus}>
-            <SpriteSymbol id={info.symbol} width={34} />
+            <SpriteSymbol id={BONUS_SYMBOLS[id]} width={34} />
             <div className={styles.bonusText}>
               <strong>{info.label}</strong>
-              <small>
-                +{rule.perRank} {info.unit} par rang
-              </small>
+              <small>{info.perRank(rule.perRank)}</small>
             </div>
-            <span className={styles.pips} role="img" aria-label={`Rang ${rank} sur ${rule.ranks}`}>
+            <span className={styles.pips} role="img" aria-label={k.rank(rank, rule.ranks)}>
               {Array.from({ length: rule.ranks }, (_, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: rangs fixes
                 <span key={i} className={i < rank ? styles.pipOn : styles.pip} />
@@ -236,7 +233,7 @@ function Bonuses() {
             </span>
             {maxed ? (
               <span className={styles.maxed}>
-                <Icon name="check" size={16} /> Maximum
+                <Icon name="check" size={16} /> {k.maximum}
               </span>
             ) : (
               <PlateButton
@@ -245,7 +242,7 @@ function Bonuses() {
                 disabled={meta.renown < cost}
                 onClick={() => buyBonus(id)}
               >
-                <SpriteSymbol id="c-renown" width={16} label="Renommée" /> {cost}
+                <SpriteSymbol id="c-renown" width={16} label={t.ui.renown} /> {cost}
               </PlateButton>
             )}
           </li>
@@ -255,99 +252,86 @@ function Bonuses() {
   )
 }
 
-const pct = (n: number) => `${Math.round(n * 100)} %`
-const STATUS_TEXT = {
-  burn: `${DEFAULT_RULES.burnDamagePerSecond} dégât par seconde et par charge ; perd une charge toutes les ${DEFAULT_RULES.burnDecaySeconds} s.`,
-  plague: `−${pct(DEFAULT_RULES.plagueHealing)} de soins reçus par charge.`,
-  siege: `+${pct(DEFAULT_RULES.siegeCooldown)} aux temps de recharge ennemis par charge (${DEFAULT_RULES.siegeMaxStacks} au plus).`,
-  morale: `+${pct(DEFAULT_RULES.moraleDamage)} de dégâts par charge ; perd une charge toutes les ${DEFAULT_RULES.moraleDecaySeconds} s.`,
-  vigilance: `+${pct(DEFAULT_RULES.vigilanceAccuracy)} de précision par charge.`,
-  smoke: `−${pct(DEFAULT_RULES.smokeAccuracy)} de précision par charge.`,
-  fervor: `+${pct(DEFAULT_RULES.fervorSpeed)} de vitesse de déclenchement par charge.`,
-} as const
-
-const TRIGGER_TEXT = {
-  active: 'Agit à chaque fin de recharge : frappe, tir, sort.',
-  production: 'Produit des ressources à chaque fin de recharge.',
-  passive: 'Bonus permanent, sans recharge.',
-  combatStart: 'Agit une fois, au début du combat.',
-  roundEnd: 'Agit après le combat, entre deux manches.',
-} as const
-
-const RESOURCE_TEXT = {
-  food: 'Endurance : les militaires en consomment à chaque frappe.',
-  gold: 'Mana : magie, mercenaires, gros bâtiments.',
-  wood: 'Munitions : tirs et engins de siège.',
-  stone: 'Défense : Armure active et réparations.',
-} as const
+const pct = (n: number) => Math.round(n * 100)
+const STATUS_KEYS = ['burn', 'plague', 'siege', 'morale', 'vigilance', 'smoke', 'fervor'] as const
+const TRIGGER_KEYS = ['active', 'production', 'passive', 'combatStart', 'roundEnd'] as const
+const RESOURCE_KEYS = ['food', 'gold', 'wood', 'stone'] as const
 
 function Codex() {
   const [relic, setRelic] = useState<string | null>(null)
+  const t = useT()
+  const x = t.codex
+  const content = useContent()
+  const R = DEFAULT_RULES
+  const statusText = {
+    burn: x.statuses.burn(R.burnDamagePerSecond, R.burnDecaySeconds),
+    plague: x.statuses.plague(pct(R.plagueHealing)),
+    siege: x.statuses.siege(pct(R.siegeCooldown), R.siegeMaxStacks),
+    morale: x.statuses.morale(pct(R.moraleDamage), R.moraleDecaySeconds),
+    vigilance: x.statuses.vigilance(pct(R.vigilanceAccuracy)),
+    smoke: x.statuses.smoke(pct(R.smokeAccuracy)),
+    fervor: x.statuses.fervor(pct(R.fervorSpeed)),
+  }
   return (
     <div className={styles.codex}>
-      <Panel title="Statuts">
+      <Panel title={x.statusesTitle}>
         <dl className={styles.defs}>
-          {(Object.keys(STATUS_TEXT) as (keyof typeof STATUS_TEXT)[]).map((s) => (
+          {STATUS_KEYS.map((s) => (
             <div key={s}>
               <dt>
-                <Icon name={STATUS_ICONS[s]} size={20} /> {STATUS_LABELS[s]}
+                <Icon name={STATUS_ICONS[s]} size={20} /> {t.labels.statuses[s]}
               </dt>
-              <dd>{STATUS_TEXT[s]}</dd>
+              <dd>{statusText[s]}</dd>
             </div>
           ))}
         </dl>
       </Panel>
-      <Panel title="Déclencheurs">
+      <Panel title={x.triggersTitle}>
         <dl className={styles.defs}>
-          {(Object.keys(TRIGGER_TEXT) as (keyof typeof TRIGGER_TEXT)[]).map((t) => (
-            <div key={t}>
-              <dt>{TRIGGER_LABELS[t]}</dt>
-              <dd>{TRIGGER_TEXT[t]}</dd>
+          {TRIGGER_KEYS.map((trigger) => (
+            <div key={trigger}>
+              <dt>{t.labels.triggers[trigger]}</dt>
+              <dd>{x.triggers[trigger]}</dd>
             </div>
           ))}
         </dl>
       </Panel>
-      <Panel title="Ressources">
+      <Panel title={x.resourcesTitle}>
         <dl className={styles.defs}>
-          {(Object.keys(RESOURCE_TEXT) as (keyof typeof RESOURCE_TEXT)[]).map((r) => (
+          {RESOURCE_KEYS.map((r) => (
             <div key={r}>
               <dt>
-                <Icon name={r} size={20} /> {RESOURCE_LABELS[r]}
+                <Icon name={r} size={20} /> {t.labels.resources[r]}
               </dt>
               <dd>
-                {RESOURCE_TEXT[r]} Départ : {DEFAULT_RULES.startingStock[r]}, maximum{' '}
-                {DEFAULT_RULES.maxStock}.
+                {x.resources[r]} {x.stock(R.startingStock[r], R.maxStock)}
               </dd>
             </div>
           ))}
         </dl>
       </Panel>
-      <Panel title="Placement">
+      <Panel title={x.placementTitle}>
         <ul className={styles.rules}>
-          <li>On ne construit que sur une parcelle ; la Village Square est déjà posée.</li>
-          <li>
-            Les parcelles s'achètent au chariot, pivotent et se vendent tant qu'elles sont vides.
-          </li>
-          <li>Trois exemplaires du même bâtiment au même niveau fusionnent (niveau 3 au plus).</li>
-          <li>Les effets « adjacent » comptent les quatre cases voisines du bâtiment.</li>
+          {x.placement.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
         </ul>
       </Panel>
-      <Panel title="Reliques" className={styles.relics}>
+      <Panel title={x.relicsTitle} className={styles.relics}>
         <div className={styles.relicGrid}>
           {relics.map((r) => (
             <div key={r.id} className={relicSupported(r.id) ? undefined : styles.soon}>
               <RelicNiche
-                name={r.name}
+                name={content.name(r.id)}
+                assetName={r.name}
                 category={r.category}
-                rarityLabel={RARITY_LABELS[r.rarity]}
-                source={RELIC_SOURCE_LABELS[r.source]}
-                effect={r.effectText}
+                rarityLabel={t.labels.rarities[r.rarity]}
+                source={t.labels.relicSources[r.source]}
+                effect={content.effect(r.id)}
                 chosen={relic === r.id}
                 onClick={() => setRelic(relic === r.id ? null : r.id)}
               />
-              {!relicSupported(r.id) && (
-                <small className={styles.soonLabel}>Pas encore en jeu</small>
-              )}
+              {!relicSupported(r.id) && <small className={styles.soonLabel}>{x.soon}</small>}
             </div>
           ))}
         </div>

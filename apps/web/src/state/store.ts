@@ -36,6 +36,7 @@ import {
 } from '@kingsplot/engine'
 import { create } from 'zustand'
 import { buildingById, runCatalog } from '@/game/catalog'
+import { detectLocale, type Locale, messagesFor } from '@/i18n/messages'
 import { load, save } from './storage'
 
 export interface Options {
@@ -45,6 +46,8 @@ export interface Options {
   placementHints: boolean
   confirmSell: boolean
   reducedMotion: boolean
+  /** Langue de l'interface et des textes du jeu. */
+  locale: Locale
 }
 
 export const DEFAULT_OPTIONS: Options = {
@@ -54,6 +57,7 @@ export const DEFAULT_OPTIONS: Options = {
   placementHints: true,
   confirmSell: false,
   reducedMotion: false,
+  locale: 'fr',
 }
 
 /** Dernier combat joué, gardé en mémoire pour la relecture (pas sauvegardé). */
@@ -111,26 +115,12 @@ interface GameState {
   clearNotice: () => void
 }
 
-const ERRORS: Record<RunError, string> = {
-  notEnoughSeals: 'Pas assez de Sceaux.',
-  soldOut: 'Ce chariot est vide.',
-  outOfBounds: 'Le bâtiment dépasse du domaine.',
-  notOnPlot: 'On ne construit que sur une parcelle.',
-  overlap: 'Une case est déjà occupée.',
-  reserveFull: 'La Réserve royale est pleine.',
-  cannotMerge: 'Fusion impossible : il faut le même bâtiment, au même niveau (3 au plus).',
-  unknown: 'Action impossible.',
-  plotNotEmpty: 'Une parcelle occupée ne pivote pas et ne se vend pas.',
-  plotLocked: 'La Village Square ne se vend pas.',
-  wrongPhase: 'Pas maintenant.',
-}
+/** Message d'une action refusée, dans la langue choisie. */
+type MetaError = Extract<MetaOutcome, { ok: false }>['reason']
 
-const META_ERRORS = {
-  renown: 'Pas assez de Renommée.',
-  fragments: 'Pas assez de fragments.',
-  max: 'Déjà au maximum.',
-  unknown: 'Action impossible.',
-} as const
+function errorText(locale: Locale, reason: RunError | MetaError): string {
+  return messagesFor(locale).errors[reason]
+}
 
 export const ctxOf = (meta: MetaState): RunContext => ({ catalog: runCatalog, meta })
 
@@ -168,7 +158,7 @@ export const useGame = create<GameState>((set, get) => {
         hydrated: true,
         meta: meta ?? initialMeta(),
         run: run ?? null,
-        options: { ...DEFAULT_OPTIONS, ...options },
+        options: { ...DEFAULT_OPTIONS, locale: detectLocale(), ...options },
         summary: summary ?? null,
       })
     },
@@ -187,7 +177,7 @@ export const useGame = create<GameState>((set, get) => {
       if (!run) return false
       const outcome = fn(run, ctxOf(meta))
       if (!outcome.ok) {
-        set({ notice: ERRORS[outcome.reason] })
+        set({ notice: errorText(get().options.locale, outcome.reason) })
         return false
       }
       commit({ run: outcome.state, notice: null })
@@ -249,7 +239,7 @@ export const useGame = create<GameState>((set, get) => {
     meta_: (fn) => {
       const outcome = fn(get().meta)
       if (!outcome.ok) {
-        set({ notice: META_ERRORS[outcome.reason] })
+        set({ notice: errorText(get().options.locale, outcome.reason) })
         return false
       }
       commit({ meta: outcome.meta, notice: null })
@@ -280,7 +270,7 @@ export const useGame = create<GameState>((set, get) => {
         })
         return true
       } catch {
-        set({ notice: 'Sauvegarde illisible.' })
+        set({ notice: messagesFor(get().options.locale).errors.badSave })
         return false
       }
     },

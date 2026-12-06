@@ -1,17 +1,12 @@
 import type { Building, Plot } from '@kingsplot/data'
 import { DEFAULT_RULES } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
+import { formatNumber, type Messages, useContent, useLocale, useT } from '@/i18n'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { BuildingModel } from './building-model'
 import styles from './building-preview.module.css'
 import { ShapeLoad } from './caravan'
-import {
-  FACTION_LABELS,
-  plotColor,
-  RARITY_LABELS,
-  RESOURCE_LABELS,
-  TRIGGER_LABELS,
-} from './catalog'
+import { plotColor } from './catalog'
 
 /*
  * Fiche d'une pièce (DESIGN.md §4.1) : vitrine du modèle, nom, rareté, faction, forme, prix ;
@@ -20,8 +15,7 @@ import {
  * Pas encore : DPS (formule de la Légende non compilée), bonus de position, section combat.
  */
 
-const fmt = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })
-const pct = (n: number) => `${Math.round(n * 100)} %`
+const pctOf = (t: Messages, n: number) => t.preview.percent(Math.round(n * 100))
 
 function kebab(id: string): string {
   return id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
@@ -50,6 +44,7 @@ function Card({
   children?: ReactNode
   hint?: string
 }) {
+  const t = useT()
   return (
     <article
       className={styles.card}
@@ -72,12 +67,12 @@ function Card({
           {(chip || (level && level > 1)) && (
             <p className={styles.chips}>
               {chip}
-              {level && level > 1 && <span className={styles.level}>Niveau {level}</span>}
+              {level && level > 1 && <span className={styles.level}>{t.kingdom.level(level)}</span>}
             </p>
           )}
         </div>
-        <span className={styles.price} title="Prix en Sceaux">
-          <SpriteSymbol id="c-seal" width={22} label="Sceaux" />
+        <span className={styles.price} title={t.preview.price}>
+          <SpriteSymbol id="c-seal" width={22} label={t.labels.seals} />
           {price}
         </span>
       </header>
@@ -122,10 +117,11 @@ function Rate({
   value: number
   title: string
 }) {
+  const t = useT()
   return (
     <span className={styles.rate} title={title}>
       <Icon name={icon} size={14} />
-      {label} <b>{pct(value)}</b>
+      {label} <b>{pctOf(t, value)}</b>
     </span>
   )
 }
@@ -139,13 +135,14 @@ function ResourceLine({
   amount: string
   children: ReactNode
 }) {
+  const t = useT()
   return (
     <p className={styles.resource}>
       <span
         className={styles.token}
         style={{ background: `var(--kp-color-resource-${resource})` }}
         role="img"
-        aria-label={RESOURCE_LABELS[resource]}
+        aria-label={t.labels.resources[resource]}
       >
         <Icon name={resource} size={13} />
       </span>
@@ -175,6 +172,12 @@ export function BuildingPreview({
   /** Aide affichée au pied de la fiche ; absente par défaut. */
   hint?: string
 }) {
+  const t = useT()
+  const p_ = t.preview
+  const content = useContent()
+  const locale = useLocale()
+  const fmt = (n: number) => formatNumber(n, locale)
+  const pct = (n: number) => pctOf(t, n)
   const damage =
     b.damageMin !== null && b.damageMax !== null ? `${b.damageMin}–${b.damageMax}` : undefined
   const tiles = [
@@ -184,7 +187,7 @@ export function BuildingPreview({
         icon="sword"
         color="var(--kp-color-stat-damage)"
         value={damage}
-        label="Dégâts"
+        label={p_.damage}
       />
     ),
     b.cooldown !== null && (
@@ -193,7 +196,7 @@ export function BuildingPreview({
         icon="clock"
         color="var(--kp-color-stat-cooldown)"
         value={`${fmt(b.cooldown)} s`}
-        label="Recharge"
+        label={p_.cooldown}
       />
     ),
     b.heal !== null && (
@@ -202,7 +205,7 @@ export function BuildingPreview({
         icon="heal"
         color="var(--kp-color-stat-heal)"
         value={`+${fmt(b.heal)}`}
-        label="Soin"
+        label={p_.heal}
       />
     ),
     b.armor !== null && (
@@ -211,7 +214,7 @@ export function BuildingPreview({
         icon="shield"
         color="var(--kp-color-stat-armor)"
         value={`+${fmt(b.armor)}`}
-        label="Armure"
+        label={t.labels.armor}
       />
     ),
     b.maxHp !== null && (
@@ -220,7 +223,7 @@ export function BuildingPreview({
         icon="heart"
         color="var(--kp-color-stat-damage)"
         value={`+${fmt(b.maxHp)}`}
-        label="PV max"
+        label={p_.maxHp}
       />
     ),
   ].filter(Boolean)
@@ -230,21 +233,21 @@ export function BuildingPreview({
   return (
     <Card
       rarity={b.rarity}
-      label={`Fiche : ${b.name}`}
+      label={p_.card(content.name(b.id))}
       showcase={
         <BuildingModel
           building={b}
           fallback={<ShapeLoad shape={b.shape} color={`var(--kp-color-faction-${b.faction})`} />}
         />
       }
-      title={b.name}
-      subtitle={`${RARITY_LABELS[b.rarity]} · ${FACTION_LABELS[b.faction]} · ${b.shape.replace('x', '×')}`}
+      title={content.name(b.id)}
+      subtitle={`${t.labels.rarities[b.rarity]} · ${t.labels.factions[b.faction]} · ${b.shape.replace('x', '×')}`}
       chip={
         <span
           className={styles.trigger}
           style={{ background: `var(--kp-color-trigger-${kebab(b.trigger)})` }}
         >
-          {TRIGGER_LABELS[b.trigger]}
+          {t.labels.triggers[b.trigger]}
         </span>
       }
       price={b.price}
@@ -258,63 +261,69 @@ export function BuildingPreview({
           {b.accuracy !== null && (
             <Rate
               icon="aim"
-              label="Précision"
+              label={p_.accuracy}
               value={b.accuracy}
-              title={`Chance de toucher : +${pct(DEFAULT_RULES.vigilanceAccuracy)} par Vigilance, −${pct(DEFAULT_RULES.smokeAccuracy)} par Fumée.`}
+              title={p_.accuracyHint(
+                pct(DEFAULT_RULES.vigilanceAccuracy),
+                pct(DEFAULT_RULES.smokeAccuracy),
+              )}
             />
           )}
           {(b.critChance ?? 0) > 0 && (
             <Rate
               icon="crit"
-              label="Critique"
+              label={p_.crit}
               value={b.critChance ?? 0}
-              title={`Chance qu'une frappe fasse ×${fmt(DEFAULT_RULES.critMultiplier)} dégâts.`}
+              title={p_.critHint(fmt(DEFAULT_RULES.critMultiplier))}
             />
           )}
         </div>
       )}
 
       {b.production.length > 0 && (
-        <Section title="Production">
+        <Section title={p_.production}>
           {b.production.map((p) => (
             <ResourceLine key={p.resource} resource={p.resource} amount={fmt(p.perSecond)}>
-              {RESOURCE_LABELS[p.resource]} <small>par seconde</small>
+              {t.labels.resources[p.resource]} <small>{p_.perSecond}</small>
             </ResourceLine>
           ))}
         </Section>
       )}
 
       {b.costs.length > 0 && (
-        <Section title="Consommation">
+        <Section title={p_.consumption}>
           {b.costs.map((c) => (
             <ResourceLine key={c.resource} resource={c.resource} amount={String(c.amount)}>
-              {RESOURCE_LABELS[c.resource]} <small>par frappe{perSecond(c.amount)}</small>
+              {t.labels.resources[c.resource]}{' '}
+              <small>
+                {p_.perHit}
+                {perSecond(c.amount)}
+              </small>
             </ResourceLine>
           ))}
         </Section>
       )}
 
-      {b.effectText && <p className={styles.effect}>{b.effectText}</p>}
+      {b.effectText && <p className={styles.effect}>{content.effect(b.id)}</p>}
     </Card>
   )
 }
 
 /** Fiche d'une parcelle, même gabarit que celle d'un bâtiment. */
 export function PlotPreview({ plot: p }: { plot: Plot }) {
+  const t = useT()
+  const content = useContent()
   return (
     <Card
       rarity={p.rarity}
-      label={`Fiche : ${p.name}`}
+      label={t.preview.card(content.name(p.id))}
       showcase={<ShapeLoad shape={p.shape} color={plotColor(p.id)} terrain />}
-      title={p.name}
-      subtitle={`${RARITY_LABELS[p.rarity]} · Parcelle · ${p.cells} case${p.cells > 1 ? 's' : ''}`}
+      title={content.name(p.id)}
+      subtitle={`${t.labels.rarities[p.rarity]} · ${t.preview.plot} · ${t.preview.cells(p.cells)}`}
       price={p.price}
     >
-      {p.effectText && <p className={styles.effect}>{p.effectText}</p>}
-      <p className={styles.note}>
-        Pour l'instant, une parcelle donne de la place à construire ; son effet n'est pas encore
-        appliqué en combat.
-      </p>
+      {p.effectText && <p className={styles.effect}>{content.effect(p.id)}</p>}
+      <p className={styles.note}>{t.preview.plotNote}</p>
     </Card>
   )
 }

@@ -8,6 +8,7 @@ import {
   type RunState,
 } from '@kingsplot/engine'
 import { useMemo } from 'react'
+import { useT } from '@/i18n'
 import { cx } from '@/ui/kit'
 import { BuildingBlock } from './building-block'
 import { buildingById, plotColor, plotDef, plotTerrain } from './catalog'
@@ -59,6 +60,7 @@ export function RunBoard({
   /** uid du bâtiment ou de la parcelle en main, affiché en transparence. */
   held?: string
 }) {
+  const t = useT()
   const previewKeys = useMemo(() => new Set(preview?.cells.map(k)), [preview])
   const plotCells = useMemo(() => {
     const map = new Map<string, { color: string; terrain: string; uid: string }>()
@@ -76,7 +78,7 @@ export function RunBoard({
     <div className={cx(terrain.frame, styles.board)}>
       <fieldset
         className={cx(terrain.grid, (held || preview) && terrain.dragging)}
-        aria-label="Ton domaine"
+        aria-label={t.game.yourDomain}
       >
         {CELLS.map((c) => {
           const plot = plotCells.get(k(c))
@@ -86,7 +88,7 @@ export function RunBoard({
               key={k(c)}
               type="button"
               data-target={`cell:${c.x}:${c.y}`}
-              aria-label={`Case ${c.x + 1}-${c.y + 1}${plot ? '' : ', hors parcelle'}`}
+              aria-label={t.game.boardCell(c.x + 1, c.y + 1, Boolean(plot))}
               className={cx(
                 terrain.cell,
                 terrain[`t_${plot ? plot.terrain : 'open'}`],

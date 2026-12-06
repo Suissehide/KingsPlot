@@ -15,6 +15,7 @@ import {
 } from './enums.js'
 import {
   Building,
+  type ContentText,
   Decor,
   Evolution,
   type GameData,
@@ -61,6 +62,7 @@ export const SHEETS = {
   modifiers: 'Modificateurs',
   evolutions: 'Évolutions',
   legend: 'Légende',
+  translations: 'Traductions',
 } as const
 
 class Issues {
@@ -499,6 +501,107 @@ function compileEvolutions(workbook: Workbook, buildings: readonly Building[], i
   return evolutions
 }
 
+/** Textes d'origine d'un contenu, tels que les onglets de contenu les donnent. */
+interface SourceText {
+  id: string
+  /** Nom en anglais. */
+  name: string
+  /** Effet en français. */
+  effect: string
+  /** Production en français (bâtiments). */
+  production: string | null
+}
+
+/**
+ * Onglet « Traductions » : nom français, effet et production anglais. Les colonnes
+ * « Nom (EN) », « Effet (FR) » et « Production (FR) » recopient le texte d'origine ;
+ * s'il a changé depuis, la traduction est signalée à revoir. Une traduction
+ * absente retombe sur le texte d'origine (avertissement).
+ */
+function compileTexts(
+  workbook: Workbook,
+  sources: readonly SourceText[],
+  issues: Issues,
+): Record<string, ContentText> {
+  const sheet = SHEETS.translations
+  const byId = new Map<string, Row>()
+  if (workbook[sheet] === undefined) {
+    issues.add(
+      'warning',
+      sheet,
+      undefined,
+      'onglet absent : textes laissés dans leur langue d’origine',
+    )
+  } else {
+    const rows = readSheet(
+      workbook,
+      sheet,
+      [
+        'ID',
+        'Nom (EN)',
+        'Nom (FR)',
+        'Effet (FR)',
+        'Effet (EN)',
+        'Production (FR)',
+        'Production (EN)',
+      ],
+      issues,
+    )
+    for (const row of rows) {
+      const id = row.str('ID')
+      if (byId.has(id)) issues.add('error', sheet, id, 'ID en double')
+      byId.set(id, row)
+    }
+  }
+  const known = new Set(sources.map((s) => s.id))
+  for (const id of byId.keys()) {
+    if (!known.has(id)) issues.add('warning', sheet, id, 'ID inconnu dans les onglets de contenu')
+  }
+
+  const missing: string[] = []
+  const texts: Record<string, ContentText> = {}
+  for (const source of sources) {
+    const row = byId.get(source.id)
+    if (row === undefined) {
+      missing.push(source.id)
+    } else {
+      const stale = (column: string, current: string | null) => {
+        if ((row.optStr(column) ?? null) !== current) {
+          issues.add(
+            'warning',
+            sheet,
+            source.id,
+            `« ${column} » ne correspond plus à l'onglet d'origine : traduction à revoir`,
+          )
+        }
+      }
+      stale('Nom (EN)', source.name)
+      stale('Effet (FR)', source.effect)
+      stale('Production (FR)', source.production)
+    }
+    const translated = (column: string): string | null => row?.optStr(column) ?? null
+    const pick = (column: string, fallback: string) => {
+      const value = translated(column)
+      if (value === null && row !== undefined) {
+        issues.add('warning', sheet, source.id, `« ${column} » vide : texte d'origine conservé`)
+      }
+      return value ?? fallback
+    }
+    const text: ContentText = {
+      name: { en: source.name, fr: pick('Nom (FR)', source.name) },
+      effect: { fr: source.effect, en: pick('Effet (EN)', source.effect) },
+    }
+    if (source.production !== null) {
+      text.production = { fr: source.production, en: pick('Production (EN)', source.production) }
+    }
+    texts[source.id] = text
+  }
+  if (missing.length > 0 && workbook[sheet] !== undefined) {
+    issues.add('warning', sheet, undefined, `pas de traduction pour ${missing.join(', ')}`)
+  }
+  return texts
+}
+
 /* ------------------------------------------------------------------------ */
 /* Contrôles de cohérence (avertissements : le build passe, on les signale) */
 /* ------------------------------------------------------------------------ */
@@ -669,8 +772,32 @@ export function compileWorkbook(workbook: Workbook): CompileResult {
   checkBuildings(buildings, priceRanges, issues)
   checkEvolutionLinks(buildings, evolutionColumn, evolutions, issues)
 
+  const sources: SourceText[] = [
+    ...buildings.map((b) => ({
+      id: b.id,
+      name: b.name,
+      effect: b.effectText,
+      production: b.productionText,
+    })),
+    ...[...decor, ...plots, ...relics, ...modifiers].map((c) => ({
+      id: c.id,
+      name: c.name,
+      effect: c.effectText,
+      production: null,
+    })),
+    ...evolutions.map((e) => ({
+      id: e.id,
+      name: e.resultName,
+      effect: e.effectText,
+      production: null,
+    })),
+  ]
+  const texts = compileTexts(workbook, sources, issues)
+
   return {
-    data: issues.hasErrors ? null : { buildings, decor, plots, relics, modifiers, evolutions },
+    data: issues.hasErrors
+      ? null
+      : { buildings, decor, plots, relics, modifiers, evolutions, texts },
     issues: issues.list,
   }
 }

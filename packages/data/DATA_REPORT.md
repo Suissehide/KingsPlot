@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm data:build` à partir de `design/KingsPlot-Reference.xlsx`. Ne pas modifier à la main.
 
-Contenu : 113 bâtiments, 20 aménagements, 19 parcelles, 33 reliques, 17 modificateurs, 14 évolutions.
+Contenu : 113 bâtiments, 20 aménagements, 19 parcelles, 33 reliques, 17 modificateurs, 14 évolutions, 216 textes traduits (FR/EN).
 
 ## Incohérences à arbitrer (2)
 

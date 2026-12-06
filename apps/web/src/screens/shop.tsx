@@ -29,16 +29,10 @@ import {
   ShapeLoad,
   Wagon,
 } from '@/game/caravan'
-import {
-  buildingById,
-  FACTION_LABELS,
-  plotColor,
-  plotDef,
-  RARITY_LABELS,
-  relicDef,
-} from '@/game/catalog'
+import { buildingById, plotColor, plotDef, relicDef } from '@/game/catalog'
 import { CityStats } from '@/game/city-stats'
 import { type BoardPreview, boardIndex, RunBoard } from '@/game/run-board'
+import { useContent, useT } from '@/i18n'
 import { ctxOf, useGame } from '@/state/store'
 import { HudCounter, PlateButton, RibbonButton, RoundButton, SealCoin } from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
@@ -133,6 +127,9 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const meta = useGame((s) => s.meta)
   const options = useGame((s) => s.options)
   const store = useGame.getState
+  const t = useT()
+  const s_ = t.shop
+  const content = useContent()
   const ctx = useMemo(() => ctxOf(meta), [meta])
   const index = useMemo(() => boardIndex(run, ctx), [run, ctx])
 
@@ -458,11 +455,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               RUN_RULES.sellRatio,
           )
         : undefined
-  const ghostLabel = piece
-    ? piece.kind === 'building'
-      ? buildingById(piece.id).name
-      : plotDef(piece.id).name
-    : ''
+  const ghostLabel = piece ? content.name(piece.id) : ''
 
   const merchantActive = Boolean(piece && held?.kind !== 'offer')
   const elite = isElite(RUN_RULES, run.round)
@@ -478,8 +471,12 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       <WorldBackdrop scene="shop" />
 
       <header className={styles.hud}>
-        <span className={styles.round}>Manche {run.round}</span>
-        <span className={styles.hearts} role="img" aria-label={`${run.lives} vies sur ${maxLives}`}>
+        <span className={styles.round}>{t.run.round(run.round)}</span>
+        <span
+          className={styles.hearts}
+          role="img"
+          aria-label={t.roundResult.lives(run.lives, maxLives)}
+        >
           {Array.from({ length: maxLives }, (_, i) => (
             <SpriteSymbol
               // biome-ignore lint/suspicious/noArrayIndexKey: cœurs fixes
@@ -492,34 +489,29 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         <HudCounter
           symbol="c-trophy"
           value={`${run.wins}/${RUN_RULES.winsToWin}`}
-          label="Victoires"
+          label={s_.wins}
         />
         <span className={styles.opponent}>
-          <span className={styles.opponentLabel}>Prochain adversaire</span>
+          <span className={styles.opponentLabel}>{s_.nextOpponent}</span>
           <span
             className={styles.opponentBanner}
             style={{ background: `var(--kp-color-faction-${opponent.faction})` }}
           >
             <SpriteSymbol id={`banner-${opponent.faction}`} width={18} />
             {opponent.name}
-            <small>{FACTION_LABELS[opponent.faction]}</small>
+            <small>{t.labels.factions[opponent.faction]}</small>
           </span>
-          {elite && <span className={styles.elite}>Élite</span>}
+          {elite && <span className={styles.elite}>{s_.elite}</span>}
         </span>
         <span className={styles.hudRight}>
-          <span
-            className={styles.treasury}
-            title={`Après le combat : +${earned.win} Sceaux en cas de victoire, +${earned.loss} sinon`}
-          >
-            <SealCoin value={run.seals} size={52} label="Sceaux en caisse" />
+          <span className={styles.treasury} title={s_.incomeTitle(earned.win, earned.loss)}>
+            <SealCoin value={run.seals} size={52} label={s_.sealsInHand} />
             <span className={styles.treasuryText}>
-              <span className={styles.treasuryLabel}>Trésor</span>
-              <span className={styles.treasuryIncome}>
-                +{earned.loss} à +{earned.win} après le combat
-              </span>
+              <span className={styles.treasuryLabel}>{s_.treasury}</span>
+              <span className={styles.treasuryIncome}>{s_.income(earned.loss, earned.win)}</span>
             </span>
           </span>
-          <RoundButton icon="pause" label="Pause" onClick={onPause} />
+          <RoundButton icon="pause" label={t.run.pause} onClick={onPause} />
         </span>
       </header>
 
@@ -530,14 +522,14 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               styles.reserve,
               held && piece?.kind === 'building' && styles.reserveActive,
             )}
-            aria-label="Réserve royale"
+            aria-label={s_.reserve}
           >
             <span aria-hidden="true" className={cx(styles.tower, styles.towerTl)} />
             <span aria-hidden="true" className={cx(styles.tower, styles.towerTr)} />
             <span aria-hidden="true" className={cx(styles.tower, styles.towerBl)} />
             <span aria-hidden="true" className={cx(styles.tower, styles.towerBr)} />
             <h2 className={styles.reserveTitle}>
-              <Icon name="crown" size={15} /> Réserve royale{' '}
+              <Icon name="crown" size={15} /> {s_.reserve}{' '}
               <span>
                 {run.reserve.length}/{run.reserveSlots}
               </span>
@@ -553,7 +545,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
                       type="button"
                       className={styles.slot}
                       data-target="reserve"
-                      aria-label="Emplacement libre"
+                      aria-label={s_.emptySlot}
                       onClick={onKeyActivate}
                     >
                       <Icon name="plus" size={20} />
@@ -572,7 +564,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
                       held?.kind === 'building' && held.uid === b.uid && styles.liftedSlot,
                     )}
                     onClick={onKeyActivate}
-                    aria-label={`${def.name}, niveau ${b.level}`}
+                    aria-label={`${content.name(def.id)}, ${t.ui.level(b.level)}`}
                   >
                     <BuildingModel
                       building={def}
@@ -583,16 +575,18 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
                         />
                       }
                     />
-                    <span className={styles.slotName}>{def.name}</span>
-                    {b.level > 1 && <span className={styles.slotLevel}>Niv. {b.level}</span>}
+                    <span className={styles.slotName}>{content.name(def.id)}</span>
+                    {b.level > 1 && (
+                      <span className={styles.slotLevel}>{t.game.levelShort(b.level)}</span>
+                    )}
                   </button>
                 )
               })}
             </div>
           </section>
           {run.relics.length > 0 && (
-            <section className={styles.relics} aria-label="Reliques du royaume">
-              <h2>Reliques</h2>
+            <section className={styles.relics} aria-label={s_.kingdomRelics}>
+              <h2>{t.combat.relics}</h2>
               <div>
                 {run.relics.map((id) => {
                   const r = relicDef(id)
@@ -600,10 +594,11 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
                     <RelicNiche
                       key={id}
                       mini
-                      name={r.name}
+                      name={content.name(r.id)}
+                      assetName={r.name}
                       category={r.category}
-                      rarityLabel={RARITY_LABELS[r.rarity]}
-                      effect={r.effectText}
+                      rarityLabel={t.labels.rarities[r.rarity]}
+                      effect={content.effect(r.id)}
                     />
                   )
                 })}
@@ -622,11 +617,11 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           <p className={styles.hint}>
             {piece ? (
               <>
-                <strong>{ghostLabel}</strong> en main · <kbd>R</kbd> pivoter ({rotation * 90}°) ·{' '}
-                <kbd>Échap</kbd> lâcher
+                <strong>{ghostLabel}</strong> {s_.inHand} · <kbd>R</kbd> {s_.rotate(rotation * 90)}{' '}
+                · <kbd>{s_.escKey}</kbd> {s_.drop}
               </>
             ) : (
-              'Glisse un chariot sur une parcelle, ou clique pour prendre puis pour poser.'
+              s_.hint
             )}
           </p>
         </main>
@@ -636,7 +631,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         </aside>
       </div>
 
-      <section className={styles.caravan} aria-label="Caravane">
+      <section className={styles.caravan} aria-label={s_.caravan}>
         <Road />
         <div
           className={cx(
@@ -659,14 +654,8 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               pinned={offer.pinned}
               short={!offer.sold && offer.price > run.seals}
               held={held?.kind === 'offer' && held.index === i}
-              pinLabel={
-                offer.pinned ? 'Retirer la réservation' : `Réserver (${RUN_RULES.pinCost} Sceau)`
-              }
-              pinTitle={
-                offer.pinned
-                  ? 'Réservé pour la manche suivante'
-                  : `Réserver : ${RUN_RULES.pinCost} Sceau`
-              }
+              pinLabel={offer.pinned ? s_.unpin : s_.pin(RUN_RULES.pinCost)}
+              pinTitle={offer.pinned ? s_.pinnedTitle : s_.pinTitle(RUN_RULES.pinCost)}
               onActivate={onKeyActivate}
               onPin={() => store().togglePin(i)}
             />
@@ -674,21 +663,23 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           <MerchantWagon key={`${run.round}-${run.rerolls}`} active={merchantActive}>
             {merchantActive && heldValue !== undefined && !pendingSell && (
               <span className={styles.dropChip}>
-                Vendre <SealCoin value={`+${heldValue}`} size={30} />
+                {s_.sell} <SealCoin value={`+${heldValue}`} size={30} />
               </span>
             )}
             {pendingSell ? (
               <span className={styles.confirm}>
-                Vendre ?
+                {s_.sellConfirm}
                 <PlateButton small intent="buy" onClick={() => sellNow(pendingSell)}>
-                  Oui
+                  {s_.yes}
                 </PlateButton>
                 <PlateButton small onClick={() => setPendingSell(null)}>
-                  Non
+                  {s_.no}
                 </PlateButton>
               </span>
             ) : (
-              <span className={styles.merchantTag}>Rachat · 50 %</span>
+              <span className={styles.merchantTag}>
+                {s_.buyback(Math.round(RUN_RULES.sellRatio * 100))}
+              </span>
             )}
           </MerchantWagon>
         </div>
@@ -702,10 +693,10 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           disabled={leaving}
           onClick={newCaravan}
         >
-          Nouvelle caravane
+          {s_.reroll}
         </PlateButton>
         <RibbonButton icon="sword" onClick={() => store().fight()}>
-          Combattre
+          {t.sandbox.fight}
         </RibbonButton>
       </footer>
 

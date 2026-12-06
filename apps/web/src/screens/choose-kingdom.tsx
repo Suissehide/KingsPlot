@@ -10,7 +10,8 @@ import {
 } from '@kingsplot/engine'
 import { useRouter } from 'next/navigation'
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
-import { FACTION_LABELS, FACTION_PITCH, plotDef, RESOURCE_LABELS } from '@/game/catalog'
+import { plotDef } from '@/game/catalog'
+import { formatNumber, useContent, useLocale, useT } from '@/i18n'
 import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, RibbonButton } from '@/ui/components'
@@ -39,6 +40,9 @@ export function ChooseKingdomScreen() {
   const initialised = useRef(false)
   const bannerRefs = useRef<Partial<Record<PlayableFaction, HTMLButtonElement | null>>>({})
 
+  const t = useT()
+  const c = t.chooseKingdom
+  const content = useContent()
   const unlocked = (f: PlayableFaction) => meta.unlockedFactions.includes(f)
 
   // À l'ouverture : le dernier royaume joué s'il est débloqué, sinon la Couronne.
@@ -116,11 +120,11 @@ export function ChooseKingdomScreen() {
   return (
     <World scene="clearing" className={styles.screen}>
       <span aria-hidden="true" className={styles.veil} />
-      <ScreenBar back="/" title="Choisis ton royaume" renown={meta.renown} />
+      <ScreenBar back="/" title={c.title} renown={meta.renown} />
       <div className={styles.layout}>
         <div
           role="radiogroup"
-          aria-label="Royaume"
+          aria-label={c.kingdom}
           className={styles.banners}
           onKeyDown={onBannerKey}
         >
@@ -131,7 +135,7 @@ export function ChooseKingdomScreen() {
                 bannerRefs.current[f] = el
               }}
               faction={f}
-              name={FACTION_LABELS[f]}
+              name={t.labels.factions[f]}
               state={bannerState(f)}
               unlockCost={cost}
               tabIndex={f === chosen ? 0 : -1}
@@ -143,20 +147,17 @@ export function ChooseKingdomScreen() {
 
         <div aria-live="polite" className={styles.panelWrap}>
           <Panel className={styles.panel}>
-            <h2 className={styles.kingdomName}>{FACTION_LABELS[chosen]}</h2>
-            <p className={styles.identity}>{FACTION_PITCH[chosen]}</p>
+            <h2 className={styles.kingdomName}>{t.labels.factions[chosen]}</h2>
+            <p className={styles.identity}>{t.labels.factionPitch[chosen]}</p>
 
             {isLocked ? (
               <>
-                <SectionRule>Royaume verrouillé</SectionRule>
+                <SectionRule>{t.ui.kingdomLocked}</SectionRule>
                 <UnlockProgress value={meta.renown} max={cost} />
                 {!affordable && (
                   <p className={styles.alert}>
                     <Icon name="warn" size={20} />
-                    <span>
-                      Il vous manque {cost - meta.renown} Renommée. Elle se gagne à la fin de chaque
-                      run.
-                    </span>
+                    <span>{c.missingRenown(cost - meta.renown)}</span>
                   </p>
                 )}
                 <PlateButton
@@ -167,9 +168,9 @@ export function ChooseKingdomScreen() {
                   className={styles.unlock}
                 >
                   <span className={styles.unlockLabel}>
-                    Débloquer
+                    {c.unlock}
                     <span className={styles.unlockCost}>
-                      <SpriteSymbol id="c-renown" width={20} label="Renommée" />
+                      <SpriteSymbol id="c-renown" width={20} label={t.ui.renown} />
                       {cost}
                     </span>
                   </span>
@@ -177,28 +178,28 @@ export function ChooseKingdomScreen() {
               </>
             ) : (
               <>
-                <SectionRule>Départ</SectionRule>
-                <StartRow icon={<SpriteSymbol id="c-seal" width={28} />} label="Sceaux">
+                <SectionRule>{c.start}</SectionRule>
+                <StartRow icon={<SpriteSymbol id="c-seal" width={28} />} label={t.labels.seals}>
                   {seals}
                 </StartRow>
-                <StartRow icon={<SpriteSymbol id="c-heart" width={28} />} label="Vies">
+                <StartRow icon={<SpriteSymbol id="c-heart" width={28} />} label={c.lives}>
                   {lives}
                 </StartRow>
-                <StartRow icon={<PlotGlyph w={plotW} h={plotH} />} label={`Parcelle ${plot.name}`}>
+                <StartRow
+                  icon={<PlotGlyph w={plotW} h={plotH} />}
+                  label={c.plot(content.name(plot.id))}
+                >
                   {plotW}×{plotH}
                 </StartRow>
-                <StartRow
-                  icon={<SpriteSymbol id="c-trophy" width={28} />}
-                  label="Victoires pour gagner"
-                >
+                <StartRow icon={<SpriteSymbol id="c-trophy" width={28} />} label={c.winsToWin}>
                   {RUN_RULES.winsToWin}
                 </StartRow>
 
-                <SectionRule>Stock de combat</SectionRule>
+                <SectionRule>{c.stock}</SectionRule>
                 <div className={styles.stock}>
                   {RESOURCES.map((r) => {
                     const amount = DEFAULT_RULES.startingStock[r] + rank(r)
-                    const label = `${RESOURCE_LABELS[r]} ${amount}`
+                    const label = `${t.labels.resources[r]} ${amount}`
                     return (
                       <span
                         key={r}
@@ -225,14 +226,12 @@ export function ChooseKingdomScreen() {
                   onClick={launch}
                   className={styles.launch}
                 >
-                  {confirmReplace ? 'Remplacer la run' : 'Lancer la run'}
+                  {confirmReplace ? c.replaceRun : c.launchRun}
                 </RibbonButton>
                 {confirmReplace && (
                   <p className={styles.alert}>
                     <Icon name="warn" size={20} />
-                    <span>
-                      Une run est en cours : la lancer l'abandonne. Clique encore pour confirmer.
-                    </span>
+                    <span>{c.replaceWarning}</span>
                   </p>
                 )}
               </>
@@ -293,12 +292,14 @@ function PlotGlyph({ w, h }: { w: number; h: number }) {
 /** Jauge de Renommée vers le coût de déblocage. */
 function UnlockProgress({ value, max }: { value: number; max: number }) {
   const shown = Math.min(value, max)
+  const t = useT()
+  const locale = useLocale()
   return (
     <div className={styles.progress}>
       <SpriteSymbol id="c-renown" width={28} />
       <div
         role="progressbar"
-        aria-label="Renommée"
+        aria-label={t.ui.renown}
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={shown}
@@ -307,7 +308,7 @@ function UnlockProgress({ value, max }: { value: number; max: number }) {
         <span style={{ width: `${(shown / max) * 100}%` }} />
       </div>
       <span className={styles.progressValue}>
-        {value.toLocaleString('fr-FR')} / {max.toLocaleString('fr-FR')}
+        {formatNumber(value, locale)} / {formatNumber(max, locale)}
       </span>
     </div>
   )

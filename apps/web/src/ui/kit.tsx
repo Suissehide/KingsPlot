@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { formatNumber, useLocale, useT } from '@/i18n'
 import { assetSlug } from '@/lib/assets'
 import { Icon, SpriteSymbol } from './icon'
 import styles from './kit.module.css'
@@ -15,7 +18,7 @@ export function cx(...names: (string | false | null | undefined)[]): string {
 /** Barre du haut d'un écran hors jeu : retour, titre, Renommée. */
 export function ScreenBar({
   back,
-  backLabel = 'Retour',
+  backLabel,
   title,
   renown,
 }: {
@@ -24,11 +27,12 @@ export function ScreenBar({
   title?: ReactNode
   renown?: number
 }) {
+  const t = useT()
   return (
     <header className={styles.bar}>
       <Link href={back} className={styles.back}>
         <Icon name="back" size={18} className={styles.backIcon} />
-        {backLabel}
+        {backLabel ?? t.ui.back}
       </Link>
       {title && <h1 className={styles.barTitle}>{title}</h1>}
       {renown !== undefined && <RenownCounter value={renown} />}
@@ -37,10 +41,12 @@ export function ScreenBar({
 }
 
 export function RenownCounter({ value }: { value: number }) {
+  const t = useT()
+  const locale = useLocale()
   return (
     <span className={styles.renown}>
-      <SpriteSymbol id="c-renown" width={34} label="Renommée" />
-      <span>{value.toLocaleString('fr-FR')}</span>
+      <SpriteSymbol id="c-renown" width={34} label={t.ui.renown} />
+      <span>{formatNumber(value, locale)}</span>
     </span>
   )
 }
@@ -112,6 +118,7 @@ export function Slider({
   value: number
   onChange: (value: number) => void
 }) {
+  const t = useT()
   return (
     <label className={styles.sliderRow}>
       <span>{label}</span>
@@ -123,7 +130,7 @@ export function Slider({
         onChange={(e) => onChange(Number(e.target.value) / 100)}
         className={styles.slider}
       />
-      <span className={styles.sliderValue}>{Math.round(value * 100)} %</span>
+      <span className={styles.sliderValue}>{t.preview.percent(Math.round(value * 100))}</span>
     </label>
   )
 }
@@ -180,14 +187,6 @@ const CATEGORY_ICON: Record<string, string> = {
   meta: 'book',
 }
 
-const CATEGORY_LABEL: Record<string, string> = {
-  combat: 'Combat',
-  placement: 'Placement',
-  economy: 'Économie',
-  tags: 'Bâtiments',
-  meta: 'Méta',
-}
-
 /** Slug d'un sprite provisoire de relique (apostrophe retirée, ex. `leather-purse`). */
 export const relicSlug = (name: string) =>
   name
@@ -199,6 +198,7 @@ export const relicSlug = (name: string) =>
 /** Niche en arc d'une relique (normal, choisie, mini). */
 export function RelicNiche({
   name,
+  assetName = name,
   category,
   rarityLabel,
   source,
@@ -208,6 +208,8 @@ export function RelicNiche({
   onClick,
 }: {
   name: string
+  /** Nom anglais du tableur, qui donne le slug des images ; `name` peut être traduit. */
+  assetName?: string
   category: string
   rarityLabel: string
   source?: string
@@ -216,14 +218,20 @@ export function RelicNiche({
   mini?: boolean
   onClick?: () => void
 }) {
-  const slug = relicSlug(name)
+  const t = useT()
+  const slug = relicSlug(assetName)
   const provisional = RELIC_ART.has(slug) ? (
     <SpriteSymbol id={`relic-${slug}`} width={mini ? 34 : 72} label={name} />
   ) : (
     <Icon name={CATEGORY_ICON[category] ?? 'relic'} size={mini ? 22 : 44} label={name} />
   )
   const art = (
-    <RelicArt slug={assetSlug(name)} size={mini ? 34 : 72} label={name} fallback={provisional} />
+    <RelicArt
+      slug={assetSlug(assetName)}
+      size={mini ? 34 : 72}
+      label={name}
+      fallback={provisional}
+    />
   )
   if (mini) {
     return (
@@ -242,7 +250,7 @@ export function RelicNiche({
     >
       <span className={styles.nicheCategory}>
         <Icon name={CATEGORY_ICON[category] ?? 'relic'} size={14} />
-        {CATEGORY_LABEL[category] ?? category}
+        {t.ui.relicCategories[category as keyof typeof t.ui.relicCategories] ?? category}
       </span>
       <span className={styles.nicheArt}>{art}</span>
       <span className={styles.nicheName}>{name}</span>
@@ -251,7 +259,7 @@ export function RelicNiche({
         {source ? ` · ${source}` : ''}
       </span>
       <span className={styles.nicheEffect}>{effect}</span>
-      {chosen && <span className={styles.nicheRibbon}>Choisie</span>}
+      {chosen && <span className={styles.nicheRibbon}>{t.ui.chosen}</span>}
     </Tag>
   )
 }
@@ -285,12 +293,13 @@ export function CollectionToken({
   art?: ReactNode
   onClick: () => void
 }) {
+  const t = useT()
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      aria-label={`${name}${locked ? ', verrouillé' : `, niveau ${level}`}`}
+      aria-label={`${name}, ${locked ? t.ui.locked : t.ui.level(level)}`}
       className={cx(styles.token, selected && styles.tokenSelected, locked && styles.tokenLocked)}
     >
       <span
@@ -318,7 +327,7 @@ export function CollectionToken({
               <SpriteSymbol id="c-renown" width={14} /> {cost}
             </>
           ) : (
-            'Royaume verrouillé'
+            t.ui.kingdomLocked
           )}
         </span>
       ) : (

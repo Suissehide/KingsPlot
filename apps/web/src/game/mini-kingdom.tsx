@@ -1,5 +1,6 @@
 import { BOARD_HEIGHT, BOARD_WIDTH, footprint, type RunState } from '@kingsplot/engine'
 import type { CSSProperties } from 'react'
+import { useT } from '@/i18n'
 import { cx } from '@/ui/kit'
 import { BuildingBlock } from './building-block'
 import { buildingById, plotColor, plotDef, plotTerrain } from './catalog'
@@ -15,7 +16,7 @@ const CELLS = Array.from({ length: BOARD_WIDTH * BOARD_HEIGHT }, (_, i) => ({
 export function MiniKingdom({
   run,
   cell = 22,
-  label = 'Royaume',
+  label,
   className,
 }: {
   run: Pick<RunState, 'plots' | 'buildings'>
@@ -23,6 +24,7 @@ export function MiniKingdom({
   label?: string
   className?: string
 }) {
+  const t = useT()
   const ground = new Map<string, { terrain: string; color: string }>()
   for (const p of run.plots) {
     const g = { terrain: plotTerrain(p.plotId), color: plotColor(p.plotId) }
@@ -33,7 +35,7 @@ export function MiniKingdom({
   return (
     <div
       role="img"
-      aria-label={label}
+      aria-label={label ?? t.game.kingdom}
       className={cx(terrain.frame, styles.mini, className)}
       style={{ '--cell': `${cell}px` } as CSSProperties}
     >

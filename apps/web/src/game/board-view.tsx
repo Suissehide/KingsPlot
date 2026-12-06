@@ -7,11 +7,12 @@ import {
   type Rotation,
 } from '@kingsplot/engine'
 import { type CSSProperties, useMemo, useState } from 'react'
+import { useContent, useT } from '@/i18n'
 import { cx } from '@/ui/kit'
 import { cellIndex, occupancy, place, preview } from './board'
 import styles from './board-view.module.css'
 import { BuildingBlock } from './building-block'
-import { buildingById, RESOURCE_LABELS } from './catalog'
+import { buildingById } from './catalog'
 import type { BuildingFlash, Impact } from './playback'
 import terrain from './terrain.module.css'
 
@@ -52,6 +53,8 @@ export function BoardView({
   ground: ground_,
 }: BoardViewProps) {
   const [hover, setHover] = useState<Cell>()
+  const t = useT()
+  const content = useContent()
   const cells = useMemo(() => occupancy(placements), [placements])
   const footprints = useMemo(
     () =>
@@ -89,9 +92,8 @@ export function BoardView({
           const index = cellIndex(cell)
           const uid = cells.get(index)
           const inPreview = previewCells?.indexes.has(index)
-          const name = uid
-            ? footprints.find((f) => f.placement.uid === uid)?.building.name
-            : undefined
+          const id = uid ? footprints.find((f) => f.placement.uid === uid)?.building.id : undefined
+          const name = id ? content.name(id) : undefined
           const ground = ground_
             ? (ground_.get(`${cell.x},${cell.y}`) ?? openGround)
             : defaultGround
@@ -113,8 +115,8 @@ export function BoardView({
               }}
               aria-label={
                 name
-                  ? `${name}, case ${cell.x + 1}-${cell.y + 1}, retirer`
-                  : `Case ${cell.x + 1}-${cell.y + 1}`
+                  ? t.game.cellWithBuilding(name, cell.x + 1, cell.y + 1)
+                  : t.game.cell(cell.x + 1, cell.y + 1)
               }
               onPointerEnter={() => setHover(cell)}
               onFocus={() => setHover(cell)}
@@ -141,7 +143,7 @@ export function BoardView({
               label={
                 missing && (
                   <span className={styles.shortLabel}>
-                    Manque de {missing.map((r) => RESOURCE_LABELS[r]).join(' et ')}
+                    {t.game.missing(missing.map((r) => t.labels.resources[r]).join(t.labels.and))}
                   </span>
                 )
               }

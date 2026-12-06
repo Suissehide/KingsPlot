@@ -4,7 +4,17 @@ import evolutionsJson from './generated/evolutions.json' with { type: 'json' }
 import modifiersJson from './generated/modifiers.json' with { type: 'json' }
 import plotsJson from './generated/plots.json' with { type: 'json' }
 import relicsJson from './generated/relics.json' with { type: 'json' }
-import type { Building, Decor, Evolution, Modifier, Plot, Relic } from './schemas.js'
+import textsJson from './generated/texts.json' with { type: 'json' }
+import type {
+  Building,
+  ContentText,
+  Decor,
+  Evolution,
+  Locale,
+  Modifier,
+  Plot,
+  Relic,
+} from './schemas.js'
 
 export * from './enums.js'
 export * from './schemas.js'
@@ -19,3 +29,21 @@ export const plots = typed<Plot>(plotsJson)
 export const relics = typed<Relic>(relicsJson)
 export const modifiers = typed<Modifier>(modifiersJson)
 export const evolutions = typed<Evolution>(evolutionsJson)
+
+/** Textes de chaque contenu en français et en anglais, indexés par ID (onglet Traductions). */
+export const texts = textsJson as Readonly<Record<string, ContentText>>
+
+/** Nom d'un contenu (bâtiment, parcelle, relique…) dans la langue demandée. */
+export function contentName(id: string, locale: Locale): string {
+  return texts[id]?.name[locale] ?? id
+}
+
+/** Texte d'effet d'un contenu dans la langue demandée. */
+export function contentEffect(id: string, locale: Locale): string {
+  return texts[id]?.effect[locale] ?? ''
+}
+
+/** Texte de production d'un bâtiment dans la langue demandée, `null` s'il n'en a pas. */
+export function contentProduction(id: string, locale: Locale): string | null {
+  return texts[id]?.production?.[locale] ?? null
+}

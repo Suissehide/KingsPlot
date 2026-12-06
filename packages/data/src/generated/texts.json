@@ -1,0 +1,2278 @@
+{
+  "B01": {
+    "name": {
+      "en": "Farm",
+      "fr": "Ferme"
+    },
+    "effect": {
+      "fr": "Produit de la nourriture pendant le combat.",
+      "en": "Produces food during combat."
+    },
+    "production": {
+      "fr": "+0,5 Nourriture/s",
+      "en": "+0.5 Food/s"
+    }
+  },
+  "B02": {
+    "name": {
+      "en": "Windmill",
+      "fr": "Moulin à vent"
+    },
+    "effect": {
+      "fr": "Fermes adjacentes : production +50 %.",
+      "en": "Adjacent Farms: +50% production."
+    }
+  },
+  "B03": {
+    "name": {
+      "en": "House",
+      "fr": "Maison"
+    },
+    "effect": {
+      "fr": "+5 PV max ; +3 PV max par autre Maison adjacente.",
+      "en": "+5 max HP; +3 max HP per other adjacent House."
+    }
+  },
+  "B04": {
+    "name": {
+      "en": "Well",
+      "fr": "Puits"
+    },
+    "effect": {
+      "fr": "Soigne 3 PV.",
+      "en": "Heals 3 HP."
+    }
+  },
+  "B05": {
+    "name": {
+      "en": "Mine",
+      "fr": "Mine"
+    },
+    "effect": {
+      "fr": "+0,2 Pierre/s de plus si sur un bord.",
+      "en": "+0.2 more Stone/s if on an edge."
+    },
+    "production": {
+      "fr": "+0,3 Or/s, +0,2 Pierre/s",
+      "en": "+0.3 Gold/s, +0.2 Stone/s"
+    }
+  },
+  "B06": {
+    "name": {
+      "en": "Granary",
+      "fr": "Grenier"
+    },
+    "effect": {
+      "fr": "Stock max de Nourriture +10 ; +0,2 Nourriture/s par Ferme adjacente.",
+      "en": "Max Food stock +10; +0.2 Food/s per adjacent Farm."
+    },
+    "production": {
+      "fr": "+0,2 Nourriture/s par Ferme adjacente",
+      "en": "+0.2 Food/s per adjacent Farm"
+    }
+  },
+  "B07": {
+    "name": {
+      "en": "Market",
+      "fr": "Marché"
+    },
+    "effect": {
+      "fr": "+0,1 Or/s par Maison dans un rayon de 1 (max 4).",
+      "en": "+0.1 Gold/s per House within radius 1 (max 4)."
+    },
+    "production": {
+      "fr": "jusqu'à +0,4 Or/s",
+      "en": "up to +0.4 Gold/s"
+    }
+  },
+  "B08": {
+    "name": {
+      "en": "Tavern",
+      "fr": "Taverne"
+    },
+    "effect": {
+      "fr": "Début de combat : +2 Moral aux Militaires dans un rayon de 2.",
+      "en": "Combat start: +2 Morale to Military within radius 2."
+    }
+  },
+  "B09": {
+    "name": {
+      "en": "Treasury",
+      "fr": "Trésor"
+    },
+    "effect": {
+      "fr": "Stock max d'Or +20 ; toutes les 5 s : +10 % de l'Or stocké.",
+      "en": "Max Gold stock +20; every 5 s: +10% of stored Gold."
+    },
+    "production": {
+      "fr": "+10 % du stock d'Or toutes les 5 s",
+      "en": "+10% of Gold stock every 5 s"
+    }
+  },
+  "B10": {
+    "name": {
+      "en": "Archery Tower",
+      "fr": "Tour d'archers"
+    },
+    "effect": {
+      "fr": "+1 dégât si sur un bord.",
+      "en": "+1 damage if on an edge."
+    }
+  },
+  "B11": {
+    "name": {
+      "en": "Barracks",
+      "fr": "Caserne"
+    },
+    "effect": {
+      "fr": "Attaque de base de l'infanterie.",
+      "en": "Basic infantry attack."
+    }
+  },
+  "B12": {
+    "name": {
+      "en": "Blacksmith",
+      "fr": "Forge"
+    },
+    "effect": {
+      "fr": "Militaires adjacents : +2 dégâts.",
+      "en": "Adjacent Military: +2 damage."
+    }
+  },
+  "B13": {
+    "name": {
+      "en": "Watchtower",
+      "fr": "Tour de guet"
+    },
+    "effect": {
+      "fr": "Tours de la même colonne : +10 % de précision et −10 % de cooldown.",
+      "en": "Towers in the same column: +10% accuracy and −10% cooldown."
+    }
+  },
+  "B14": {
+    "name": {
+      "en": "Stable",
+      "fr": "Écurie"
+    },
+    "effect": {
+      "fr": "Militaires adjacents : −15 % de cooldown.",
+      "en": "Adjacent Military: −15% cooldown."
+    }
+  },
+  "B15": {
+    "name": {
+      "en": "Mercenary Camp",
+      "fr": "Camp de mercenaires"
+    },
+    "effect": {
+      "fr": "Ne mange pas : se paie en Or.",
+      "en": "Doesn't eat: paid in Gold."
+    }
+  },
+  "B16": {
+    "name": {
+      "en": "Ballista Tower",
+      "fr": "Tour à baliste"
+    },
+    "effect": {
+      "fr": "Applique 1 Siège à chaque frappe.",
+      "en": "Applies 1 Siege on each hit."
+    }
+  },
+  "B17": {
+    "name": {
+      "en": "Bastion",
+      "fr": "Bastion"
+    },
+    "effect": {
+      "fr": "Applique 2 Brûlure à chaque frappe.",
+      "en": "Applies 2 Burn on each hit."
+    }
+  },
+  "B18": {
+    "name": {
+      "en": "Rampart",
+      "fr": "Rempart"
+    },
+    "effect": {
+      "fr": "Début de combat : +8 Armure ; +4 si entièrement sur un bord.",
+      "en": "Combat start: +8 Armor; +4 if entirely on an edge."
+    }
+  },
+  "B19": {
+    "name": {
+      "en": "Moat",
+      "fr": "Douves"
+    },
+    "effect": {
+      "fr": "Chaque attaque ennemie −1 dégât ; Siège ennemi −50 %.",
+      "en": "Each enemy attack −1 damage; enemy Siege −50%."
+    }
+  },
+  "B20": {
+    "name": {
+      "en": "Gatehouse",
+      "fr": "Corps de garde"
+    },
+    "effect": {
+      "fr": "+4 Armure ; inactive si non adjacente à un Rempart.",
+      "en": "+4 Armor; inactive if not adjacent to a Rampart."
+    }
+  },
+  "B21": {
+    "name": {
+      "en": "Keep",
+      "fr": "Donjon"
+    },
+    "effect": {
+      "fr": "+20 PV max ; toutes les 6 s : +6 Armure.",
+      "en": "+20 max HP; every 6 s: +6 Armor."
+    }
+  },
+  "B22": {
+    "name": {
+      "en": "Chapel",
+      "fr": "Chapelle"
+    },
+    "effect": {
+      "fr": "Soigne 3 PV.",
+      "en": "Heals 3 HP."
+    }
+  },
+  "B23": {
+    "name": {
+      "en": "Infirmary",
+      "fr": "Infirmerie"
+    },
+    "effect": {
+      "fr": "Soins reçus +25 % ; Peste ennemie −50 %.",
+      "en": "Healing received +25%; enemy Plague −50%."
+    }
+  },
+  "B24": {
+    "name": {
+      "en": "Reliquary",
+      "fr": "Reliquaire"
+    },
+    "effect": {
+      "fr": "Début de combat : +1 Moral par bâtiment Sacré de la grille.",
+      "en": "Combat start: +1 Morale per Holy building on the grid."
+    }
+  },
+  "B25": {
+    "name": {
+      "en": "Cathedral",
+      "fr": "Cathédrale"
+    },
+    "effect": {
+      "fr": "Soigne 8 PV et retire 1 statut négatif ; Sacrés adjacents −20 % de cooldown.",
+      "en": "Heals 8 HP and removes 1 negative status; adjacent Holy −20% cooldown."
+    }
+  },
+  "B26": {
+    "name": {
+      "en": "Alchemist Lab",
+      "fr": "Laboratoire d'alchimiste"
+    },
+    "effect": {
+      "fr": "Applique 2 Peste ; 25 % de chance d'appliquer aussi 2 Fumée.",
+      "en": "Applies 2 Plague; 25% chance to also apply 2 Smoke."
+    }
+  },
+  "B27": {
+    "name": {
+      "en": "Library",
+      "fr": "Bibliothèque"
+    },
+    "effect": {
+      "fr": "Arcanes dans un rayon de 1 : −20 % de cooldown.",
+      "en": "Arcane within radius 1: −20% cooldown."
+    }
+  },
+  "B28": {
+    "name": {
+      "en": "Wizard Tower",
+      "fr": "Tour du sorcier"
+    },
+    "effect": {
+      "fr": "Dégâts magiques : ignorent l'Armure et ne ratent jamais.",
+      "en": "Magic damage: ignores Armor and never misses."
+    }
+  },
+  "B29": {
+    "name": {
+      "en": "Obelisk",
+      "fr": "Obélisque"
+    },
+    "effect": {
+      "fr": "Double l'effet passif du bâtiment situé juste au-dessus.",
+      "en": "Doubles the passive effect of the building directly above."
+    }
+  },
+  "B30": {
+    "name": {
+      "en": "Rune Circle",
+      "fr": "Cercle de runes"
+    },
+    "effect": {
+      "fr": "Déclenche immédiatement tous les bâtiments adjacents.",
+      "en": "Immediately triggers all adjacent buildings."
+    }
+  },
+  "B31": {
+    "name": {
+      "en": "Bakery",
+      "fr": "Boulangerie"
+    },
+    "effect": {
+      "fr": "Maisons adjacentes : +3 PV max.",
+      "en": "Adjacent Houses: +3 max HP."
+    },
+    "production": {
+      "fr": "+0,5 Nourriture/s",
+      "en": "+0.5 Food/s"
+    }
+  },
+  "B32": {
+    "name": {
+      "en": "Sawmill",
+      "fr": "Scierie"
+    },
+    "effect": {
+      "fr": "Bâtiments Siège adjacents : −1 Bois par déclenchement.",
+      "en": "Adjacent Siege buildings: −1 Wood per trigger."
+    },
+    "production": {
+      "fr": "+0,4 Bois/s",
+      "en": "+0.4 Wood/s"
+    }
+  },
+  "B33": {
+    "name": {
+      "en": "Dovecote",
+      "fr": "Pigeonnier"
+    },
+    "effect": {
+      "fr": "Tours dans un rayon de 2 : +5 % de critique.",
+      "en": "Towers within radius 2: +5% crit."
+    }
+  },
+  "B34": {
+    "name": {
+      "en": "Belfry",
+      "fr": "Beffroi"
+    },
+    "effect": {
+      "fr": "Début de combat : +2 Moral global, +1 par Chapelle de la grille.",
+      "en": "Combat start: +2 global Morale, +1 per Chapel on the grid."
+    }
+  },
+  "B35": {
+    "name": {
+      "en": "Training Grounds",
+      "fr": "Terrain d'entraînement"
+    },
+    "effect": {
+      "fr": "Militaires dans un rayon de 1 : +10 % de précision et +15 % de dégâts.",
+      "en": "Military within radius 1: +10% accuracy and +15% damage."
+    }
+  },
+  "B36": {
+    "name": {
+      "en": "Jousting Lists",
+      "fr": "Lices de joute"
+    },
+    "effect": {
+      "fr": "+1 Moral global à chaque frappe.",
+      "en": "+1 global Morale on each hit."
+    }
+  },
+  "B37": {
+    "name": {
+      "en": "Observatory",
+      "fr": "Observatoire"
+    },
+    "effect": {
+      "fr": "Dégâts magiques +25 % ; vos attaques ignorent la Fumée.",
+      "en": "Magic damage +25%; your attacks ignore Smoke."
+    }
+  },
+  "B38": {
+    "name": {
+      "en": "Herbalist",
+      "fr": "Herboriste"
+    },
+    "effect": {
+      "fr": "Soigne 2 PV et retire 1 Peste.",
+      "en": "Heals 2 HP and removes 1 Plague."
+    }
+  },
+  "B39": {
+    "name": {
+      "en": "Prison",
+      "fr": "Prison"
+    },
+    "effect": {
+      "fr": "Début de combat : applique 3 Siège et 2 Fumée à l'ennemi.",
+      "en": "Combat start: applies 3 Siege and 2 Smoke to the enemy."
+    }
+  },
+  "B40": {
+    "name": {
+      "en": "Siege Workshop",
+      "fr": "Atelier de siège"
+    },
+    "effect": {
+      "fr": "Bâtiments Siège adjacents : +50 % de dégâts.",
+      "en": "Adjacent Siege buildings: +50% damage."
+    }
+  },
+  "B41": {
+    "name": {
+      "en": "Trading Post",
+      "fr": "Comptoir"
+    },
+    "effect": {
+      "fr": "+0,1 Or/s par bâtiment Commerce de la grille (max 5).",
+      "en": "+0.1 Gold/s per Commerce building on the grid (max 5)."
+    },
+    "production": {
+      "fr": "jusqu'à +0,5 Or/s",
+      "en": "up to +0.5 Gold/s"
+    }
+  },
+  "B42": {
+    "name": {
+      "en": "Castle",
+      "fr": "Château"
+    },
+    "effect": {
+      "fr": "+40 PV max ; toutes les 8 s : +10 Armure ; Défenses adjacentes −20 % de cooldown.",
+      "en": "+40 max HP; every 8 s: +10 Armor; adjacent Defenses −20% cooldown."
+    }
+  },
+  "B43": {
+    "name": {
+      "en": "Town Hall",
+      "fr": "Hôtel de ville"
+    },
+    "effect": {
+      "fr": "+0,1 Or/s par tag différent présent sur la grille (max 6).",
+      "en": "+0.1 Gold/s per distinct tag on the grid (max 6)."
+    },
+    "production": {
+      "fr": "jusqu'à +0,6 Or/s",
+      "en": "up to +0.6 Gold/s"
+    }
+  },
+  "B44": {
+    "name": {
+      "en": "Knights' Hall",
+      "fr": "Salle des chevaliers"
+    },
+    "effect": {
+      "fr": "+1 Armure à chaque frappe.",
+      "en": "+1 Armor on each hit."
+    }
+  },
+  "B45": {
+    "name": {
+      "en": "Herald's Stand",
+      "fr": "Estrade du héraut"
+    },
+    "effect": {
+      "fr": "Début de combat : +2 Moral aux Militaires de la même ligne.",
+      "en": "Combat start: +2 Morale to Military in the same row."
+    }
+  },
+  "B46": {
+    "name": {
+      "en": "Royal Guardhouse",
+      "fr": "Garde royale"
+    },
+    "effect": {
+      "fr": "+2 Armure à chaque frappe.",
+      "en": "+2 Armor on each hit."
+    }
+  },
+  "B47": {
+    "name": {
+      "en": "Royal Market Hall",
+      "fr": "Halle royale"
+    },
+    "effect": {
+      "fr": "Le premier reroll de chaque manche est gratuit.",
+      "en": "The first reroll of each round is free."
+    },
+    "production": {
+      "fr": "+0,4 Or/s",
+      "en": "+0.4 Gold/s"
+    }
+  },
+  "B48": {
+    "name": {
+      "en": "Courthouse",
+      "fr": "Tribunal"
+    },
+    "effect": {
+      "fr": "Toutes les 6 s : retire 1 statut négatif.",
+      "en": "Every 6 s: removes 1 negative status."
+    }
+  },
+  "B49": {
+    "name": {
+      "en": "Royal Palace",
+      "fr": "Palais royal"
+    },
+    "effect": {
+      "fr": "Début de combat : +1 Moral par tag différent de la grille ; +30 PV max.",
+      "en": "Combat start: +1 Morale per distinct tag on the grid; +30 max HP."
+    }
+  },
+  "B50": {
+    "name": {
+      "en": "Mine Gallery",
+      "fr": "Galerie de mine"
+    },
+    "effect": {
+      "fr": "Inactive hors de la rangée du bas.",
+      "en": "Inactive outside the bottom row."
+    },
+    "production": {
+      "fr": "+0,2 Or/s, +0,4 Pierre/s",
+      "en": "+0.2 Gold/s, +0.4 Stone/s"
+    }
+  },
+  "B51": {
+    "name": {
+      "en": "Great Forge",
+      "fr": "Grande forge"
+    },
+    "effect": {
+      "fr": "Militaires dans un rayon de 1 : +3 dégâts, +1 par Mine adjacente.",
+      "en": "Military within radius 1: +3 damage, +1 per adjacent Mine."
+    }
+  },
+  "B52": {
+    "name": {
+      "en": "Rune Battery",
+      "fr": "Batterie runique"
+    },
+    "effect": {
+      "fr": "Ignore l'Armure.",
+      "en": "Ignores Armor."
+    }
+  },
+  "B53": {
+    "name": {
+      "en": "Dwarven Brewery",
+      "fr": "Brasserie naine"
+    },
+    "effect": {
+      "fr": "Début de combat : +1 Moral aux Militaires adjacents.",
+      "en": "Combat start: +1 Morale to adjacent Military."
+    },
+    "production": {
+      "fr": "+0,4 Nourriture/s",
+      "en": "+0.4 Food/s"
+    }
+  },
+  "B54": {
+    "name": {
+      "en": "Hall of Ancestors",
+      "fr": "Salle des ancêtres"
+    },
+    "effect": {
+      "fr": "Toutes les 6 s : +8 Armure, +2 par bâtiment posé sur la rangée du bas.",
+      "en": "Every 6 s: +8 Armor, +2 per building on the bottom row."
+    }
+  },
+  "B55": {
+    "name": {
+      "en": "Foundry",
+      "fr": "Fonderie"
+    },
+    "effect": {
+      "fr": "Toutes les 3 s : convertit 2 Pierre en 3 Or.",
+      "en": "Every 3 s: converts 2 Stone into 3 Gold."
+    },
+    "production": {
+      "fr": "+3 Or par déclenchement",
+      "en": "+3 Gold per trigger"
+    }
+  },
+  "B56": {
+    "name": {
+      "en": "Rune Wall",
+      "fr": "Mur runique"
+    },
+    "effect": {
+      "fr": "Début de combat : +12 Armure ; l'Armure bloque aussi les dégâts magiques.",
+      "en": "Combat start: +12 Armor; Armor also blocks magic damage."
+    }
+  },
+  "B57": {
+    "name": {
+      "en": "Grove",
+      "fr": "Bosquet"
+    },
+    "effect": {
+      "fr": "Grandit d'une case vide adjacente par manche (max 4) ; bâtiments adjacents −5 % de cooldown par case.",
+      "en": "Grows into one adjacent empty cell per round (max 4); adjacent buildings −5% cooldown per cell."
+    },
+    "production": {
+      "fr": "+0,1 Bois/s par case",
+      "en": "+0.1 Wood/s per cell"
+    }
+  },
+  "B58": {
+    "name": {
+      "en": "Heart Tree",
+      "fr": "Arbre-cœur"
+    },
+    "effect": {
+      "fr": "Soigne 4 PV, +1 par case de Bosquet adjacente.",
+      "en": "Heals 4 HP, +1 per adjacent Grove cell."
+    }
+  },
+  "B59": {
+    "name": {
+      "en": "Ranger Outpost",
+      "fr": "Poste de rôdeurs"
+    },
+    "effect": {
+      "fr": "+10 % de critique par Bosquet adjacent.",
+      "en": "+10% crit per adjacent Grove."
+    }
+  },
+  "B60": {
+    "name": {
+      "en": "Moon Spring",
+      "fr": "Source lunaire"
+    },
+    "effect": {
+      "fr": "Soigne 3 PV ; les Bosquets adjacents grandissent deux fois plus vite.",
+      "en": "Heals 3 HP; adjacent Groves grow twice as fast."
+    }
+  },
+  "B61": {
+    "name": {
+      "en": "Druid Circle",
+      "fr": "Cercle druidique"
+    },
+    "effect": {
+      "fr": "Dégâts magiques ; applique 1 Peste à chaque frappe.",
+      "en": "Magic damage; applies 1 Plague on each hit."
+    }
+  },
+  "B62": {
+    "name": {
+      "en": "Bowyer",
+      "fr": "Facteur d'arcs"
+    },
+    "effect": {
+      "fr": "Postes de rôdeurs adjacents : −20 % de cooldown.",
+      "en": "Adjacent Ranger Outposts: −20% cooldown."
+    }
+  },
+  "B63": {
+    "name": {
+      "en": "Spirit Sanctuary",
+      "fr": "Sanctuaire des esprits"
+    },
+    "effect": {
+      "fr": "Début de combat : +2 PV max par case de Bosquet de la grille.",
+      "en": "Combat start: +2 max HP per Grove cell on the grid."
+    }
+  },
+  "B64": {
+    "name": {
+      "en": "Graveyard",
+      "fr": "Cimetière"
+    },
+    "effect": {
+      "fr": "Applique 1 Peste ; corrompt les cases vides adjacentes.",
+      "en": "Applies 1 Plague; corrupts adjacent empty cells."
+    }
+  },
+  "B65": {
+    "name": {
+      "en": "Ossuary",
+      "fr": "Ossuaire"
+    },
+    "effect": {
+      "fr": "+1 dégât par Cimetière de la grille.",
+      "en": "+1 damage per Graveyard on the grid."
+    }
+  },
+  "B66": {
+    "name": {
+      "en": "Lich Tower",
+      "fr": "Tour de la liche"
+    },
+    "effect": {
+      "fr": "Dégâts magiques ; vole autant de PV que les dégâts infligés. Dévore 1 Nourriture à chaque frappe.",
+      "en": "Magic damage; steals as much HP as damage dealt. Eats 1 Food on each hit."
+    }
+  },
+  "B67": {
+    "name": {
+      "en": "Bone Pit",
+      "fr": "Fosse aux os"
+    },
+    "effect": {
+      "fr": "Applique 2 Peste.",
+      "en": "Applies 2 Plague."
+    }
+  },
+  "B68": {
+    "name": {
+      "en": "Blood Altar",
+      "fr": "Autel de sang"
+    },
+    "effect": {
+      "fr": "Sacrifie 3 PV : le prochain Militaire adjacent inflige +6 dégâts.",
+      "en": "Sacrifices 3 HP: the next adjacent Military deals +6 damage."
+    }
+  },
+  "B69": {
+    "name": {
+      "en": "Crypt",
+      "fr": "Crypte"
+    },
+    "effect": {
+      "fr": "Toutes les 6 s : +6 Armure, +1 par Cimetière de la grille.",
+      "en": "Every 6 s: +6 Armor, +1 per Graveyard on the grid."
+    }
+  },
+  "B70": {
+    "name": {
+      "en": "Bone Tower",
+      "fr": "Tour d'os"
+    },
+    "effect": {
+      "fr": "Applique 1 Peste à chaque frappe.",
+      "en": "Applies 1 Plague on each hit."
+    }
+  },
+  "B71": {
+    "name": {
+      "en": "Lumber Camp",
+      "fr": "Camp de bûcherons"
+    },
+    "effect": {
+      "fr": "+0,1 Bois/s de plus par Bosquet ou parcelle Woodland adjacente.",
+      "en": "+0.1 more Wood/s per adjacent Grove or Woodland plot."
+    },
+    "production": {
+      "fr": "+0,3 Bois/s",
+      "en": "+0.3 Wood/s"
+    }
+  },
+  "B72": {
+    "name": {
+      "en": "Stonemason's Yard",
+      "fr": "Chantier du tailleur de pierre"
+    },
+    "effect": {
+      "fr": "Défenses adjacentes : −1 Pierre par déclenchement.",
+      "en": "Adjacent Defenses: −1 Stone per trigger."
+    },
+    "production": {
+      "fr": "+0,4 Pierre/s",
+      "en": "+0.4 Stone/s"
+    }
+  },
+  "B73": {
+    "name": {
+      "en": "Warehouse",
+      "fr": "Entrepôt"
+    },
+    "effect": {
+      "fr": "Stock max de Bois et de Pierre +15 ; début de combat : +3 Bois et +3 Pierre.",
+      "en": "Max Wood and Stone stock +15; combat start: +3 Wood and +3 Stone."
+    }
+  },
+  "B74": {
+    "name": {
+      "en": "Militia Post",
+      "fr": "Poste de milice"
+    },
+    "effect": {
+      "fr": "Attaque de base ; +1 dégât par Maison adjacente.",
+      "en": "Basic attack; +1 damage per adjacent House."
+    }
+  },
+  "B75": {
+    "name": {
+      "en": "Crossbow Tower",
+      "fr": "Tour d'arbalétriers"
+    },
+    "effect": {
+      "fr": "Sur critique : applique 2 Fumée.",
+      "en": "On crit: applies 2 Smoke."
+    }
+  },
+  "B76": {
+    "name": {
+      "en": "Fletcher",
+      "fr": "Flécherie"
+    },
+    "effect": {
+      "fr": "Tours adjacentes : +10 % de critique.",
+      "en": "Adjacent Towers: +10% crit."
+    }
+  },
+  "B77": {
+    "name": {
+      "en": "Lookout Post",
+      "fr": "Poste d'observation"
+    },
+    "effect": {
+      "fr": "Début de combat : +3 Vigilance.",
+      "en": "Combat start: +3 Vigilance."
+    }
+  },
+  "B78": {
+    "name": {
+      "en": "Smoke Pit",
+      "fr": "Fosse à fumée"
+    },
+    "effect": {
+      "fr": "Applique 2 Fumée à l'ennemi.",
+      "en": "Applies 2 Smoke to the enemy."
+    }
+  },
+  "B79": {
+    "name": {
+      "en": "Trebuchet Yard",
+      "fr": "Parc à trébuchets"
+    },
+    "effect": {
+      "fr": "Applique 3 Siège à chaque frappe ; si l'attaque rate, récupère 50 % de son cooldown.",
+      "en": "Applies 3 Siege on each hit; on a miss, recovers 50% of its cooldown."
+    }
+  },
+  "B80": {
+    "name": {
+      "en": "Archery Range",
+      "fr": "Champ de tir"
+    },
+    "effect": {
+      "fr": "Quand un Militaire adjacent rate : sa prochaine attaque gagne +20 % de précision.",
+      "en": "When an adjacent Military misses: its next attack gets +20% accuracy."
+    }
+  },
+  "B81": {
+    "name": {
+      "en": "Assassins' Guild",
+      "fr": "Guilde des assassins"
+    },
+    "effect": {
+      "fr": "Les critiques des Militaires adjacents infligent ×2,5 au lieu de ×2.",
+      "en": "Crits from adjacent Military deal ×2.5 instead of ×2."
+    }
+  },
+  "B82": {
+    "name": {
+      "en": "Gambler's Den",
+      "fr": "Tripot"
+    },
+    "effect": {
+      "fr": "+5 % de critique global ; toutes les 4 s : 50 % de chance de +3 Or, sinon −1 Or.",
+      "en": "+5% global crit; every 4 s: 50% chance of +3 Gold, otherwise −1 Gold."
+    },
+    "production": {
+      "fr": "~+0,25 Or/s en moyenne",
+      "en": "~+0.25 Gold/s on average"
+    }
+  },
+  "B83": {
+    "name": {
+      "en": "Royal Workshop",
+      "fr": "Atelier royal"
+    },
+    "effect": {
+      "fr": "Les bâtiments Couronne adjacents coûtent 1 Sceau de moins.",
+      "en": "Adjacent Crown buildings cost 1 Seal less."
+    },
+    "production": {
+      "fr": "+0,2 Bois/s, +0,2 Pierre/s",
+      "en": "+0.2 Wood/s, +0.2 Stone/s"
+    }
+  },
+  "B84": {
+    "name": {
+      "en": "Royal Archers",
+      "fr": "Archers royaux"
+    },
+    "effect": {
+      "fr": "+5 % de précision par bâtiment Couronne de la grille (max +25 %).",
+      "en": "+5% accuracy per Crown building on the grid (max +25%)."
+    }
+  },
+  "B85": {
+    "name": {
+      "en": "Royal Lancers",
+      "fr": "Lanciers royaux"
+    },
+    "effect": {
+      "fr": "La première frappe du combat est un critique garanti.",
+      "en": "The first hit of the combat is a guaranteed crit."
+    }
+  },
+  "B86": {
+    "name": {
+      "en": "Dwarven Quarry",
+      "fr": "Carrière naine"
+    },
+    "effect": {
+      "fr": "+0,2 Pierre/s de plus si sur la rangée du bas.",
+      "en": "+0.2 more Stone/s if on the bottom row."
+    },
+    "production": {
+      "fr": "+0,4 Pierre/s",
+      "en": "+0.4 Stone/s"
+    }
+  },
+  "B87": {
+    "name": {
+      "en": "Thunder Cannon",
+      "fr": "Canon tonnerre"
+    },
+    "effect": {
+      "fr": "Ignore l'Armure ; sur critique, étourdit l'ennemi 0,5 s.",
+      "en": "Ignores Armor; on crit, stuns the enemy for 0.5 s."
+    }
+  },
+  "B88": {
+    "name": {
+      "en": "Treehouse",
+      "fr": "Cabane perchée"
+    },
+    "effect": {
+      "fr": "+0,15 Bois/s par Bosquet adjacent (max 3).",
+      "en": "+0.15 Wood/s per adjacent Grove (max 3)."
+    },
+    "production": {
+      "fr": "jusqu'à +0,45 Bois/s",
+      "en": "up to +0.45 Wood/s"
+    }
+  },
+  "B89": {
+    "name": {
+      "en": "Sentinel Tree",
+      "fr": "Arbre sentinelle"
+    },
+    "effect": {
+      "fr": "Précision 100 % si adjacent à un Bosquet ; +1 Vigilance à chaque frappe.",
+      "en": "100% accuracy if adjacent to a Grove; +1 Vigilance on each hit."
+    }
+  },
+  "B90": {
+    "name": {
+      "en": "Bone Quarry",
+      "fr": "Carrière d'os"
+    },
+    "effect": {
+      "fr": "+0,15 Pierre/s par Cimetière de la grille (max 3).",
+      "en": "+0.15 Stone/s per Graveyard on the grid (max 3)."
+    },
+    "production": {
+      "fr": "jusqu'à +0,45 Pierre/s",
+      "en": "up to +0.45 Stone/s"
+    }
+  },
+  "B91": {
+    "name": {
+      "en": "Wraith Spire",
+      "fr": "Flèche spectrale"
+    },
+    "effect": {
+      "fr": "Applique 2 Fumée à chaque frappe ; +10 % de critique contre un ennemi sous Peste.",
+      "en": "Applies 2 Smoke on each hit; +10% crit against an enemy with Plague."
+    }
+  },
+  "B92": {
+    "name": {
+      "en": "Royal Mint",
+      "fr": "Hôtel des monnaies"
+    },
+    "effect": {
+      "fr": "Bâtiments Couronne adjacents : −1 Or de coût par déclenchement.",
+      "en": "Adjacent Crown buildings: −1 Gold cost per trigger."
+    },
+    "production": {
+      "fr": "+0,5 Or/s",
+      "en": "+0.5 Gold/s"
+    }
+  },
+  "B93": {
+    "name": {
+      "en": "Royal Arsenal",
+      "fr": "Arsenal royal"
+    },
+    "effect": {
+      "fr": "Militaires Couronne de la grille : +10 % de précision ; stock max de Bois +10.",
+      "en": "Crown Military on the grid: +10% accuracy; max Wood stock +10."
+    }
+  },
+  "B94": {
+    "name": {
+      "en": "Paladin Chapter",
+      "fr": "Chapitre des paladins"
+    },
+    "effect": {
+      "fr": "Soigne 3 PV à chaque frappe.",
+      "en": "Heals 3 HP on each hit."
+    }
+  },
+  "B95": {
+    "name": {
+      "en": "Ale Cellar",
+      "fr": "Cave à bière"
+    },
+    "effect": {
+      "fr": "Militaires Nains adjacents : −1 Nourriture par frappe (minimum 1).",
+      "en": "Adjacent Dwarven Military: −1 Food per hit (minimum 1)."
+    },
+    "production": {
+      "fr": "+0,3 Nourriture/s",
+      "en": "+0.3 Food/s"
+    }
+  },
+  "B96": {
+    "name": {
+      "en": "Runesmith",
+      "fr": "Forgerune"
+    },
+    "effect": {
+      "fr": "Rune Battery et Thunder Cannon adjacents : +20 % de critique.",
+      "en": "Adjacent Rune Batteries and Thunder Cannons: +20% crit."
+    }
+  },
+  "B97": {
+    "name": {
+      "en": "Mountain Gate",
+      "fr": "Porte de la montagne"
+    },
+    "effect": {
+      "fr": "Début de combat : +15 Armure, +5 par bâtiment posé sur la rangée du bas (max +25).",
+      "en": "Combat start: +15 Armor, +5 per building on the bottom row (max +25)."
+    }
+  },
+  "B98": {
+    "name": {
+      "en": "Gold Vein Shaft",
+      "fr": "Puits du filon d'or"
+    },
+    "effect": {
+      "fr": "Doit être sur la rangée du bas ; −0,1 Or/s par bâtiment adjacent non Nain.",
+      "en": "Must be on the bottom row; −0.1 Gold/s per adjacent non-Dwarven building."
+    },
+    "production": {
+      "fr": "+0,6 Or/s",
+      "en": "+0.6 Gold/s"
+    }
+  },
+  "B99": {
+    "name": {
+      "en": "Silverleaf Archers",
+      "fr": "Archers de Feuille-d'argent"
+    },
+    "effect": {
+      "fr": "Sur critique : tire immédiatement une seconde flèche (une fois par déclenchement).",
+      "en": "On crit: immediately fires a second arrow (once per trigger)."
+    }
+  },
+  "B100": {
+    "name": {
+      "en": "Ancient Treant",
+      "fr": "Tréant ancien"
+    },
+    "effect": {
+      "fr": "+4 Armure à chaque frappe ; +2 dégâts par Bosquet adjacent.",
+      "en": "+4 Armor on each hit; +2 damage per adjacent Grove."
+    }
+  },
+  "B101": {
+    "name": {
+      "en": "Elven Gardens",
+      "fr": "Jardins elfiques"
+    },
+    "effect": {
+      "fr": "Bosquets adjacents : +1 case de taille max.",
+      "en": "Adjacent Groves: +1 max size cell."
+    },
+    "production": {
+      "fr": "+0,3 Nourriture/s, +0,1 Bois/s",
+      "en": "+0.3 Food/s, +0.1 Wood/s"
+    }
+  },
+  "B102": {
+    "name": {
+      "en": "Starlight Spire",
+      "fr": "Flèche astrale"
+    },
+    "effect": {
+      "fr": "Arcanes et Nature dans un rayon de 1 : +15 % de critique ; leurs dégâts magiques peuvent critiquer.",
+      "en": "Arcane and Nature within radius 1: +15% crit; their magic damage can crit."
+    }
+  },
+  "B103": {
+    "name": {
+      "en": "Charnel House",
+      "fr": "Charnier"
+    },
+    "effect": {
+      "fr": "+0,1 Pierre/s de plus par Cimetière adjacent.",
+      "en": "+0.1 more Stone/s per adjacent Graveyard."
+    },
+    "production": {
+      "fr": "+0,2 Pierre/s",
+      "en": "+0.2 Stone/s"
+    }
+  },
+  "B104": {
+    "name": {
+      "en": "Ghoul Pit",
+      "fr": "Fosse aux goules"
+    },
+    "effect": {
+      "fr": "Ne mange pas ; vole 1 Nourriture à l'ennemi à chaque frappe.",
+      "en": "Doesn't eat; steals 1 Food from the enemy on each hit."
+    }
+  },
+  "B105": {
+    "name": {
+      "en": "Necromancer's Spire",
+      "fr": "Flèche du nécromancien"
+    },
+    "effect": {
+      "fr": "Dégâts magiques ; applique 3 Peste ; +1 dégât par charge de Peste sur l'ennemi.",
+      "en": "Magic damage; applies 3 Plague; +1 damage per Plague charge on the enemy."
+    }
+  },
+  "B106": {
+    "name": {
+      "en": "Toll Bridge",
+      "fr": "Pont à péage"
+    },
+    "effect": {
+      "fr": "+0,1 Or/s par bâtiment de la même ligne (max 6).",
+      "en": "+0.1 Gold/s per building in the same row (max 6)."
+    },
+    "production": {
+      "fr": "jusqu'à +0,6 Or/s",
+      "en": "up to +0.6 Gold/s"
+    }
+  },
+  "B107": {
+    "name": {
+      "en": "Charcoal Kiln",
+      "fr": "Charbonnière"
+    },
+    "effect": {
+      "fr": "Convertit 2 Bois en 2 Or et applique 1 Brûlure à l'ennemi.",
+      "en": "Converts 2 Wood into 2 Gold and applies 1 Burn to the enemy."
+    },
+    "production": {
+      "fr": "+2 Or par déclenchement",
+      "en": "+2 Gold per trigger"
+    }
+  },
+  "B108": {
+    "name": {
+      "en": "Raiders' Camp",
+      "fr": "Camp de pillards"
+    },
+    "effect": {
+      "fr": "Vole 2 Or à l'ennemi à chaque frappe.",
+      "en": "Steals 2 Gold from the enemy on each hit."
+    }
+  },
+  "B109": {
+    "name": {
+      "en": "Supply Depot",
+      "fr": "Dépôt de ravitaillement"
+    },
+    "effect": {
+      "fr": "Bâtiments adjacents à deux ressources : ne paient que la plus chère.",
+      "en": "Adjacent buildings with two resources: only pay the more expensive one."
+    }
+  },
+  "B110": {
+    "name": {
+      "en": "Siege Tower",
+      "fr": "Tour de siège"
+    },
+    "effect": {
+      "fr": "Applique 2 Siège ; ignore 50 % de l'Armure.",
+      "en": "Applies 2 Siege; ignores 50% of Armor."
+    }
+  },
+  "B111": {
+    "name": {
+      "en": "Pikemen Square",
+      "fr": "Carré de piquiers"
+    },
+    "effect": {
+      "fr": "Quand l'ennemi réussit un critique : +3 Armure.",
+      "en": "When the enemy lands a crit: +3 Armor."
+    }
+  },
+  "B112": {
+    "name": {
+      "en": "Apothecary",
+      "fr": "Apothicaire"
+    },
+    "effect": {
+      "fr": "Soigne 5 PV et retire 1 Brûlure.",
+      "en": "Heals 5 HP and removes 1 Burn."
+    }
+  },
+  "B113": {
+    "name": {
+      "en": "Grand Bazaar",
+      "fr": "Grand bazar"
+    },
+    "effect": {
+      "fr": "Toutes les 6 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare.",
+      "en": "Every 6 s: trades 3 of your most abundant resource for 3 of the scarcest."
+    },
+    "production": {
+      "fr": "+0,2 Or/s",
+      "en": "+0.2 Gold/s"
+    }
+  },
+  "A01": {
+    "name": {
+      "en": "Statue",
+      "fr": "Statue"
+    },
+    "effect": {
+      "fr": "Début de combat : +1 Moral aux Militaires adjacents.",
+      "en": "Combat start: +1 Morale to adjacent Military."
+    }
+  },
+  "A02": {
+    "name": {
+      "en": "Oak Tree",
+      "fr": "Chêne"
+    },
+    "effect": {
+      "fr": "+2 PV max par Habitat adjacent.",
+      "en": "+2 max HP per adjacent Housing."
+    }
+  },
+  "A03": {
+    "name": {
+      "en": "Barrels",
+      "fr": "Tonneaux"
+    },
+    "effect": {
+      "fr": "+0,1 Nourriture/s.",
+      "en": "+0.1 Food/s."
+    }
+  },
+  "A04": {
+    "name": {
+      "en": "Weapon Rack",
+      "fr": "Râtelier d'armes"
+    },
+    "effect": {
+      "fr": "Militaires adjacents : +1 dégât.",
+      "en": "Adjacent Military: +1 damage."
+    }
+  },
+  "A05": {
+    "name": {
+      "en": "Fountain",
+      "fr": "Fontaine"
+    },
+    "effect": {
+      "fr": "Sacrés adjacents : +1 soin.",
+      "en": "Adjacent Holy: +1 healing."
+    }
+  },
+  "A06": {
+    "name": {
+      "en": "Rune Lantern",
+      "fr": "Lanterne runique"
+    },
+    "effect": {
+      "fr": "Arcanes adjacents : −5 % de cooldown.",
+      "en": "Adjacent Arcane: −5% cooldown."
+    }
+  },
+  "A07": {
+    "name": {
+      "en": "Flower Garden",
+      "fr": "Jardin fleuri"
+    },
+    "effect": {
+      "fr": "+0,1 Or/s si au moins 2 Habitats adjacents.",
+      "en": "+0.1 Gold/s if at least 2 adjacent Housing."
+    }
+  },
+  "A08": {
+    "name": {
+      "en": "Banner",
+      "fr": "Bannière"
+    },
+    "effect": {
+      "fr": "Début de combat : +1 Moral aux bâtiments adjacents.",
+      "en": "Combat start: +1 Morale to adjacent buildings."
+    }
+  },
+  "A09": {
+    "name": {
+      "en": "Wishing Well",
+      "fr": "Puits à souhaits"
+    },
+    "effect": {
+      "fr": "Toutes les 5 s : 20 % de chance de gagner 3 Or.",
+      "en": "Every 5 s: 20% chance to gain 3 Gold."
+    }
+  },
+  "A10": {
+    "name": {
+      "en": "Training Dummy",
+      "fr": "Mannequin d'entraînement"
+    },
+    "effect": {
+      "fr": "Militaires adjacents : −5 % de cooldown.",
+      "en": "Adjacent Military: −5% cooldown."
+    }
+  },
+  "A11": {
+    "name": {
+      "en": "Hay Cart",
+      "fr": "Charrette de foin"
+    },
+    "effect": {
+      "fr": "+0,1 Nourriture/s ; Écuries adjacentes −10 % de cooldown.",
+      "en": "+0.1 Food/s; adjacent Stables −10% cooldown."
+    }
+  },
+  "A12": {
+    "name": {
+      "en": "Woodpile",
+      "fr": "Tas de bois"
+    },
+    "effect": {
+      "fr": "+0,1 Bois/s ; Défenses adjacentes +1 Armure au début du combat.",
+      "en": "+0.1 Wood/s; adjacent Defenses +1 Armor at combat start."
+    }
+  },
+  "A13": {
+    "name": {
+      "en": "Runestone",
+      "fr": "Pierre runique"
+    },
+    "effect": {
+      "fr": "Arcanes adjacents : +1 dégât magique.",
+      "en": "Adjacent Arcane: +1 magic damage."
+    }
+  },
+  "A14": {
+    "name": {
+      "en": "Beehive",
+      "fr": "Ruche"
+    },
+    "effect": {
+      "fr": "Fermes adjacentes : +0,1 Nourriture/s.",
+      "en": "Adjacent Farms: +0.1 Food/s."
+    }
+  },
+  "A15": {
+    "name": {
+      "en": "Campfire",
+      "fr": "Feu de camp"
+    },
+    "effect": {
+      "fr": "Début de combat : soigne 2 PV par Militaire adjacent.",
+      "en": "Combat start: heals 2 HP per adjacent Military."
+    }
+  },
+  "A16": {
+    "name": {
+      "en": "Scarecrow",
+      "fr": "Épouvantail"
+    },
+    "effect": {
+      "fr": "+0,2 Nourriture/s s'il touche au moins 2 Fermes.",
+      "en": "+0.2 Food/s if it touches at least 2 Farms."
+    }
+  },
+  "A17": {
+    "name": {
+      "en": "Pillory",
+      "fr": "Pilori"
+    },
+    "effect": {
+      "fr": "Début de combat : applique 1 Siège à l'ennemi.",
+      "en": "Combat start: applies 1 Siege to the enemy."
+    }
+  },
+  "A18": {
+    "name": {
+      "en": "Votive Altar",
+      "fr": "Autel votif"
+    },
+    "effect": {
+      "fr": "Sacrés adjacents : −10 % de cooldown.",
+      "en": "Adjacent Holy: −10% cooldown."
+    }
+  },
+  "A19": {
+    "name": {
+      "en": "Boulder",
+      "fr": "Rocher"
+    },
+    "effect": {
+      "fr": "Gratuit. +0,1 Pierre/s. Bloque une case.",
+      "en": "Free. +0.1 Stone/s. Blocks a cell."
+    }
+  },
+  "A20": {
+    "name": {
+      "en": "Market Stall",
+      "fr": "Étal de marché"
+    },
+    "effect": {
+      "fr": "Commerces adjacents : +0,1 Or/s chacun.",
+      "en": "Adjacent Commerce: +0.1 Gold/s each."
+    }
+  },
+  "P00": {
+    "name": {
+      "en": "Village Square",
+      "fr": "Place du village"
+    },
+    "effect": {
+      "fr": "Parcelle de départ, gratuite et invendable. Aucun bonus.",
+      "en": "Starting plot, free and cannot be sold. No bonus."
+    }
+  },
+  "P01": {
+    "name": {
+      "en": "Meadow",
+      "fr": "Prairie"
+    },
+    "effect": {
+      "fr": "Aucun bonus : de la place, pas chère.",
+      "en": "No bonus: room to build, and cheap."
+    }
+  },
+  "P02": {
+    "name": {
+      "en": "Dirt Road",
+      "fr": "Chemin de terre"
+    },
+    "effect": {
+      "fr": "Les bâtiments posés sur la même route comptent comme adjacents entre eux.",
+      "en": "Buildings on the same road count as adjacent to each other."
+    }
+  },
+  "P03": {
+    "name": {
+      "en": "Fertile Field",
+      "fr": "Champ fertile"
+    },
+    "effect": {
+      "fr": "Nourriture : production +50 %.",
+      "en": "Food: +50% production."
+    }
+  },
+  "P04": {
+    "name": {
+      "en": "Stone Quarry",
+      "fr": "Carrière de pierre"
+    },
+    "effect": {
+      "fr": "+0,2 Pierre/s. Défense : +3 Armure au début du combat.",
+      "en": "+0.2 Stone/s. Defense: +3 Armor at combat start."
+    }
+  },
+  "P05": {
+    "name": {
+      "en": "Cursed Bog",
+      "fr": "Marais maudit"
+    },
+    "effect": {
+      "fr": "Effet +30 %, mais chaque bâtiment coûte 3 PV max au début du combat.",
+      "en": "Effect +30%, but each building costs 3 max HP at combat start."
+    }
+  },
+  "P06": {
+    "name": {
+      "en": "Market Square",
+      "fr": "Place du marché"
+    },
+    "effect": {
+      "fr": "Commerce : +0,1 Or/s par bâtiment.",
+      "en": "Commerce: +0.1 Gold/s per building."
+    }
+  },
+  "P07": {
+    "name": {
+      "en": "Holy Ground",
+      "fr": "Terre sacrée"
+    },
+    "effect": {
+      "fr": "Sacré : soins +25 %.",
+      "en": "Holy: healing +25%."
+    }
+  },
+  "P08": {
+    "name": {
+      "en": "Riverside",
+      "fr": "Bord de rivière"
+    },
+    "effect": {
+      "fr": "Économie et Nourriture : effet +50 %.",
+      "en": "Economy and Food: effect +50%."
+    }
+  },
+  "P09": {
+    "name": {
+      "en": "Hill",
+      "fr": "Colline"
+    },
+    "effect": {
+      "fr": "Tours : +2 dégâts.",
+      "en": "Towers: +2 damage."
+    }
+  },
+  "P10": {
+    "name": {
+      "en": "Training Field",
+      "fr": "Champ de manœuvres"
+    },
+    "effect": {
+      "fr": "Militaire : −10 % de cooldown, mais +1 Nourriture consommée par frappe.",
+      "en": "Military: −10% cooldown, but +1 Food consumed per hit."
+    }
+  },
+  "P11": {
+    "name": {
+      "en": "Ley Line",
+      "fr": "Ligne tellurique"
+    },
+    "effect": {
+      "fr": "Arcane : −20 % de cooldown.",
+      "en": "Arcane: −20% cooldown."
+    }
+  },
+  "P12": {
+    "name": {
+      "en": "Fortified Mound",
+      "fr": "Butte fortifiée"
+    },
+    "effect": {
+      "fr": "+5 PV max au royaume par bâtiment posé dessus.",
+      "en": "+5 max HP to the kingdom per building on it."
+    }
+  },
+  "P13": {
+    "name": {
+      "en": "Royal Plaza",
+      "fr": "Esplanade royale"
+    },
+    "effect": {
+      "fr": "Début de combat : +1 Moral global par bâtiment posé dessus.",
+      "en": "Combat start: +1 global Morale per building on it."
+    }
+  },
+  "P14": {
+    "name": {
+      "en": "Enchanted Glade",
+      "fr": "Clairière enchantée"
+    },
+    "effect": {
+      "fr": "Nature : les Bosquets dessus grandissent d'une case de plus par manche.",
+      "en": "Nature: Groves on it grow one extra cell per round."
+    }
+  },
+  "P15": {
+    "name": {
+      "en": "Deep Vein",
+      "fr": "Filon profond"
+    },
+    "effect": {
+      "fr": "Doit toucher la rangée du bas. Économie : +0,1 Or/s par bâtiment.",
+      "en": "Must touch the bottom row. Economy: +0.1 Gold/s per building."
+    }
+  },
+  "P16": {
+    "name": {
+      "en": "Royal Domain",
+      "fr": "Domaine royal"
+    },
+    "effect": {
+      "fr": "Les bâtiments de la Couronne posés dessus se revendent à leur prix plein.",
+      "en": "Crown buildings on it sell back at full price."
+    }
+  },
+  "P17": {
+    "name": {
+      "en": "Corrupted Earth",
+      "fr": "Terre corrompue"
+    },
+    "effect": {
+      "fr": "Ténèbres : chaque Peste appliquée ajoute 1 charge de plus.",
+      "en": "Dark: each Plague applied adds 1 extra charge."
+    }
+  },
+  "P18": {
+    "name": {
+      "en": "Woodland",
+      "fr": "Bois"
+    },
+    "effect": {
+      "fr": "+0,1 Bois/s par case laissée vide sur la parcelle.",
+      "en": "+0.1 Wood/s per cell left empty on the plot."
+    }
+  },
+  "R01": {
+    "name": {
+      "en": "Leather Purse",
+      "fr": "Bourse de cuir"
+    },
+    "effect": {
+      "fr": "+1 Sceau après chaque combat.",
+      "en": "+1 Seal after each combat."
+    }
+  },
+  "R02": {
+    "name": {
+      "en": "Loaded Die",
+      "fr": "Dé pipé"
+    },
+    "effect": {
+      "fr": "Le premier reroll de chaque manche est gratuit.",
+      "en": "The first reroll of each round is free."
+    }
+  },
+  "R03": {
+    "name": {
+      "en": "Crown of Thorns",
+      "fr": "Couronne d'épines"
+    },
+    "effect": {
+      "fr": "+15 % de dégâts ; −15 PV max.",
+      "en": "+15% damage; −15 max HP."
+    }
+  },
+  "R04": {
+    "name": {
+      "en": "Builder's Seal",
+      "fr": "Sceau du bâtisseur"
+    },
+    "effect": {
+      "fr": "Les bâtiments Communs coûtent 1 Sceau de moins.",
+      "en": "Common buildings cost 1 Seal less."
+    }
+  },
+  "R05": {
+    "name": {
+      "en": "Kingdom Map",
+      "fr": "Carte du royaume"
+    },
+    "effect": {
+      "fr": "La grille gagne 1 colonne.",
+      "en": "The grid gains 1 column."
+    }
+  },
+  "R06": {
+    "name": {
+      "en": "Cornerstone",
+      "fr": "Pierre angulaire"
+    },
+    "effect": {
+      "fr": "Les bâtiments posés dans un coin de la grille ont +50 % d'effet.",
+      "en": "Buildings placed in a corner of the grid get +50% effect."
+    }
+  },
+  "R07": {
+    "name": {
+      "en": "War Horn",
+      "fr": "Cor de guerre"
+    },
+    "effect": {
+      "fr": "Début de combat : +3 Moral global.",
+      "en": "Combat start: +3 global Morale."
+    }
+  },
+  "R08": {
+    "name": {
+      "en": "Ancient Grimoire",
+      "fr": "Grimoire ancien"
+    },
+    "effect": {
+      "fr": "Les Arcanes ont −15 % de cooldown.",
+      "en": "Arcane buildings get −15% cooldown."
+    }
+  },
+  "R09": {
+    "name": {
+      "en": "Blessed Chalice",
+      "fr": "Calice béni"
+    },
+    "effect": {
+      "fr": "Les soins sont augmentés de 20 %.",
+      "en": "Healing is increased by 20%."
+    }
+  },
+  "R10": {
+    "name": {
+      "en": "Family Shield",
+      "fr": "Bouclier familial"
+    },
+    "effect": {
+      "fr": "Début de combat : +15 Armure.",
+      "en": "Combat start: +15 Armor."
+    }
+  },
+  "R11": {
+    "name": {
+      "en": "Eternal Torch",
+      "fr": "Torche éternelle"
+    },
+    "effect": {
+      "fr": "Chaque attaque a 15 % de chance d'appliquer 1 Brûlure.",
+      "en": "Each attack has a 15% chance to apply 1 Burn."
+    }
+  },
+  "R12": {
+    "name": {
+      "en": "Plague Vial",
+      "fr": "Fiole de peste"
+    },
+    "effect": {
+      "fr": "Début de combat : applique 3 Peste à l'ennemi.",
+      "en": "Combat start: applies 3 Plague to the enemy."
+    }
+  },
+  "R13": {
+    "name": {
+      "en": "Reaper's Scythe",
+      "fr": "Faux du moissonneur"
+    },
+    "effect": {
+      "fr": "Les Fermes produisent +50 %.",
+      "en": "Farms produce +50%."
+    }
+  },
+  "R14": {
+    "name": {
+      "en": "Treasury Key",
+      "fr": "Clé du trésor"
+    },
+    "effect": {
+      "fr": "Début de combat : +5 Or ; stock max d'Or +10.",
+      "en": "Combat start: +5 Gold; max Gold stock +10."
+    }
+  },
+  "R15": {
+    "name": {
+      "en": "Architect's Blueprint",
+      "fr": "Plan de l'architecte"
+    },
+    "effect": {
+      "fr": "Toutes les recettes d'évolution sont visibles dès le début.",
+      "en": "All evolution recipes are visible from the start."
+    }
+  },
+  "R16": {
+    "name": {
+      "en": "Hourglass",
+      "fr": "Sablier"
+    },
+    "effect": {
+      "fr": "Le combat commence avec tous les cooldowns à moitié chargés.",
+      "en": "Combat starts with all cooldowns half charged."
+    }
+  },
+  "R17": {
+    "name": {
+      "en": "King's Standard",
+      "fr": "Étendard du roi"
+    },
+    "effect": {
+      "fr": "Les Militaires ont +1 dégât.",
+      "en": "Military buildings get +1 damage."
+    }
+  },
+  "R18": {
+    "name": {
+      "en": "Moonstone",
+      "fr": "Pierre de lune"
+    },
+    "effect": {
+      "fr": "Les bâtiments Sacrés et Nature soignent +1 PV.",
+      "en": "Holy and Nature buildings heal +1 HP."
+    }
+  },
+  "R19": {
+    "name": {
+      "en": "Hunting Horn",
+      "fr": "Cor de chasse"
+    },
+    "effect": {
+      "fr": "Pendant les 5 premières secondes, vos attaques font +30 % de dégâts.",
+      "en": "During the first 5 seconds, your attacks deal +30% damage."
+    }
+  },
+  "R20": {
+    "name": {
+      "en": "Mortar and Pestle",
+      "fr": "Mortier et pilon"
+    },
+    "effect": {
+      "fr": "Chaque Peste appliquée ajoute 1 charge de plus.",
+      "en": "Each Plague applied adds 1 extra charge."
+    }
+  },
+  "R21": {
+    "name": {
+      "en": "Bottomless Bag",
+      "fr": "Sac sans fond"
+    },
+    "effect": {
+      "fr": "La boutique propose 1 bâtiment de plus.",
+      "en": "The shop offers 1 more building."
+    }
+  },
+  "R22": {
+    "name": {
+      "en": "Veteran's Medallion",
+      "fr": "Médaille du vétéran"
+    },
+    "effect": {
+      "fr": "Après chaque victoire, un Militaire au hasard gagne +1 dégât pour le reste de la run.",
+      "en": "After each victory, a random Military building gains +1 damage for the rest of the run."
+    }
+  },
+  "R23": {
+    "name": {
+      "en": "Amulet of Rebirth",
+      "fr": "Amulette de renaissance"
+    },
+    "effect": {
+      "fr": "Une fois par run, une défaite ne coûte pas de vie.",
+      "en": "Once per run, a defeat doesn't cost a life."
+    }
+  },
+  "R24": {
+    "name": {
+      "en": "Lucky Horseshoe",
+      "fr": "Fer à cheval porte-bonheur"
+    },
+    "effect": {
+      "fr": "+10 % de chances de voir des bâtiments de rareté supérieure en boutique.",
+      "en": "+10% chance to see higher-rarity buildings in the shop."
+    }
+  },
+  "R25": {
+    "name": {
+      "en": "Miniature Trebuchet",
+      "fr": "Trébuchet miniature"
+    },
+    "effect": {
+      "fr": "Les bâtiments Siège ont −20 % de cooldown.",
+      "en": "Siege buildings get −20% cooldown."
+    }
+  },
+  "R26": {
+    "name": {
+      "en": "Censer",
+      "fr": "Encensoir"
+    },
+    "effect": {
+      "fr": "Toutes les 10 s : retire 1 statut négatif.",
+      "en": "Every 10 s: removes 1 negative status."
+    }
+  },
+  "R27": {
+    "name": {
+      "en": "Blood Pact",
+      "fr": "Pacte de sang"
+    },
+    "effect": {
+      "fr": "+25 % de dégâts ; vos soins sont réduits de 50 %.",
+      "en": "+25% damage; your healing is reduced by 50%."
+    }
+  },
+  "R28": {
+    "name": {
+      "en": "Golden Bell",
+      "fr": "Cloche d'or"
+    },
+    "effect": {
+      "fr": "Toutes les 5 s : +1 Moral global.",
+      "en": "Every 5 s: +1 global Morale."
+    }
+  },
+  "R29": {
+    "name": {
+      "en": "Communal Granary",
+      "fr": "Grenier communal"
+    },
+    "effect": {
+      "fr": "Régénération de base de Nourriture +0,3/s.",
+      "en": "Base Food regeneration +0.3/s."
+    }
+  },
+  "R30": {
+    "name": {
+      "en": "Founder's Crown",
+      "fr": "Couronne du fondateur"
+    },
+    "effect": {
+      "fr": "Les bâtiments Légendaires apparaissent en boutique dès la manche 5.",
+      "en": "Legendary buildings appear in the shop from round 5."
+    }
+  },
+  "R31": {
+    "name": {
+      "en": "Quartermaster's Ledger",
+      "fr": "Registre de l'intendant"
+    },
+    "effect": {
+      "fr": "Les Militaires consomment 1 Nourriture de moins (minimum 1).",
+      "en": "Military buildings consume 1 less Food (minimum 1)."
+    }
+  },
+  "R32": {
+    "name": {
+      "en": "Supply Wagon",
+      "fr": "Chariot de vivres"
+    },
+    "effect": {
+      "fr": "Début de combat : +3 de chaque ressource.",
+      "en": "Combat start: +3 of each resource."
+    }
+  },
+  "R33": {
+    "name": {
+      "en": "Saboteur's Kit",
+      "fr": "Trousse du saboteur"
+    },
+    "effect": {
+      "fr": "Début de combat : l'ennemi perd 4 Bois et 4 Pierre.",
+      "en": "Combat start: the enemy loses 4 Wood and 4 Stone."
+    }
+  },
+  "M01": {
+    "name": {
+      "en": "Fiery",
+      "fr": "Ardent"
+    },
+    "effect": {
+      "fr": "Les attaques appliquent 1 Brûlure.",
+      "en": "Attacks apply 1 Burn."
+    }
+  },
+  "M02": {
+    "name": {
+      "en": "Frosted",
+      "fr": "Givré"
+    },
+    "effect": {
+      "fr": "Les attaques appliquent 1 Siège.",
+      "en": "Attacks apply 1 Siege."
+    }
+  },
+  "M03": {
+    "name": {
+      "en": "Blessed",
+      "fr": "Béni"
+    },
+    "effect": {
+      "fr": "Soins et Armure produits +25 %.",
+      "en": "Healing and Armor produced +25%."
+    }
+  },
+  "M04": {
+    "name": {
+      "en": "Fortified",
+      "fr": "Fortifié"
+    },
+    "effect": {
+      "fr": "Début de combat : +5 Armure.",
+      "en": "Combat start: +5 Armor."
+    }
+  },
+  "M05": {
+    "name": {
+      "en": "Golden",
+      "fr": "Doré"
+    },
+    "effect": {
+      "fr": "Revente à 100 % ; +1 Sceau après chaque combat.",
+      "en": "Sells back at 100%; +1 Seal after each combat."
+    }
+  },
+  "M06": {
+    "name": {
+      "en": "Swift",
+      "fr": "Véloce"
+    },
+    "effect": {
+      "fr": "−15 % de cooldown.",
+      "en": "−15% cooldown."
+    }
+  },
+  "M07": {
+    "name": {
+      "en": "Massive",
+      "fr": "Massif"
+    },
+    "effect": {
+      "fr": "Effet +25 % ; coût de ressource +1.",
+      "en": "Effect +25%; resource cost +1."
+    }
+  },
+  "M08": {
+    "name": {
+      "en": "Cursed",
+      "fr": "Maudit"
+    },
+    "effect": {
+      "fr": "Effet +50 % ; −5 PV max à chaque combat.",
+      "en": "Effect +50%; −5 max HP each combat."
+    }
+  },
+  "M09": {
+    "name": {
+      "en": "Runic",
+      "fr": "Runique"
+    },
+    "effect": {
+      "fr": "Les dégâts deviennent magiques (ignorent l'Armure).",
+      "en": "Damage becomes magic (ignores Armor)."
+    }
+  },
+  "M10": {
+    "name": {
+      "en": "Prosperous",
+      "fr": "Prospère"
+    },
+    "effect": {
+      "fr": "+0,2 Nourriture/s.",
+      "en": "+0.2 Food/s."
+    }
+  },
+  "M11": {
+    "name": {
+      "en": "Veteran",
+      "fr": "Vétéran"
+    },
+    "effect": {
+      "fr": "+1 dégât par victoire (max +5).",
+      "en": "+1 damage per victory (max +5)."
+    }
+  },
+  "M12": {
+    "name": {
+      "en": "Inspiring",
+      "fr": "Inspirant"
+    },
+    "effect": {
+      "fr": "Début de combat : +1 Moral aux bâtiments adjacents.",
+      "en": "Combat start: +1 Morale to adjacent buildings."
+    }
+  },
+  "M13": {
+    "name": {
+      "en": "Thrifty",
+      "fr": "Économe"
+    },
+    "effect": {
+      "fr": "Ne consomme aucune ressource.",
+      "en": "Consumes no resources."
+    }
+  },
+  "M14": {
+    "name": {
+      "en": "Vampiric",
+      "fr": "Vampirique"
+    },
+    "effect": {
+      "fr": "Soigne 20 % des dégâts infligés.",
+      "en": "Heals 20% of damage dealt."
+    }
+  },
+  "M15": {
+    "name": {
+      "en": "Ancient",
+      "fr": "Ancien"
+    },
+    "effect": {
+      "fr": "Compte comme un niveau de plus (+20 % d'effet).",
+      "en": "Counts as one level higher (+20% effect)."
+    }
+  },
+  "M16": {
+    "name": {
+      "en": "Accurate",
+      "fr": "Précis"
+    },
+    "effect": {
+      "fr": "+15 % de précision.",
+      "en": "+15% accuracy."
+    }
+  },
+  "M17": {
+    "name": {
+      "en": "Deadly",
+      "fr": "Mortel"
+    },
+    "effect": {
+      "fr": "+10 % de critique ; les critiques font ×2,5.",
+      "en": "+10% crit; crits deal ×2.5."
+    }
+  },
+  "E01": {
+    "name": {
+      "en": "Farming Estate",
+      "fr": "Grand domaine agricole"
+    },
+    "effect": {
+      "fr": "+1 Nourriture/s.",
+      "en": "+1 Food/s."
+    }
+  },
+  "E02": {
+    "name": {
+      "en": "Holy Fountain",
+      "fr": "Fontaine sacrée"
+    },
+    "effect": {
+      "fr": "Toutes les 4 s : soigne 5 PV ; Habitats adjacents +3 PV max.",
+      "en": "Every 4 s: heals 5 HP; adjacent Housing +3 max HP."
+    }
+  },
+  "E03": {
+    "name": {
+      "en": "Merchant Guild",
+      "fr": "Guilde marchande"
+    },
+    "effect": {
+      "fr": "+0,1 Or/s par Commerce ou Habitat dans un rayon de 1 ; début de combat : +1 Moral global.",
+      "en": "+0.1 Gold/s per Commerce or Housing within radius 1; combat start: +1 global Morale."
+    }
+  },
+  "E04": {
+    "name": {
+      "en": "Arbalest Tower",
+      "fr": "Tour à arbalète"
+    },
+    "effect": {
+      "fr": "Toutes les 2 s : 7 dégâts, ignore 2 Armure.",
+      "en": "Every 2 s: 7 damage, ignores 2 Armor."
+    }
+  },
+  "E05": {
+    "name": {
+      "en": "Arcane Tower",
+      "fr": "Tour des arcanes"
+    },
+    "effect": {
+      "fr": "Toutes les 3 s : 10 dégâts magiques + 1 Brûlure.",
+      "en": "Every 3 s: 10 magic damage + 1 Burn."
+    }
+  },
+  "E06": {
+    "name": {
+      "en": "Cavalry Barracks",
+      "fr": "Caserne de cavalerie"
+    },
+    "effect": {
+      "fr": "Toutes les 2,5 s : 7 dégâts ; une attaque sur trois frappe deux fois.",
+      "en": "Every 2.5 s: 7 damage; one attack in three hits twice."
+    }
+  },
+  "E07": {
+    "name": {
+      "en": "War Citadel",
+      "fr": "Citadelle de guerre"
+    },
+    "effect": {
+      "fr": "Toutes les 6 s : 25 dégâts + 3 Brûlure.",
+      "en": "Every 6 s: 25 damage + 3 Burn."
+    }
+  },
+  "E08": {
+    "name": {
+      "en": "Great Wall",
+      "fr": "Grande muraille"
+    },
+    "effect": {
+      "fr": "Début de combat : +14 Armure ; toutes les 4 s : +3 Armure.",
+      "en": "Combat start: +14 Armor; every 4 s: +3 Armor."
+    }
+  },
+  "E09": {
+    "name": {
+      "en": "Plague Doctor's House",
+      "fr": "Maison du médecin de peste"
+    },
+    "effect": {
+      "fr": "Toutes les 5 s : soigne 4 PV et applique 1 Peste.",
+      "en": "Every 5 s: heals 4 HP and applies 1 Plague."
+    }
+  },
+  "E10": {
+    "name": {
+      "en": "Academy",
+      "fr": "Académie"
+    },
+    "effect": {
+      "fr": "Arcanes dans un rayon de 2 : −20 % de cooldown ; toutes les 4 s : 6 dégâts magiques.",
+      "en": "Arcane within radius 2: −20% cooldown; every 4 s: 6 magic damage."
+    }
+  },
+  "E11": {
+    "name": {
+      "en": "Signal Tower",
+      "fr": "Tour des signaux"
+    },
+    "effect": {
+      "fr": "Toutes les 2 s : 5 dégâts ; Tours dans un rayon de 2 : −10 % de cooldown.",
+      "en": "Every 2 s: 5 damage; Towers within radius 2: −10% cooldown."
+    }
+  },
+  "E12": {
+    "name": {
+      "en": "Artisan Quarter",
+      "fr": "Quartier des artisans"
+    },
+    "effect": {
+      "fr": "+10 PV max ; +0,4 Nourriture/s.",
+      "en": "+10 max HP; +0.4 Food/s."
+    }
+  },
+  "E13": {
+    "name": {
+      "en": "Miner's Forge",
+      "fr": "Forge du mineur"
+    },
+    "effect": {
+      "fr": "Militaires adjacents : +3 dégâts ; +0,2 Or/s.",
+      "en": "Adjacent Military: +3 damage; +0.2 Gold/s."
+    }
+  },
+  "E14": {
+    "name": {
+      "en": "Abbey",
+      "fr": "Abbaye"
+    },
+    "effect": {
+      "fr": "Toutes les 5 s : soigne 6 PV ; début de combat : +2 Moral global.",
+      "en": "Every 5 s: heals 6 HP; combat start: +2 global Morale."
+    }
+  }
+}

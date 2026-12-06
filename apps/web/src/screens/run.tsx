@@ -3,8 +3,9 @@
 import { footprint, RUN_RULES, type RunState } from '@kingsplot/engine'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
-import { FACTION_LABELS, plotColor, plotDef, plotTerrain } from '@/game/catalog'
+import { plotColor, plotDef, plotTerrain } from '@/game/catalog'
 import { CombatView } from '@/game/combat-view'
+import { useT } from '@/i18n'
 import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton } from '@/ui/components'
@@ -27,6 +28,7 @@ export function RunScreen() {
   const finishRun = useGame((s) => s.finishRun)
   const [paused, setPaused] = useState(false)
   const [combatDone, setCombatDone] = useState(false)
+  const t = useT()
 
   useEffect(() => {
     if (!hydrated || run) return
@@ -49,7 +51,7 @@ export function RunScreen() {
   if (!hydrated || !run) {
     return (
       <World scene="clearing">
-        <p className={common.loading}>Chargement…</p>
+        <p className={common.loading}>{t.common.loading}</p>
       </World>
     )
   }
@@ -62,7 +64,7 @@ export function RunScreen() {
           result={lastCombat.result}
           sides={{
             A: {
-              name: 'Ton royaume',
+              name: t.labels.sides.A,
               faction: run.faction,
               placements: lastCombat.buildings,
               ground: plotGround(run.plots),
@@ -80,7 +82,7 @@ export function RunScreen() {
           onFinished={onFinished}
           aside={
             <PlateButton icon="pause" onClick={pause}>
-              Pause
+              {t.run.pause}
             </PlateButton>
           }
         />
@@ -100,7 +102,7 @@ export function RunScreen() {
   } else if (run.phase === 'over') {
     content = (
       <World scene="clearing">
-        <p className={common.loading}>Fin de la run…</p>
+        <p className={common.loading}>{t.run.ending}</p>
       </World>
     )
   } else {
@@ -138,6 +140,8 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
   const abandon = useGame((s) => s.abandon)
   const router = useRouter()
   const [confirm, setConfirm] = useState(false)
+  const t = useT()
+  const r = t.run
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -155,23 +159,23 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="pause-title">
       <section className={styles.pause}>
-        <h1 id="pause-title">Pause</h1>
+        <h1 id="pause-title">{r.pause}</h1>
         <p className={styles.pauseInfo}>
-          {FACTION_LABELS[run.faction]} · Manche {run.round} ·{' '}
+          {t.labels.factions[run.faction]} · {r.round(run.round)} ·{' '}
           <SpriteSymbol id="c-trophy" width={16} /> {run.wins}/{RUN_RULES.winsToWin} ·{' '}
           <SpriteSymbol id="c-heart" width={16} /> {run.lives}/{maxLives}
         </p>
         <PlateButton intent="buy" icon="play" onClick={onResume}>
-          Reprendre
+          {r.resume}
         </PlateButton>
         <PlateButton icon="book" onClick={() => router.push('/kingdom?tab=codex')}>
-          Codex
+          {t.menu.codex}
         </PlateButton>
         <PlateButton icon="gear" onClick={() => router.push('/options')}>
-          Options
+          {t.menu.options}
         </PlateButton>
         <PlateButton icon="back" onClick={() => router.push('/')}>
-          Quitter vers le menu
+          {r.quit}
         </PlateButton>
         <PlateButton
           intent="danger"
@@ -181,13 +185,9 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
             else setConfirm(true)
           }}
         >
-          {confirm ? 'Confirmer l’abandon' : 'Abandonner la run'}
+          {confirm ? r.confirmAbandon : r.abandon}
         </PlateButton>
-        <small className={styles.pauseNote}>
-          {confirm
-            ? 'La run sera perdue ; tu gardes la Renommée de tes victoires.'
-            : 'La run est sauvegardée à chaque action.'}
-        </small>
+        <small className={styles.pauseNote}>{confirm ? r.abandonNote : r.savedNote}</small>
       </section>
     </div>
   )

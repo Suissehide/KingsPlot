@@ -1,0 +1,37 @@
+import { cityStats, combat, errors, game, preview, sandbox } from './game'
+import { labels } from './labels'
+import {
+  chooseKingdom,
+  codex,
+  common,
+  kingdom,
+  menu,
+  options,
+  roundResult,
+  run,
+  runEnd,
+  shop,
+} from './screens'
+import { ui } from './ui'
+
+/** Textes français de l'interface (langue de référence). */
+export const fr = {
+  common,
+  labels,
+  ui,
+  game,
+  cityStats,
+  combat,
+  sandbox,
+  errors,
+  preview,
+  menu,
+  chooseKingdom,
+  kingdom,
+  codex,
+  run,
+  roundResult,
+  runEnd,
+  options,
+  shop,
+}
