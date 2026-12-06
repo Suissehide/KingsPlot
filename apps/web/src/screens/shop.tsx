@@ -205,12 +205,8 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       const target = index.buildingAt(cell)
       const other = target ? owned(target) : undefined
       const self = h.kind === 'building' ? owned(h.uid) : undefined
-      if (
-        other &&
-        other.uid !== self?.uid &&
-        other.buildingId === piece.id &&
-        other.level === (self?.level ?? 1)
-      ) {
+      // Même bâtiment : on tente la fusion, le moteur refuse un niveau différent avec un message clair.
+      if (other && other.uid !== self?.uid && other.buildingId === piece.id) {
         return { to: 'merge', targetUid: other.uid }
       }
       return { to: 'board', origin: cell, rotation }

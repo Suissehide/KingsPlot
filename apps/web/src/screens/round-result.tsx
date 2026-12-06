@@ -48,7 +48,7 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
         </p>
       )}
       <div className={styles.plates}>
-        {combat && (
+        {combat && run.phase !== 'over' && (
           <RewardPlate
             symbol="c-seal"
             value={`+${combat.sealsGained} Sceaux`}
