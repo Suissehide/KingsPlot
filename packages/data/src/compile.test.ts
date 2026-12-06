@@ -209,6 +209,47 @@ describe('compileWorkbook', () => {
   })
 })
 
+describe('onglet Traductions', () => {
+  const HEADERS = [
+    'ID',
+    'Nom (EN)',
+    'Nom (FR)',
+    'Effet (FR)',
+    'Effet (EN)',
+    'Production (FR)',
+    'Production (EN)',
+  ]
+  const farmRow = [
+    'B01',
+    'Farm',
+    'Ferme',
+    'Produit de la nourriture.',
+    'Produces food.',
+    '+0,5 Nourriture/s',
+    '+0.5 Food/s',
+  ]
+
+  it('donne le nom, l’effet et la production dans les deux langues', () => {
+    const result = compileWorkbook(workbook([farm, windmill], { Traductions: [HEADERS, farmRow] }))
+    expect(result.data?.texts.B01).toEqual({
+      name: { en: 'Farm', fr: 'Ferme' },
+      effect: { fr: 'Produit de la nourriture.', en: 'Produces food.' },
+      production: { fr: '+0,5 Nourriture/s', en: '+0.5 Food/s' },
+    })
+  })
+
+  it('retombe sur le texte d’origine et signale une traduction manquante ou périmée', () => {
+    const stale = ['B01', 'Farm', 'Ferme', 'Ancien texte.', 'Old text.', '+0,5 Nourriture/s', null]
+    const result = compileWorkbook(workbook([farm, windmill], { Traductions: [HEADERS, stale] }))
+    expect(result.data?.texts.B01?.production?.en).toBe('+0,5 Nourriture/s')
+    expect(result.data?.texts.P00?.name).toEqual({ en: 'Village Square', fr: 'Village Square' })
+    const warnings = messages(result, 'warning').join('\n')
+    expect(warnings).toContain('B01 « Effet (FR) » ne correspond plus')
+    expect(warnings).toContain('B01 « Production (EN) » vide')
+    expect(warnings).toContain('pas de traduction pour B02, P00, E01')
+  })
+})
+
 describe('parseFixedProduction', () => {
   it('lit un ou plusieurs taux fixes', () => {
     expect(parseFixedProduction('+0,3 Or/s, +0,2 Pierre/s')).toEqual([

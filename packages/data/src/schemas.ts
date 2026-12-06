@@ -140,6 +140,25 @@ export const Evolution = z.strictObject({
 })
 export type Evolution = z.infer<typeof Evolution>
 
+export const locales = ['fr', 'en'] as const
+export const Locale = z.enum(locales)
+export type Locale = z.infer<typeof Locale>
+
+/** Un texte dans chaque langue de l'interface. */
+export const LocalizedText = z.strictObject({ fr: text, en: text })
+export type LocalizedText = z.infer<typeof LocalizedText>
+
+/**
+ * Textes d'un contenu dans les deux langues (onglet « Traductions ») : nom,
+ * effet et, pour les bâtiments, texte de production. Indexé par ID.
+ */
+export const ContentText = z.strictObject({
+  name: LocalizedText,
+  effect: LocalizedText,
+  production: LocalizedText.optional(),
+})
+export type ContentText = z.infer<typeof ContentText>
+
 export const GameData = z.strictObject({
   buildings: z.array(Building),
   decor: z.array(Decor),
@@ -147,5 +166,6 @@ export const GameData = z.strictObject({
   relics: z.array(Relic),
   modifiers: z.array(Modifier),
   evolutions: z.array(Evolution),
+  texts: z.record(z.string(), ContentText),
 })
 export type GameData = z.infer<typeof GameData>
