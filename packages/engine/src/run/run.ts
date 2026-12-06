@@ -434,6 +434,16 @@ export function opponentFor(state: RunState, ctx: RunContext): Opponent {
   return generateOpponent(ctx.catalog, rules, state.seed, state.round, isElite(rules, state.round))
 }
 
+/** Sceaux gagnés à la fin du combat de la manche, selon l'issue (reliques comprises). */
+export function roundIncome(state: RunState, ctx: RunContext): { win: number; loss: number } {
+  const rules = rulesOf(ctx)
+  const purse = state.relics.filter((r) => RELICS[r]?.run === 'sealAfterCombat').length
+  return {
+    win: income(rules, state.round, true) + purse,
+    loss: income(rules, state.round, false) + purse,
+  }
+}
+
 /** Joue le combat de la manche et applique son issue (vies, victoires, Sceaux, récompenses). */
 export function fight(
   state: RunState,
@@ -459,8 +469,8 @@ export function fight(
   const rebirth =
     !won && !draw && !state.rebirthUsed && state.relics.some((r) => RELICS[r]?.run === 'rebirth')
   const lifeLost = !won && !draw && !rebirth
-  const purse = state.relics.filter((r) => RELICS[r]?.run === 'sealAfterCombat').length
-  const sealsGained = income(rules, state.round, won) + purse
+  const earned = roundIncome(state, ctx)
+  const sealsGained = won ? earned.win : earned.loss
 
   const damage = { ...state.damageByBuilding }
   const owner = new Map(state.buildings.map((b) => [b.uid, b.buildingId]))

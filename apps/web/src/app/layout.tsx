@@ -1,12 +1,17 @@
 import type { Metadata, Viewport } from 'next'
-import { Alegreya_Sans, Alegreya_SC } from 'next/font/google'
+import { Spectral, Spectral_SC } from 'next/font/google'
 import type { ReactNode } from 'react'
 import '../styles/tokens.css'
 import './globals.css'
 
-// Polices du design (docs/DESIGN.md §3) : Alegreya SC pour les titres et chiffres, Alegreya Sans pour le texte
-const display = Alegreya_SC({ weight: '700', subsets: ['latin'], variable: '--font-display' })
-const body = Alegreya_Sans({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-body' })
+// Polices du design (docs/DESIGN.md §3) : Spectral SC pour les titres, boutons et chiffres
+// (petites capitales gravées, chiffres alignés bien distincts), Spectral pour le texte
+const display = Spectral_SC({ weight: '700', subsets: ['latin'], variable: '--font-display' })
+const body = Spectral({
+  weight: ['400', '600', '700'],
+  subsets: ['latin'],
+  variable: '--font-body',
+})
 
 export const metadata: Metadata = {
   title: 'KingsPlot',

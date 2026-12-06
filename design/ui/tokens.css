@@ -92,10 +92,10 @@
   --kp-color-status-stun: #c7a0ec;
   --kp-color-hp-fill: #d9452f;
   --kp-color-hp-track: #1a0805;
-  --kp-font-display: 'Alegreya SC', Georgia, serif;
-  --kp-font-body: 'Alegreya Sans', system-ui, sans-serif;
+  --kp-font-display: 'Spectral SC', Georgia, serif;
+  --kp-font-body: 'Spectral', Georgia, serif;
   --kp-font-display-weight: 700;
-  --kp-font-display-tracking: 0.08em;
+  --kp-font-display-tracking: 0.04em;
   --kp-font-size-screen-title: 58px;
   --kp-font-size-panel-title: 21px;
   --kp-font-size-button: 24px;

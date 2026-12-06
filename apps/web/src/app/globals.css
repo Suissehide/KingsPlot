@@ -1,8 +1,8 @@
 /* Les jetons --kp-* viennent de styles/tokens.css (copie de design/ui/tokens.css). */
 :root {
   /* Polices chargées par next/font : on garde les familles de repli des jetons */
-  --kp-font-display: var(--font-display), "Alegreya SC", Georgia, serif;
-  --kp-font-body: var(--font-body), "Alegreya Sans", system-ui, sans-serif;
+  --kp-font-display: var(--font-display), "Spectral SC", Georgia, serif;
+  --kp-font-body: var(--font-body), "Spectral", Georgia, serif;
   color-scheme: light;
 }
 
@@ -18,6 +18,7 @@ body {
   color: var(--kp-color-ui-text-on-map);
   font-family: var(--kp-font-body);
   font-size: var(--kp-font-size-body);
+  font-variant-numeric: lining-nums;
 }
 
 button,

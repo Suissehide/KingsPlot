@@ -126,33 +126,71 @@
   background: var(--kp-color-currency-seal);
 }
 
+/* Sous le plateau : le prix (sceau de cire chiffré) et la place prise sur le domaine */
+.tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px;
+  pointer-events: none;
+}
+
 .price {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 10px 2px 6px;
-  border-radius: 8px;
-  background: var(--kp-color-trigger-active);
-  border: 1.5px solid var(--kp-color-ui-ink-soft);
-  box-shadow: 0 1px 6px rgb(30 18 8 / 0.38);
-  pointer-events: none;
-}
-
-.priceValue {
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 19px;
-  line-height: 1;
-  color: #fff;
-  text-shadow: var(--kp-shadow-on-map-text);
-  font-variant-numeric: tabular-nums;
+  gap: 3px;
 }
 
 .oldPrice {
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 14px;
+  color: var(--kp-color-ui-text-on-map);
+  text-shadow: var(--kp-shadow-on-map-text);
+  text-decoration-thickness: 2px;
+}
+
+.footprint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px 3px 4px;
+  border: 1.5px solid var(--kp-color-ui-ink-soft);
+  border-radius: 6px;
+  background: var(--kp-color-ui-parchment);
+  box-shadow: 0 1px 4px rgb(30 18 8 / 0.35);
+}
+
+.footGrid {
+  --c: 8px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--c));
+  grid-template-rows: repeat(var(--rows), var(--c));
+  gap: 1px;
+}
+
+.footOn,
+.footOff {
+  border-radius: 1.5px;
+}
+
+.footOn {
+  background: var(--load);
+  box-shadow: inset 0 0 0 1px rgb(26 13 8 / 0.55);
+}
+
+.footOff {
+  border: 1px dashed rgb(62 44 28 / 0.45);
+}
+
+.footLabel {
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
   font-size: 13px;
-  font-weight: 800;
-  color: rgb(255 230 210 / 0.7);
+  line-height: 1;
+  color: var(--kp-color-ui-ink);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .name {
@@ -301,7 +339,7 @@
 }
 
 /* Prix, nom et consommation centrés sous le plateau, pas sous l'attelage */
-.price,
+.tags,
 .name,
 .soldTag {
   margin-right: 24%;

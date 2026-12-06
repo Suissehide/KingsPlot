@@ -14,7 +14,7 @@
   font-weight: var(--kp-font-display-weight);
   color: var(--kp-color-ui-text-on-map);
   text-shadow: var(--kp-shadow-on-map-text);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
 }
 
@@ -183,11 +183,65 @@
 }
 
 .cost {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
   margin-left: 4px;
-  font-variant-numeric: tabular-nums;
+  margin-block: -6px;
+}
+
+/* Sceau de cire chiffré (SealCoin) : cire rouge, disque pressé, chiffre crème gravé */
+.sealCoin {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  filter: drop-shadow(0 2px 1px rgb(30 18 8 / 0.45));
+}
+
+.sealWax {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sealBlob {
+  fill: var(--kp-color-currency-seal);
+  stroke: var(--kp-color-ui-ink-soft);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.sealDisc {
+  fill: rgb(90 16 8 / 0.28);
+  stroke: rgb(255 170 140 / 0.45);
+  stroke-width: 3;
+}
+
+.sealShine {
+  fill: none;
+  stroke: rgb(255 190 165 / 0.75);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.sealValue {
+  position: relative;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  line-height: 1;
+  color: #fff1dc;
+  text-shadow: 0 1px 0 rgb(70 10 4 / 0.9);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Pas assez de Sceaux : cire ternie, chiffre barré de rouge clair */
+.sealShort {
+  filter: grayscale(0.75) brightness(0.85) drop-shadow(0 2px 1px rgb(30 18 8 / 0.45));
+}
+
+.sealShort .sealValue {
+  color: #ffd2c8;
+  text-decoration: line-through 2px rgb(255 120 100 / 0.9);
 }
 
 .round {
@@ -360,7 +414,7 @@
   font-size: 16px;
   color: #fff;
   text-shadow: var(--kp-shadow-on-map-text);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .shield {

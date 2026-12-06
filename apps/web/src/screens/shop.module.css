@@ -127,6 +127,41 @@
   align-items: center;
 }
 
+.right {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow-y: auto;
+  padding-top: 16px;
+}
+
+/* Trésor : le sceau de cire porte la somme, le revenu attendu se lit à côté */
+.treasury {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.treasuryText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  color: var(--kp-color-ui-text-on-map);
+  text-shadow: var(--kp-shadow-on-map-text);
+}
+
+.treasuryLabel {
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 17px;
+  letter-spacing: var(--kp-font-display-tracking);
+}
+
+.treasuryIncome {
+  font-size: var(--kp-font-size-small);
+  font-weight: 700;
+}
+
 /* Réserve royale : cour fortifiée vue du dessus, quatre tours d'angle */
 .reserve {
   position: relative;

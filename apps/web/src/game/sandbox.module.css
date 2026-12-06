@@ -288,7 +288,7 @@
   display: grid;
   gap: 4px;
   font-size: var(--kp-font-size-small);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .controls {
