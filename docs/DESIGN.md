@@ -117,8 +117,8 @@ Coder contre des **emplacements**, pas contre des fichiers. `design/ui/asset-slo
 
 ### Icônes
 
-- Un seul composant `<Icon name="pin" />`. Les 54 icônes d'action définitives sont livrées : sources une par une dans `design/ui/icons/ui/<name>.svg`, sprite `design/ui/icons/ui.svg` copié dans `public/icons/ui.svg` (`design:sync`) et lu par `<use>`, ce qui garde `currentColor`. Une icône encore absente affiche le symbole `#i-<name>` du sprite provisoire.
-- Les icônes d'action sont au trait, en `currentColor`, grille 24. Les icônes de compteur (`heart`, `seal`, `trophy`, `renown`) sont pleines et colorées.
+- Un seul composant `<Icon name="pin" />`. Les 54 icônes d'action définitives viennent du jeu [Lucide](https://lucide.dev) (licence ISC, `design/ui/icons/ui/LICENSE-lucide.txt`), trait 2 : sources une par une dans `design/ui/icons/ui/<name>.svg`, sprite `design/ui/icons/ui.svg` copié dans `public/icons/ui.svg` (`design:sync`) et lu par `<use>`, ce qui garde `currentColor`. Une icône encore absente affiche le symbole `#i-<name>` du sprite provisoire.
+- Les icônes d'action sont au trait, en `currentColor`, grille 24, trait 2 (style Lucide). Les icônes de compteur (`heart`, `seal`, `trophy`, `renown`) sont pleines et colorées.
 - Garder les mêmes identifiants et le même cadrage (24×24, marge de 2) pour les icônes définitives.
 - Ressources : jeton rond `color.resource.<id>` + icône. Bannières : `#banner-<faction>`.
 - Reliques : `assets/icons/relics/<slug>.png` (512², détouré, cf. `ASSETS.md`). Six illustrations provisoires existent (`#relic-<slug>`) ; pour les autres, afficher l'icône de la catégorie dans la niche.
