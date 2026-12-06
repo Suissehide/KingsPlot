@@ -709,8 +709,11 @@ export const EFFECTS: EffectLibrary = {
   B111: [{ kind: 'onEnemyCrit', action: { type: 'gainArmor', amount: 3 } }],
   // Apothecary — « Soigne 5 PV et retire 1 Brûlure. »
   B112: [{ kind: 'onTrigger', action: { type: 'cleanse', status: 'burn', charges: 1 } }],
-  // Grand Bazaar — « Toutes les 8 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare. »
-  B113: [{ kind: 'onTrigger', action: { type: 'exchange', amount: 3 } }],
+  // Grand Bazaar — « +0,2 Or/s ; toutes les 8 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare. »
+  B113: [
+    { kind: 'production', resource: 'gold', perSecond: 0.2 },
+    { kind: 'onTrigger', action: { type: 'exchange', amount: 3 } },
+  ],
 }
 
 export function isSupported(buildingId: string, library: EffectLibrary = EFFECTS): boolean {

@@ -4,10 +4,6 @@
 
 Contenu : 113 bâtiments, 20 aménagements, 19 parcelles, 33 reliques, 17 modificateurs, 14 évolutions, 216 textes traduits (FR/EN).
 
-## Incohérences à arbitrer (1)
-
-- **Bâtiments B113** : Grand Bazaar : production fixe (+0,2 Or/s) sur un bâtiment Actif, absente du texte d'effet
-
 ## Remarques (7)
 
 - **Bâtiments B09** : Treasury : production « +10 % du stock d'Or toutes les 5 s » non fixe, laissée à la bibliothèque d'effets

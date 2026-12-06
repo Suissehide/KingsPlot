@@ -1241,12 +1241,8 @@
       "fr": "Grand bazar"
     },
     "effect": {
-      "fr": "Toutes les 8 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare.",
-      "en": "Every 8 s: trades 3 of your most abundant resource for 3 of the scarcest."
-    },
-    "production": {
-      "fr": "+0,2 Or/s",
-      "en": "+0.2 Gold/s"
+      "fr": "+0,2 Or/s ; toutes les 8 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare.",
+      "en": "+0.2 Gold/s; every 8 s: trades 3 of your most abundant resource for 3 of the scarcest."
     }
   },
   "A01": {

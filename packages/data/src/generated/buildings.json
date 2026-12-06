@@ -3283,7 +3283,7 @@
   {
     "id": "B113",
     "name": "Grand Bazaar",
-    "effectText": "Toutes les 8 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare.",
+    "effectText": "+0,2 Or/s ; toutes les 8 s : échange 3 de votre ressource la plus abondante contre 3 de la plus rare.",
     "price": 9,
     "costs": [],
     "shape": "2x2",
@@ -3301,13 +3301,8 @@
     "heal": null,
     "armor": null,
     "maxHp": null,
-    "production": [
-      {
-        "resource": "gold",
-        "perSecond": 0.2
-      }
-    ],
-    "productionText": "+0,2 Or/s",
+    "production": [],
+    "productionText": null,
     "unlock": "renown"
   }
 ]

@@ -3,10 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Simulateur headless d'équilibrage de KingsPlot (valeur marginale des bâtiments, factions)",
+  "description": "Simulateurs headless d'équilibrage de KingsPlot (valeur marginale des bâtiments, runs complètes)",
   "scripts": {
     "balance": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/balance.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "runs": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/runs.ts"
   },
   "devDependencies": {
     "@kingsplot/data": "workspace:*",

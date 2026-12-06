@@ -22,3 +22,18 @@ Limites : les royaumes sont construits au hasard (pas de synergies voulues ni d'
 équilibrée), ce qui sous-estime les auras et surestime les producteurs de ressources ; la
 croissance des Bosquets et les effets hors combat ne sont pas simulés. À lire avec ±3 points de
 bruit pour les bâtiments neutres et ±5 pour ceux de faction (moins de royaumes testés).
+
+## Runs complètes
+
+```
+pnpm --filter @kingsplot/balance runs -- --runs 100
+```
+
+Un joueur automatique joue des runs entières (boutique, fusions, parcelles, relances, combats,
+reliques) contre les adversaires du jeu, pour comparer des réglages de départ (parcelle de 6 ou
+9 cases, bâtiments offerts, producteur garanti dans la caravane). Sorties par réglage et par
+faction : victoires par run, runs gagnées, défaites des manches 1 à 3, famine (part des
+déclenchements sautés faute de ressources), producteurs en fin de run.
+
+Le joueur automatique est volontairement simple (il gagne environ 2 à 3 combats par run) : les
+chiffres servent à comparer les réglages entre eux, pas à prédire le taux de victoire d'un joueur.
