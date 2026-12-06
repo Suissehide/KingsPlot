@@ -1,4 +1,4 @@
-import { generateOpponent, type Opponent } from '../ai/opponent.js'
+import { generateOpponent, type Opponent, pickOpponent } from '../ai/opponent.js'
 import { type CombatResult, simulateCombat } from '../combat/simulate.js'
 import { EFFECTS } from '../effects/library.js'
 import { RELICS, relicCombatEffects, relicSupported } from '../effects/relics.js'
@@ -160,12 +160,23 @@ export interface NewRunInput {
   faction: PlayableFaction
 }
 
-/** Nouvelle run : Village Square au centre, Sceaux de départ, caravane de la manche 1. */
+/**
+ * Nouvelle run : Village Square au centre avec ses bâtiments de départ (G-16), Sceaux de départ,
+ * caravane de la manche 1.
+ */
 export function createRun(input: NewRunInput, ctx: RunContext): RunState {
   const rules = rulesOf(ctx)
   const bonus = (id: string) => ctx.meta.bonuses[id] ?? 0
   const square = plotOf(ctx, STARTING_PLOT)
   const [w, h] = square.shape.split('x').map(Number)
+  const origin = { x: Math.floor((9 - (w ?? 3)) / 2), y: Math.floor((6 - (h ?? 2)) / 2) }
+  const starters: PlacedBuilding[] = rules.startingBuildings.map((b, i) => ({
+    uid: `A-${i + 1}`,
+    buildingId: b.buildingId,
+    level: 1,
+    origin: { x: origin.x + b.x, y: origin.y + b.y },
+    rotation: b.rotation,
+  }))
   const state: RunState = {
     version: 1,
     seed: input.seed >>> 0,
@@ -181,18 +192,18 @@ export function createRun(input: NewRunInput, ctx: RunContext): RunState {
       {
         uid: 'P-0',
         plotId: STARTING_PLOT,
-        origin: { x: Math.floor((9 - (w ?? 3)) / 2), y: Math.floor((6 - (h ?? 2)) / 2) },
+        origin,
         rotation: 0,
       },
     ],
-    buildings: [],
+    buildings: starters,
     reserve: [],
     reserveSlots: rules.reserveSlots + bonus('reserve') * META_RULES.bonuses.reserve.perRank,
     shop: [],
     rerolls: 0,
     shopRolls: 0,
     rebirthUsed: false,
-    nextUid: 1,
+    nextUid: starters.length + 1,
     relicChoices: [],
     history: [],
     damageByBuilding: {},
@@ -431,7 +442,11 @@ export interface FightResult {
 /** Adversaire de la manche courante (le même tant que la manche ne change pas). */
 export function opponentFor(state: RunState, ctx: RunContext): Opponent {
   const rules = rulesOf(ctx)
-  return generateOpponent(ctx.catalog, rules, state.seed, state.round, isElite(rules, state.round))
+  const elite = isElite(rules, state.round)
+  return (
+    pickOpponent(ctx.catalog.opponents ?? [], state.seed, state.round, elite) ??
+    generateOpponent(ctx.catalog, rules, state.seed, state.round, elite)
+  )
 }
 
 /** Sceaux gagnés à la fin du combat de la manche, selon l'issue (reliques comprises). */

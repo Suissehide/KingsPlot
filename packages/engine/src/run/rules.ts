@@ -1,3 +1,4 @@
+import type { Rotation } from '../grid/grid.js'
 import type { Rarity } from '../types.js'
 
 /**
@@ -6,6 +7,11 @@ import type { Rarity } from '../types.js'
  */
 export interface RunRules {
   startingSeals: number
+  /**
+   * Bâtiments posés d'office sur la Village Square (G-16), en cases relatives à son coin
+   * haut-gauche.
+   */
+  startingBuildings: readonly { buildingId: string; x: number; y: number; rotation: Rotation }[]
   lives: number
   winsToWin: number
   /** Chariots de bâtiments dans la caravane (GDD §7 : 5). */
@@ -35,6 +41,11 @@ export interface RunRules {
 
 export const RUN_RULES: RunRules = {
   startingSeals: 10,
+  // Ferme et Lumber Camp sur la rangée du haut de la Village Square 3×3 : 6 cases restent libres.
+  startingBuildings: [
+    { buildingId: 'B01', x: 0, y: 0, rotation: 0 },
+    { buildingId: 'B71', x: 2, y: 0, rotation: 0 },
+  ],
   lives: 5,
   winsToWin: 10,
   shopSize: 5,
@@ -49,7 +60,7 @@ export const RUN_RULES: RunRules = {
   reserveSlots: 2,
   maxLevel: 3,
   eliteEvery: 3,
-  eliteBudgetFactor: 1.3,
+  eliteBudgetFactor: 1.15,
   relicChoices: 3,
   legendaryFromRound: 6,
   rarityWeights: [

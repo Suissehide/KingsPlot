@@ -13,7 +13,8 @@
  * Mesures : victoires par run, runs gagnées (10 victoires), défaites des 3 premières manches,
  * part des déclenchements sautés faute de ressources (« famine ») et défaites par manche.
  */
-import { buildings, plots, relics } from '@kingsplot/data'
+import { pathToFileURL } from 'node:url'
+import { buildings, opponents, plots, relics } from '@kingsplot/data'
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -29,7 +30,9 @@ import {
   footprint,
   generateOpponent,
   type Opponent,
+  type OpponentBoard,
   opponentBudget,
+  opponentFor,
   PLAYABLE_FACTIONS,
   type Placement,
   type PlayableFaction,
@@ -56,15 +59,16 @@ const argStr = (name: string, def: string) => {
 }
 const RUNS = argNum('runs', 60)
 
-type OpponentMode = 'generated' | 'paidPlots' | 'paidPlotsEco' | 'ghosts'
+export type OpponentMode = 'generated' | 'paidPlots' | 'paidPlotsEco' | 'ghosts' | 'pool'
 const OPPONENT_LABELS: Record<OpponentMode, string> = {
   generated: 'Générateur actuel',
   paidPlots: 'Générateur qui paie ses parcelles',
   paidPlotsEco: 'Parcelles payées + règles d’économie',
   ghosts: 'Royaumes « prêts » (ghosts de runs)',
+  pool: 'Réserve d’adversaires du jeu (opponents.json)',
 }
 
-interface Config {
+export interface Config {
   name: string
   /** Parcelles offertes en plus de la Village Square (3×2). */
   extraPlots?: string[]
@@ -76,7 +80,7 @@ interface Config {
 }
 
 const byId = new Map(buildings.map((b) => [b.id, b]))
-const def = (id: string) => {
+export const def = (id: string) => {
   const d = byId.get(id)
   if (!d) throw new Error(id)
   return d
@@ -87,8 +91,13 @@ const meta = {
   levels: {},
   bonuses: {},
 }
-const catalog = { buildings, plots, relics } as unknown as RunCatalog
-const ctx: RunContext = { catalog, meta, rules: RUN_RULES }
+export const catalog = { buildings, plots, relics } as unknown as RunCatalog
+export const ctx: RunContext = { catalog, meta, rules: RUN_RULES }
+
+/** Branche une réserve d'adversaires prêts (mode `pool`). */
+export function setOpponentPool(pool: readonly OpponentBoard[]): void {
+  ;(catalog as { opponents?: readonly OpponentBoard[] }).opponents = pool
+}
 const RARITY_VALUE = { common: 1, rare: 1.4, epic: 1.8, legendary: 2.2 } as const
 const BASE_REGEN = { food: 0.5, gold: 0, wood: 0, stone: 0 } as const
 type Res = keyof typeof BASE_REGEN
@@ -198,7 +207,7 @@ function guarantee(state: RunState): RunState {
   return { ...state, shop }
 }
 
-function shopPhase(state: RunState, config: Config): RunState {
+export function shopPhase(state: RunState, config: Config): RunState {
   const fix = (s: RunState) => (config.guaranteeProducer ? guarantee(s) : s)
   let s = fix(state)
   let rerolls = 0
@@ -264,7 +273,7 @@ function shopPhase(state: RunState, config: Config): RunState {
   return s
 }
 
-function startState(seed: number, faction: PlayableFaction, config: Config): RunState {
+export function startState(seed: number, faction: PlayableFaction, config: Config): RunState {
   let s = createRun({ seed, faction }, ctx)
   for (const [n, plotId] of (config.extraPlots ?? []).entries()) {
     const where = plotSpot(s, plotId)
@@ -435,6 +444,8 @@ function opponentOf(state: RunState, mode: OpponentMode): Opponent {
       return generateConstrained(state.seed, state.round, elite, false)
     case 'paidPlotsEco':
       return generateConstrained(state.seed, state.round, elite, true)
+    case 'pool':
+      return opponentFor(state, ctx)
     case 'ghosts': {
       // Élite : un royaume de la manche suivante.
       let round = state.round + (elite ? 1 : 0)
@@ -506,6 +517,7 @@ function playRun(seed: number, faction: PlayableFaction, config: Config, st: Sta
 
 const pct = (a: number, b: number) => `${((100 * a) / Math.max(1, b)).toFixed(0)} %`
 function evaluate(config: Config): Stats {
+  setOpponentPool(config.opponents === 'pool' ? opponents : [])
   if (config.opponents === 'ghosts') buildGhosts(RUNS, config)
   const st = emptyStats()
   for (const faction of PLAYABLE_FACTIONS) {
@@ -535,32 +547,42 @@ const HEADER = [
   'défaites par manche (1→8)',
 ].join('\t')
 
-const exp = argStr('exp', 'starts')
-const opp = argStr('opp', 'generated') as OpponentMode
+const isMain = import.meta.url === pathToFileURL(process.argv[1] ?? '').href
+if (isMain) main()
 
-console.log(HEADER)
-if (exp === 'opponents') {
-  for (const mode of Object.keys(OPPONENT_LABELS) as OpponentMode[]) {
-    console.log(row(OPPONENT_LABELS[mode], evaluate({ name: mode, opponents: mode })))
-  }
-} else {
-  const CELLS: [string, string[]][] = [
-    ['6 cases', []],
-    ['8 cases', ['P04']],
-    ['9 cases', ['P02']],
-    ['10 cases', ['P01']],
-    ['12 cases', ['P10']],
-  ]
-  const STARTERS: [string, string[]][] = [
-    ['rien', []],
-    ['Ferme', ['B01']],
-    ['Lumber Camp', ['B71']],
-    ['Ferme + Lumber Camp', ['B01', 'B71']],
-  ]
-  for (const [cells, extraPlots] of CELLS) {
-    for (const [label, starters] of STARTERS) {
-      const name = `${cells}, ${label}`
-      console.log(row(name, evaluate({ name, extraPlots, starters, opponents: opp })))
+function main(): void {
+  const exp = argStr('exp', 'starts')
+  const opp = argStr('opp', 'generated') as OpponentMode
+
+  console.log(HEADER)
+  if (exp === 'opponents') {
+    for (const mode of Object.keys(OPPONENT_LABELS) as OpponentMode[]) {
+      console.log(row(OPPONENT_LABELS[mode], evaluate({ name: mode, opponents: mode })))
+    }
+  } else {
+    const CELLS: [string, string[]][] = [
+      ['6 cases', []],
+      ['8 cases', ['P04']],
+      ['9 cases', ['P02']],
+      ['10 cases', ['P01']],
+      ['12 cases', ['P10']],
+    ]
+    const STARTERS: [string, string[]][] = [
+      ['rien', []],
+      ['Ferme', ['B01']],
+      ['Lumber Camp', ['B71']],
+      ['Ferme + Lumber Camp', ['B01', 'B71']],
+    ]
+    // Référence d'avant G-16 : Village Square 3×2 vide ; les réglages ajoutent cases et bâtiments.
+    ctx.rules = { ...RUN_RULES, startingBuildings: [] }
+    ;(catalog as { plots: unknown }).plots = plots.map((p) =>
+      p.id === 'P00' ? { ...p, shape: '3x2', cells: 6 } : p,
+    )
+    for (const [cells, extraPlots] of CELLS) {
+      for (const [label, starters] of STARTERS) {
+        const name = `${cells}, ${label}`
+        console.log(row(name, evaluate({ name, extraPlots, starters, opponents: opp })))
+      }
     }
   }
 }

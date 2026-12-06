@@ -1,4 +1,12 @@
-import { type Building, buildings, type Plot, plots, type Relic, relics } from '@kingsplot/data'
+import {
+  type Building,
+  buildings,
+  opponents,
+  type Plot,
+  plots,
+  type Relic,
+  relics,
+} from '@kingsplot/data'
 import { isSupported, type RunCatalog } from '@kingsplot/engine'
 
 /** Bâtiments que le moteur sait simuler (les autres lèveraient une erreur en combat). */
@@ -24,8 +32,8 @@ export const TRIGGER_COLORS = {
   roundEnd: '#8c7b5a',
 } as const
 
-/** Contenu de la run (bâtiments, parcelles, reliques) tel que le moteur l'attend. */
-export const runCatalog: RunCatalog = { buildings, plots, relics }
+/** Contenu de la run (bâtiments, parcelles, reliques, adversaires prêts) tel que le moteur l'attend. */
+export const runCatalog: RunCatalog = { buildings, plots, relics, opponents }
 
 const plotById = new Map(plots.map((p) => [p.id, p]))
 export function plotDef(id: string): Plot {

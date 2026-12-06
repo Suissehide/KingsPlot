@@ -27,10 +27,25 @@ export interface CatalogRelic {
 }
 
 /** Contenu passé à la run (compilé par `@kingsplot/data`). */
+/**
+ * Royaume adverse « prêt » (G-17) : enregistré après la boutique dans une run jouée avec les
+ * mêmes règles que le joueur (`pnpm --filter @kingsplot/balance opponents`).
+ */
+export interface OpponentBoard {
+  round: number
+  faction: PlayableFaction
+  /** A gagné le combat de sa manche (les élites sont tirées parmi ceux-là). */
+  won: boolean
+  /** [ID du bâtiment, x, y, rotation, niveau] */
+  placements: readonly (readonly [string, number, number, number, number])[]
+}
+
 export interface RunCatalog {
   buildings: readonly CatalogBuilding[]
   plots: readonly CatalogPlot[]
   relics: readonly CatalogRelic[]
+  /** Réserve d'adversaires prêts ; sans elle, les adversaires sont générés au hasard. */
+  opponents?: readonly OpponentBoard[]
 }
 
 export type PlayableFaction = Exclude<Faction, 'neutral'>

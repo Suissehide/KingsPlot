@@ -21,6 +21,8 @@ Format : ID · décision · raison · statut (✅ actée, 🟡 proposée, à con
 | G-13 | Solo d'abord (adversaires générés), asynchrone ensuite (ghosts), 1v1 en direct plus tard | réduit le périmètre du MVP | ✅ |
 | G-14 | Combat : 100 PV de base par royaume, 60 s maximum ; valeurs de départ, à revoir pendant les tests | permet de jouer et de tester les premiers combats ; la règle de fin au temps limite reste ouverte (GDD §9) | ✅ |
 | G-15 | Chaque bâtiment a un effet propre (attaque, soin, Armure, production, statut ou PV) en plus de son éventuelle aura : plus aucun bâtiment ne sert seulement à renforcer ses voisins | la place sur la grille est limitée ; un soutien pur ne valait rien seul (gain de victoires proche de 0 en simulation) ; modèle Backpack Battles, où chaque objet sert seul et mieux en synergie | ✅ |
+| G-16 | Départ : Village Square 3×3 avec une Ferme et un Lumber Camp déjà posés (6 cases libres, comme avant) | en simulation, la famine (déclenchements sautés faute de ressources) passe de 7 % à 3 % sans changer la difficulté contre des adversaires aux mêmes règles ; garantir un producteur dans la caravane retirait un vrai choix et faisait moins bien | ✅ |
+| G-17 | Adversaires solo tirés d'une réserve de royaumes prêts (`opponents.json`, généré par `tools/balance`), joués avec les mêmes règles que le joueur ; élite = gagnant de la manche précédente ; générateur au hasard en secours avec un budget d'élite ×1,15 | le générateur au hasard dépensait tout le budget sans payer parcelles ni relances et construisait sur tout le plateau (≈ 9 cases occupées en manche 3 contre 6) ; avec la réserve, environ une défaite sur deux par manche, un peu plus contre les élites ; prépare les ghosts de la V2 | ✅ |
 
 ## Technique
 

@@ -34,3 +34,7 @@ d'origine : si celui-ci change, `pnpm data:build` signale la traduction à revoi
 
 Le résultat est `src/generated/texts.json`, exposé par `texts`, `contentName`, `contentEffect` et
 `contentProduction`. Les noms anglais du tableur restent la référence des slugs d'assets.
+
+## Adversaires prêts
+
+`src/generated/opponents.json` n'est pas produit par `pnpm data:build` : c'est la réserve d'adversaires (G-17), générée par `pnpm --filter @kingsplot/balance opponents`. À relancer après tout changement d'équilibrage des bâtiments ou des règles de run.

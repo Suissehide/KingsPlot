@@ -41,3 +41,15 @@ règles (ghosts). Sorties : victoires par run, runs gagnées, défaites des manc
 
 Le joueur automatique est volontairement simple : les chiffres servent à comparer les réglages
 entre eux, pas à prédire le taux de victoire d'un joueur. Résultats : onglet Équilibrage du tableur.
+
+## Réserve d'adversaires
+
+```
+pnpm --filter @kingsplot/balance opponents -- --runs 300 --keep 12
+```
+
+Écrit `packages/data/src/generated/opponents.json` (G-17) : deux passes de runs du joueur
+automatique avec les règles du jeu (contre le générateur, puis contre les royaumes de la première
+passe), puis au plus 12 royaumes par manche (1 à 14) et par faction, moitié gagnants. À relancer
+après tout changement d'équilibrage, puis vérifier avec `runs -- --exp opponents` (ligne
+« Réserve d'adversaires du jeu »).

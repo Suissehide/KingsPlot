@@ -44,6 +44,9 @@ function withOffer(state: RunState, id: string, price = 1): RunState {
 }
 
 const square = (s: RunState) => s.plots[0]?.origin ?? { x: 0, y: 0 }
+/** Première case libre de la Village Square : la rangée du haut porte les bâtiments de départ. */
+const freeCell = (s: RunState) => ({ x: square(s).x, y: square(s).y + 1 })
+const houses = (s: RunState) => s.buildings.filter((b) => b.buildingId === 'B03')
 
 describe('création de run', () => {
   const run = createRun({ seed: 7, faction: 'crown' }, ctx)
@@ -64,6 +67,15 @@ describe('création de run', () => {
     expect(run.shop.filter((o) => o.kind === 'plot')).toHaveLength(1)
   })
 
+  it('pose la Ferme et le Lumber Camp de départ sur la Village Square', () => {
+    expect(run.buildings.map((b) => b.buildingId)).toEqual(
+      RUN_RULES.startingBuildings.map((b) => b.buildingId),
+    )
+    for (const b of run.buildings) {
+      expect(canPlace(run, ctx, b.buildingId, b.origin, b.rotation, b.uid)).toBeNull()
+    }
+  })
+
   it('est reproductible', () => {
     expect(createRun({ seed: 7, faction: 'crown' }, ctx)).toEqual(run)
   })
@@ -79,11 +91,11 @@ describe('création de run', () => {
 
 describe('boutique et placement', () => {
   const base = createRun({ seed: 3, faction: 'crown' }, ctx)
-  const o = square(base)
+  const o = freeCell(base)
 
   it('achète et pose sur une parcelle, refuse hors parcelle', () => {
     const s = ok(buy(withOffer(base, 'B03'), ctx, 0, { to: 'board', origin: o, rotation: 0 }))
-    expect(s.buildings).toHaveLength(1)
+    expect(houses(s)).toHaveLength(1)
     expect(s.seals).toBe(49)
     expect(s.shop[0]?.sold).toBe(true)
     const off = buy(withOffer(base, 'B03'), ctx, 0, {
@@ -101,9 +113,9 @@ describe('boutique et placement', () => {
 
   it('fusionne deux exemplaires identiques jusqu’au niveau 3', () => {
     let s = ok(buy(withOffer(base, 'B03'), ctx, 0, { to: 'board', origin: o, rotation: 0 }))
-    const target = s.buildings[0]?.uid ?? ''
+    const target = houses(s)[0]?.uid ?? ''
     s = ok(buy(withOffer(s, 'B03'), ctx, 0, { to: 'merge', targetUid: target }))
-    expect(s.buildings[0]?.level).toBe(2)
+    expect(houses(s)[0]?.level).toBe(2)
     s = ok(buy(withOffer(s, 'B03'), ctx, 0, { to: 'reserve' }))
     expect(move(s, ctx, s.reserve[0]?.uid ?? '', { to: 'merge', targetUid: target })).toMatchObject(
       {
@@ -141,10 +153,13 @@ describe('boutique et placement', () => {
   it('déplace une parcelle avec ses bâtiments', () => {
     const s = ok(buy(withOffer(base, 'B03'), ctx, 0, { to: 'board', origin: o, rotation: 0 }))
     const moved = ok(movePlot(s, ctx, 'P-0', { x: 0, y: 0 }, 0))
-    const dx = 0 - o.x
-    const dy = 0 - o.y
-    expect(moved.buildings[0]?.origin).toEqual({ x: o.x + dx, y: o.y + dy })
-    expect(movePlot(s, ctx, 'P-0', o, 1 as Rotation)).toEqual({ ok: false, reason: 'plotNotEmpty' })
+    const dx = 0 - square(s).x
+    const dy = 0 - square(s).y
+    expect(houses(moved)[0]?.origin).toEqual({ x: o.x + dx, y: o.y + dy })
+    expect(movePlot(s, ctx, 'P-0', square(s), 1 as Rotation)).toEqual({
+      ok: false,
+      reason: 'plotNotEmpty',
+    })
   })
 
   it('pose une parcelle achetée et permet d’y construire', () => {

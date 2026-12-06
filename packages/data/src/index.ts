@@ -2,6 +2,7 @@ import buildingsJson from './generated/buildings.json' with { type: 'json' }
 import decorJson from './generated/decor.json' with { type: 'json' }
 import evolutionsJson from './generated/evolutions.json' with { type: 'json' }
 import modifiersJson from './generated/modifiers.json' with { type: 'json' }
+import opponentsJson from './generated/opponents.json' with { type: 'json' }
 import plotsJson from './generated/plots.json' with { type: 'json' }
 import relicsJson from './generated/relics.json' with { type: 'json' }
 import textsJson from './generated/texts.json' with { type: 'json' }
@@ -29,6 +30,21 @@ export const plots = typed<Plot>(plotsJson)
 export const relics = typed<Relic>(relicsJson)
 export const modifiers = typed<Modifier>(modifiersJson)
 export const evolutions = typed<Evolution>(evolutionsJson)
+
+/**
+ * Royaume adverse prêt (G-17), enregistré dans une run du simulateur jouée avec les règles du
+ * jeu. Généré par `pnpm --filter @kingsplot/balance opponents`, pas par `pnpm data:build`.
+ */
+export interface ReadyOpponent {
+  round: number
+  faction: 'crown' | 'dwarves' | 'elves' | 'necropolis'
+  won: boolean
+  /** [ID du bâtiment, x, y, rotation, niveau] */
+  placements: readonly (readonly [string, number, number, number, number])[]
+}
+
+/** Réserve d'adversaires prêts, une douzaine par manche et par faction. */
+export const opponents = opponentsJson as unknown as readonly ReadyOpponent[]
 
 /** Textes de chaque contenu en français et en anglais, indexés par ID (onglet Traductions). */
 export const texts = textsJson as Readonly<Record<string, ContentText>>

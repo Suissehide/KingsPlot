@@ -2,7 +2,12 @@ import { BOARD_HEIGHT, BOARD_WIDTH, Board, type Placement, type Rotation } from 
 import { Rng } from '../rng/rng.js'
 import { income, type RunRules } from '../run/rules.js'
 import { deriveSeed, pickByRarity, rarityWeights } from '../run/shop.js'
-import { PLAYABLE_FACTIONS, type PlayableFaction, type RunCatalog } from '../run/types.js'
+import {
+  type OpponentBoard,
+  PLAYABLE_FACTIONS,
+  type PlayableFaction,
+  type RunCatalog,
+} from '../run/types.js'
 import type { ShapeId } from '../types.js'
 
 export interface Opponent {
@@ -96,4 +101,43 @@ function findSpot(
     }
   }
   return undefined
+}
+
+/**
+ * Adversaire tiré de la réserve de royaumes prêts (G-17) : un royaume de la même manche (le
+ * plus proche en dessous s'il n'y en a pas) ; pour une élite, un royaume de la manche
+ * précédente qui a gagné son combat. `undefined` si la réserve est vide.
+ */
+export function pickOpponent(
+  pool: readonly OpponentBoard[],
+  seed: number,
+  round: number,
+  elite: boolean,
+): Opponent | undefined {
+  if (pool.length === 0) return undefined
+  const rng = new Rng(deriveSeed(seed, 'opponent', round))
+  const name = NAMES[rng.int(0, NAMES.length - 1)] ?? 'Val-Doré'
+  // Élite : un royaume qui a gagné son combat à la manche précédente, un peu plus fort qu'un
+  // royaume moyen de la manche.
+  const wanted = elite ? Math.max(1, round - 1) : round
+  let candidates: readonly OpponentBoard[] = []
+  for (let r = wanted; r >= 1 && candidates.length === 0; r--) {
+    const sameRound = pool.filter((b) => b.round === r)
+    const winners = sameRound.filter((b) => b.won)
+    candidates = elite && winners.length > 0 ? winners : sameRound
+  }
+  const board = candidates[rng.int(0, candidates.length - 1)]
+  if (!board) return undefined
+  return {
+    name,
+    faction: board.faction,
+    elite,
+    placements: board.placements.map(([buildingId, x, y, rotation, level], i) => ({
+      uid: `B-${i + 1}`,
+      buildingId,
+      origin: { x, y },
+      rotation: rotation as Rotation,
+      level,
+    })),
+  }
 }

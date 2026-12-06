@@ -1451,8 +1451,8 @@
       "fr": "Place du village"
     },
     "effect": {
-      "fr": "Parcelle de départ, gratuite et invendable. Aucun bonus.",
-      "en": "Starting plot, free and cannot be sold. No bonus."
+      "fr": "Parcelle de départ 3×3, gratuite et invendable, avec une Ferme et un Lumber Camp déjà posés. Aucun bonus.",
+      "en": "Starting 3×3 plot, free and unsellable, with a Farm and a Lumber Camp already built. No bonus."
     }
   },
   "P01": {
