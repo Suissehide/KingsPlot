@@ -50,7 +50,8 @@ export type Destination =
   | { to: 'reserve' }
   | { to: 'merge'; targetUid: string }
 
-const STARTING_PLOT = 'P00'
+/** Parcelle de départ de toute run (Village Square). */
+export const STARTING_PLOT = 'P00'
 
 const rulesOf = (ctx: RunContext) => ctx.rules ?? RUN_RULES
 const fail = (reason: RunError): RunOutcome => ({ ok: false, reason })

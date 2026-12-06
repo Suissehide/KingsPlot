@@ -86,7 +86,7 @@ export function plotColor(plotId: string): string {
 export const FACTION_PITCH = {
   crown: "Économie d'Or, Moral, armée régulière.",
   dwarves: 'Rangée du bas, Pierre et Or, canons qui ignorent l’Armure.',
-  elves: 'Bosquets, critiques, précision, Bois.',
+  elves: 'Bosquets qui grandissent, critiques, précision.',
   necropolis: 'Peste, cimetières, vol de ressources, magie.',
 } as const
 

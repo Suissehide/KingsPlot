@@ -31,3 +31,8 @@ export function assetSlug(name: string): string {
 export function relicIconUrl(slug: string): string {
   return `${ASSETS_URL}/icons/relics/${encodeURIComponent(slug)}.png`
 }
+
+/** URL publique de l'emblème peint d'une faction (`icons/factions/<faction>.png`, 512², détouré). */
+export function factionEmblemUrl(faction: string): string {
+  return `${ASSETS_URL}/icons/factions/${encodeURIComponent(faction)}.png`
+}
