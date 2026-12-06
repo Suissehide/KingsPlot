@@ -335,7 +335,11 @@ export function MerchantWagon({
   children: ReactNode
 }) {
   return (
-    <div className={cx(styles.merchant, active && styles.merchantActive)} data-target="merchant">
+    <div
+      className={cx(styles.merchant, active && styles.merchantActive)}
+      data-target="merchant"
+      style={{ '--order': 0 } as CSSProperties}
+    >
       <svg aria-hidden="true" className={styles.merchantArt} viewBox="0 0 200 100">
         <rect x="18" y="20" width="128" height="70" rx="10" fill="rgba(40,30,10,.28)" />
         <Wheel x={22} y={7} />
@@ -428,3 +432,13 @@ export function Road() {
 
 /** Classe à poser sur le conteneur des chariots pour couper l'animation d'arrivée. */
 export const caravanStill = styles.still
+
+/** Classe du conteneur pendant le départ de la caravane : tout le convoi file vers la droite. */
+export const caravanLeaving = styles.leaving
+
+/** Durée du départ, retard du dernier chariot compris (ms) : voir `.leaving` dans le CSS. */
+export function leaveDuration(wagons: number): number {
+  return LEAVE_MS + wagons * LEAVE_STAGGER_MS
+}
+const LEAVE_MS = 700
+const LEAVE_STAGGER_MS = 60

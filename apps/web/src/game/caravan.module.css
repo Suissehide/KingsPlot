@@ -299,41 +299,52 @@
   }
 }
 
-/* Arrivée d'une nouvelle caravane : les chariots entrent par la gauche, la tête du convoi
-   d'abord, et se calent sur la route avec un léger rebond. */
-.wagon {
-  animation: kp-arrive 900ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-  animation-delay: calc(var(--order, 0) * 110ms);
+/* Arrivée d'une nouvelle caravane : le convoi entre par la gauche, le marchand en tête
+   (--order 0), chaque chariot un peu après le précédent, et ralentit en douceur jusqu'à sa
+   place, sans rebond. */
+.wagon,
+.merchant {
+  animation: kp-arrive 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--order, 0) * 90ms);
 }
 
 @keyframes kp-arrive {
-  0% {
+  from {
     transform: translateX(-110vw);
   }
 
-  25% {
-    transform: translate(-70vw, -2px);
-  }
-
-  50% {
-    transform: translate(-30vw, 1px);
-  }
-
-  82% {
-    transform: translateX(6px);
-  }
-
-  100% {
+  to {
     transform: none;
   }
 }
 
-.still .wagon {
+/* Départ (Nouvelle caravane) : tout le convoi, marchand compris, repart vers la droite en
+   prenant de la vitesse, la tête d'abord. Durées alignées sur leaveDuration (caravan.tsx). */
+.leaving .wagon,
+.leaving .merchant {
+  animation: kp-leave 700ms cubic-bezier(0.55, 0, 0.85, 0.35) both;
+  animation-delay: calc(var(--order, 0) * 60ms);
+  pointer-events: none;
+}
+
+@keyframes kp-leave {
+  from {
+    transform: none;
+  }
+
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+.still .wagon,
+.still .merchant {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wagon {
+  .wagon,
+  .merchant {
     animation: none;
   }
 }
