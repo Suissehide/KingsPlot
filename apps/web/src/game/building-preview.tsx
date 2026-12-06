@@ -1,4 +1,5 @@
 import type { Building, Plot } from '@kingsplot/data'
+import { DEFAULT_RULES } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { BuildingModel } from './building-model'
@@ -20,6 +21,7 @@ import {
  */
 
 const fmt = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })
+const pct = (n: number) => `${Math.round(n * 100)} %`
 
 function kebab(id: string): string {
   return id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
@@ -85,6 +87,7 @@ function Card({
   )
 }
 
+/** Tuile de stat (DESIGN.md §4.1, point 2) : pastille d'icône, valeur, libellé, empilés. */
 function Stat({
   icon,
   color,
@@ -97,19 +100,43 @@ function Stat({
   label: string
 }) {
   return (
-    <span className={styles.stat} style={{ '--stat': color } as CSSProperties} title={label}>
-      <Icon name={icon} size={15} />
+    <span className={styles.stat} style={{ '--stat': color } as CSSProperties}>
+      <span className={styles.statIcon}>
+        <Icon name={icon} size={15} />
+      </span>
       <strong>{value}</strong>
       <small>{label}</small>
     </span>
   )
 }
 
+/** Précision et critique (point 3) : une ligne de pastilles sous les tuiles. */
+function Rate({
+  icon,
+  label,
+  value,
+  title,
+}: {
+  icon: string
+  label: string
+  value: number
+  title: string
+}) {
+  return (
+    <span className={styles.rate} title={title}>
+      <Icon name={icon} size={14} />
+      {label} <b>{pct(value)}</b>
+    </span>
+  )
+}
+
 function ResourceLine({
   resource,
+  amount,
   children,
 }: {
   resource: Building['costs'][number]['resource']
+  amount: string
   children: ReactNode
 }) {
   return (
@@ -122,8 +149,18 @@ function ResourceLine({
       >
         <Icon name={resource} size={13} />
       </span>
+      <strong className={styles.amount}>{amount}</strong>
       <span>{children}</span>
     </p>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={styles.section}>
+      <h4 className={styles.sectionTitle}>{title}</h4>
+      {children}
+    </section>
   )
 }
 
@@ -140,7 +177,7 @@ export function BuildingPreview({
 }) {
   const damage =
     b.damageMin !== null && b.damageMax !== null ? `${b.damageMin}–${b.damageMax}` : undefined
-  const stats = [
+  const tiles = [
     damage && (
       <Stat
         key="d"
@@ -159,25 +196,36 @@ export function BuildingPreview({
         label="Recharge"
       />
     ),
-    b.accuracy !== null && (
+    b.heal !== null && (
       <Stat
-        key="a"
-        icon="aim"
-        color="var(--kp-color-ui-ink-soft)"
-        value={`${Math.round(b.accuracy * 100)} %`}
-        label="Précision"
+        key="h"
+        icon="heal"
+        color="var(--kp-color-stat-heal)"
+        value={`+${fmt(b.heal)}`}
+        label="Soin"
       />
     ),
-    b.critChance !== null && (
+    b.armor !== null && (
       <Stat
-        key="k"
-        icon="crit"
-        color="var(--kp-color-rarity-legendary-seal)"
-        value={`${Math.round(b.critChance * 100)} %`}
-        label="Critique"
+        key="r"
+        icon="shield"
+        color="var(--kp-color-stat-armor)"
+        value={`+${fmt(b.armor)}`}
+        label="Armure"
+      />
+    ),
+    b.maxHp !== null && (
+      <Stat
+        key="p"
+        icon="heart"
+        color="var(--kp-color-stat-damage)"
+        value={`+${fmt(b.maxHp)}`}
+        label="PV max"
       />
     ),
   ].filter(Boolean)
+  const perSecond = (amount: number) =>
+    b.cooldown ? ` · ${fmt(Math.round((amount / b.cooldown) * 100) / 100)}/s` : ''
 
   return (
     <Card
@@ -203,23 +251,47 @@ export function BuildingPreview({
       level={level}
       hint={hint}
     >
-      {stats.length > 0 && <div className={styles.stats}>{stats}</div>}
+      {tiles.length > 0 && <div className={styles.stats}>{tiles}</div>}
 
-      {(b.costs.length > 0 || b.production.length > 0) && (
-        <div className={styles.resources}>
-          {b.production.map((p) => (
-            <ResourceLine key={`p-${p.resource}`} resource={p.resource}>
-              Produit <strong>{fmt(p.perSecond)}</strong> {RESOURCE_LABELS[p.resource]}
-              <small> / s</small>
-            </ResourceLine>
-          ))}
-          {b.costs.map((c) => (
-            <ResourceLine key={`c-${c.resource}`} resource={c.resource}>
-              Consomme <strong>{c.amount}</strong> {RESOURCE_LABELS[c.resource]}
-              <small> par frappe</small>
-            </ResourceLine>
-          ))}
+      {(b.accuracy !== null || (b.critChance ?? 0) > 0) && (
+        <div className={styles.rates}>
+          {b.accuracy !== null && (
+            <Rate
+              icon="aim"
+              label="Précision"
+              value={b.accuracy}
+              title={`Chance de toucher : +${pct(DEFAULT_RULES.vigilanceAccuracy)} par Vigilance, −${pct(DEFAULT_RULES.smokeAccuracy)} par Fumée.`}
+            />
+          )}
+          {(b.critChance ?? 0) > 0 && (
+            <Rate
+              icon="crit"
+              label="Critique"
+              value={b.critChance ?? 0}
+              title={`Chance qu'une frappe fasse ×${fmt(DEFAULT_RULES.critMultiplier)} dégâts.`}
+            />
+          )}
         </div>
+      )}
+
+      {b.production.length > 0 && (
+        <Section title="Production">
+          {b.production.map((p) => (
+            <ResourceLine key={p.resource} resource={p.resource} amount={fmt(p.perSecond)}>
+              {RESOURCE_LABELS[p.resource]} <small>par seconde</small>
+            </ResourceLine>
+          ))}
+        </Section>
+      )}
+
+      {b.costs.length > 0 && (
+        <Section title="Consommation">
+          {b.costs.map((c) => (
+            <ResourceLine key={c.resource} resource={c.resource} amount={String(c.amount)}>
+              {RESOURCE_LABELS[c.resource]} <small>par frappe{perSecond(c.amount)}</small>
+            </ResourceLine>
+          ))}
+        </Section>
       )}
 
       {b.effectText && <p className={styles.effect}>{b.effectText}</p>}
