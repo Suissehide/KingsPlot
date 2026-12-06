@@ -1,7 +1,8 @@
 import type { Building, Plot } from '@kingsplot/data'
 import { type Rotation, shapeCells } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
-import { Icon, SpriteSymbol } from '@/ui/icon'
+import { SealCoin } from '@/ui/components'
+import { Icon } from '@/ui/icon'
 import { cx } from '@/ui/kit'
 import { BuildingModel } from './building-model'
 import styles from './caravan.module.css'
@@ -51,6 +52,53 @@ export function ShapeLoad({
           style={{ gridColumn: c.x + 1, gridRow: c.y + 1 }}
         />
       ))}
+    </span>
+  )
+}
+
+/**
+ * Place qu'une pièce prend sur le domaine : mini-grille à cases fixes (une case du chariot =
+ * une case du domaine, quelle que soit la forme) et dimensions en clair. Toujours visible, même
+ * quand le modèle 3D remplace le chargement provisoire.
+ */
+export function Footprint({
+  shape,
+  color,
+}: {
+  shape: Building['shape'] | Plot['shape']
+  color: string
+}) {
+  const cells = shapeCells(shape, 0)
+  const w = Math.max(...cells.map((c) => c.x)) + 1
+  const h = Math.max(...cells.map((c) => c.y)) + 1
+  const filled = new Set(cells.map((c) => `${c.x}-${c.y}`))
+  const n = cells.length
+  return (
+    <span
+      className={styles.footprint}
+      title={`Occupe ${n} case${n > 1 ? 's' : ''} (${w}×${h})`}
+      aria-label={`${n} case${n > 1 ? 's' : ''}, ${w} sur ${h}`}
+      role="img"
+    >
+      <span
+        className={styles.footGrid}
+        style={{ '--cols': w, '--rows': h, '--load': color } as CSSProperties}
+        aria-hidden="true"
+      >
+        {Array.from({ length: w * h }, (_, i) => {
+          const x = i % w
+          const y = Math.floor(i / w)
+          return (
+            <span
+              key={`${x}-${y}`}
+              className={filled.has(`${x}-${y}`) ? styles.footOn : styles.footOff}
+            />
+          )
+        })}
+      </span>
+      <span aria-hidden="true" className={styles.footLabel}>
+        {w}×{h}
+      </span>
     </span>
   )
 }
@@ -155,6 +203,9 @@ function WagonArt({ rarity, empty }: { rarity: string; empty?: boolean }) {
   )
 }
 
+/** Case du chargement provisoire : la même pour toutes les formes, les tailles se comparent. */
+const WAGON_CELL = 'calc(var(--wagon-w, 150px) * 0.12)'
+
 export interface WagonProps {
   index: number
   /** Rang dans le convoi en partant de la tête (0 = le plus à droite) : décale l'arrivée. */
@@ -164,6 +215,8 @@ export interface WagonProps {
   price: number
   sold: boolean
   pinned: boolean
+  /** Le joueur n'a pas assez de Sceaux pour ce chariot. */
+  short?: boolean
   held: boolean
   pinLabel: string
   pinTitle: string
@@ -182,6 +235,7 @@ export function Wagon({
   price,
   sold,
   pinned,
+  short,
   held,
   pinLabel,
   pinTitle,
@@ -216,7 +270,7 @@ export function Wagon({
         onClick={onActivate}
         onPointerEnter={() => !sold && onHover?.()}
         onFocus={() => !sold && onHover?.()}
-        aria-label={`${def.name}, ${price} Sceaux${sold ? ', vendu' : ''}`}
+        aria-label={`${def.name}, ${price} Sceaux${sold ? ', vendu' : short ? ', trop cher' : ''}`}
       >
         <span className={styles.loadSlot}>
           {!sold &&
@@ -227,11 +281,12 @@ export function Wagon({
                   <ShapeLoad
                     shape={building.shape}
                     color={`var(--kp-color-faction-${building.faction})`}
+                    cell={WAGON_CELL}
                   />
                 }
               />
             ) : plot ? (
-              <ShapeLoad shape={plot.shape} color={plotColor(plot.id)} terrain />
+              <ShapeLoad shape={plot.shape} color={plotColor(plot.id)} terrain cell={WAGON_CELL} />
             ) : null)}
         </span>
         <WagonArt rarity={rarity} empty={sold} />
@@ -243,10 +298,15 @@ export function Wagon({
         <span className={styles.soldTag}>Vendu</span>
       ) : (
         <>
-          <span className={styles.price}>
-            <SpriteSymbol id="c-seal" width={18} label="Sceaux" />
-            {onSale && <s className={styles.oldPrice}>{basePrice}</s>}
-            <span className={styles.priceValue}>{price}</span>
+          <span className={styles.tags}>
+            <span className={styles.price}>
+              {onSale && <s className={styles.oldPrice}>{basePrice}</s>}
+              <SealCoin value={price} size={36} short={short} />
+            </span>
+            <Footprint
+              shape={def.shape}
+              color={building ? `var(--kp-color-faction-${building.faction})` : plotColor(def.id)}
+            />
           </span>
           <span className={styles.name}>{def.name}</span>
           <button
@@ -312,7 +372,13 @@ export function MerchantWagon({
         />
         <path d="M14 50h128" stroke="rgba(62,44,28,.3)" strokeWidth="2" />
         <circle cx="78" cy="50" r="13" fill="#C2402E" stroke="#3E2C1C" strokeWidth="1.6" />
-        <path d="M73 46h10M78 46v10" stroke="#FFD0B8" strokeWidth="2.2" strokeLinecap="round" />
+        <path
+          d="M71.5 54.5L70.5 45.5L74.5 49L78 43.5L81.5 49L85.5 45.5L84.5 54.5Z"
+          fill="#F0B48F"
+          stroke="#6E1A0F"
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
       </svg>
       <div className={styles.merchantText}>{children}</div>
     </div>

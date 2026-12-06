@@ -34,7 +34,7 @@ Voir `tokens.json` pour les valeurs. Familles :
 - `color.action` : rubans et plaques. `primary` (Combattre, Lancer), `buy` (Acheter, valider), `reroll` (Nouvelle caravane), `neutral`, `danger`, `disabled`.
 - `color.feedback` : dépôt valide ou impossible, bonus actif, alerte, valeur modifiée.
 - `color.resource`, `color.currency`, `color.rarity`, `color.faction`, `color.stat`, `color.trigger`, `color.status`.
-- `font` : Alegreya SC (titres, boutons, noms, chiffres ; graisse 700, capitales espacées) et Alegreya Sans (texte). Chiffres tabulaires partout où une valeur change.
+- `font` : Spectral SC (titres, boutons, noms, chiffres ; graisse 700, petites capitales légèrement espacées) et Spectral (texte). Chiffres alignés (`lining-nums`) partout, tabulaires où une valeur change : `font-variant-numeric: lining-nums tabular-nums`, car les deux polices ont des chiffres elzéviriens par défaut.
 - `board` : tailles de case par écran et inclinaison du champ de bataille.
 
 Texte posé sur la carte : crème `color.ui.textOnMap` avec le liseré `shadow.onMapText`. Texte sur parchemin : encre `color.ui.ink`, sans liseré.
@@ -129,7 +129,7 @@ Un composant `<BuildingModel slug view />` avec trois vues du même GLB, servi d
 
 | Vue | Où | Rendu |
 |---|---|---|
-| `board` | plateau (boutique, combat, royaume final) | caméra orthographique, vue du dessus |
+| `board` | plateau (boutique, combat, royaume final) | vue « top-down » de jeu (projection cavalière) : l'emprise au sol reste exactement sur ses cases, la hauteur monte vers le haut de l'écran (0,7 case par unité) et montre la façade ; la vignette dépasse de son emprise vers le haut, une rangée plus basse passe devant |
 | `wagon` | chariot de la caravane | trois quarts face ; mini-viewport, ou vignette pré-rendue `thumbs/<slug>.webp` dans le même bucket si 5 viewports coûtent trop cher sur mobile |
 | `token` | jeton de collection, en-tête de l'aperçu | vue du dessus, cadrée dans un cercle |
 
@@ -189,4 +189,6 @@ Ces choix ont été faits pendant la session de design. Ils ne sont pas reporté
 | Carte du monde (sol, bosquets, nuages), rivière | `src/ui/world.tsx` (`World`, `WorldBackdrop`, `River`) ; semis à graine fixe, même rendu serveur et client |
 | Sol du domaine (lisière de forêt, terre ouverte, motifs de parcelle) | `src/game/terrain.module.css` |
 | Bloc provisoire d'un bâtiment (emprise soudée, teinte de faction, sceau de rareté) | `src/game/building-block.tsx` |
-| Chariot, marchand, route de la caravane ; emprise d'une pièce (`ShapeLoad`, emplacement des vues `wagon` et `token`) | `src/game/caravan.tsx` |
+| Chariot, marchand, route de la caravane ; emprise d'une pièce (`ShapeLoad`, emplacement des vues `wagon` et `token`) ; place prise sur le domaine (`Footprint`, toujours affichée sous le chariot) | `src/game/caravan.tsx` |
+| Sceau de cire chiffré (prix, trésor, coûts en Sceaux ; terni quand on ne peut pas payer) | `src/ui/components.tsx` (`SealCoin`) |
+| Stats de la ville à la construction (PV, Armure de départ, dégâts/s, cases, bilan des ressources ; moteur : `summarizeKingdom`) | `src/game/city-stats.tsx` |

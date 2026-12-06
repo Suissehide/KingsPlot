@@ -46,13 +46,47 @@ export function PlateButton({
     >
       {icon && <Icon name={icon} size={18} />}
       <span>{children}</span>
-      {cost !== undefined && (
-        <span className={styles.cost}>
-          <SpriteSymbol id="c-seal" width={18} label="Sceaux" />
-          {cost}
-        </span>
-      )}
+      {cost !== undefined && <SealCoin value={cost} size={30} className={styles.cost} />}
     </button>
+  )
+}
+
+const WAX =
+  'M96.08 55.35Q97.90 64.82 91.54 72.01Q85.18 79.20 78.86 85.96Q72.54 92.73 63.37 93.97Q54.20 95.21 44.63 96.75Q35.06 98.29 28.89 90.59Q22.71 82.88 13.41 78.54Q4.12 74.20 5.33 64.12Q6.55 54.04 4.70 44.73Q2.86 35.42 8.69 27.99Q14.52 20.55 20.92 13.79Q27.33 7.03 36.60 6.29Q45.87 5.54 55.51 3.270Q65.16 1.00 71.15 9.15Q77.15 17.29 86.32 21.65Q95.50 26.00 94.88 35.94Q94.26 45.89 96.08 55.35Z'
+
+/**
+ * Sceau de cire portant une somme en Sceaux (prix d'un chariot, trésor du HUD, coût d'une
+ * relance) : la cire dit la monnaie, le chiffre est gravé dedans. `short` : on ne peut pas payer.
+ */
+export function SealCoin({
+  value,
+  size = 34,
+  short,
+  label = 'Sceaux',
+  className,
+}: {
+  value: ReactNode
+  size?: number
+  short?: boolean
+  label?: string
+  className?: string
+}) {
+  return (
+    <span
+      className={cx(styles.sealCoin, short && styles.sealShort, className)}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}
+      role="img"
+      aria-label={`${value} ${label}`}
+    >
+      <svg aria-hidden="true" viewBox="0 0 100 100" className={styles.sealWax}>
+        <path d={WAX} className={styles.sealBlob} />
+        <circle cx="50" cy="50" r="31" className={styles.sealDisc} />
+        <path d="M22 30c4-7 11-12 19-14" className={styles.sealShine} />
+      </svg>
+      <span aria-hidden="true" className={styles.sealValue}>
+        {value}
+      </span>
+    </span>
   )
 }
 

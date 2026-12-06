@@ -120,18 +120,20 @@ export function BuildingBlock({
         </div>
       ))}
       {sprite && (
-        // biome-ignore lint/performance/noImgElement: vignette rendue côté client (data URL)
-        <img
-          src={sprite}
-          alt=""
+        // Le modèle dépasse de son emprise vers le haut (vue penchée) : l'image est calée sur le
+        // bas de l'emprise, et une rangée plus basse passe devant une rangée plus haute.
+        <div
           aria-hidden="true"
-          draggable={false}
-          className={[styles.model, state ?? ''].join(' ')}
+          className={[styles.modelSlot, state ?? ''].join(' ')}
           style={{
             gridColumn: `${minX + 1} / span ${spanX}`,
             gridRow: `${minY + 1} / span ${spanY}`,
+            zIndex: 3 + minY + spanY,
           }}
-        />
+        >
+          {/* biome-ignore lint/performance/noImgElement: vignette rendue côté client (data URL) */}
+          <img src={sprite} alt="" draggable={false} className={styles.model} />
+        </div>
       )}
     </>
   )

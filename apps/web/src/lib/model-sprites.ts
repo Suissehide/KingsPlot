@@ -28,6 +28,8 @@ export interface SpriteRequest {
 const CELL_PX = 128
 const WAGON_W = 256
 const WAGON_H = 208
+/** Inclinaison de la vue `board` : une unité de hauteur monte de LEAN case à l'écran. */
+const LEAN = 0.7
 
 const models = new Map<string, Promise<Object3D | null>>()
 const sprites = new Map<string, Promise<string | null>>()
@@ -102,19 +104,35 @@ function render(req: SpriteRequest, model: Object3D): Promise<string | null> {
     let camera: InstanceType<Three['OrthographicCamera']>
 
     if (req.view === 'board') {
-      // Le modèle remplit l'emprise de sa forme, puis tourne avec la pièce
+      // Vue de jeu « top-down » (projection cavalière) : l'emprise au sol reste exactement sur
+      // ses cases, la hauteur se reporte vers le haut de l'écran et montre la façade. On cisaille
+      // le modèle (z -= y × LEAN) puis on le regarde d'aplomb : la grille ne se déforme pas.
       const s = Math.min(req.cols / Math.max(size.x, 1e-6), req.rows / Math.max(size.z, 1e-6))
       pivot.scale.setScalar(s)
       const q = (((req.rotation ?? 0) % 4) + 4) % 4
       pivot.rotation.y = -q * (Math.PI / 2)
       const cols = q % 2 ? req.rows : req.cols
       const rows = q % 2 ? req.cols : req.rows
+      const lean = new THREE.Group()
+      lean.matrixAutoUpdate = false
+      lean.matrix.set(1, 0, 0, 0, 0, 1, 0, 0, 0, -LEAN, 1, 0, 0, 0, 0, 1)
+      lean.add(pivot)
+      // Dépassement au-dessus de l'emprise, en cases : la hauteur du modèle penchée
+      const rise = Math.ceil(size.y * s * LEAN * 8) / 8
       width = cols * CELL_PX
-      height = rows * CELL_PX
-      camera = new THREE.OrthographicCamera(-cols / 2, cols / 2, rows / 2, -rows / 2, 0.1, 100)
+      height = Math.round((rows + rise) * CELL_PX)
+      camera = new THREE.OrthographicCamera(
+        -cols / 2,
+        cols / 2,
+        rows / 2 + rise,
+        -rows / 2,
+        0.1,
+        100,
+      )
       camera.position.set(0, 50, 0)
       camera.up.set(0, 0, -1)
       camera.lookAt(0, 0, 0)
+      scene.add(lean)
     } else {
       // Trois quarts face, cadré dans 128×104
       const s = 1 / Math.max(size.x, size.y, size.z, 1e-6)
@@ -150,7 +168,7 @@ function render(req: SpriteRequest, model: Object3D): Promise<string | null> {
       camera.bottom = cy - half
     }
 
-    scene.add(pivot)
+    if (req.view !== 'board') scene.add(pivot)
     camera.updateProjectionMatrix()
     renderer.setSize(width, height, false)
     renderer.render(scene, camera)
@@ -164,7 +182,7 @@ function render(req: SpriteRequest, model: Object3D): Promise<string | null> {
 
 /** Vignette d'un modèle, ou `null` tant que le GLB manque. Résultat mis en cache. */
 export function modelSprite(req: SpriteRequest): Promise<string | null> {
-  const k = `${req.slug}|${req.view}|${req.cols}x${req.rows}|${req.rotation ?? 0}`
+  const k = `${req.slug}|${req.view}|lean${LEAN}|${req.cols}x${req.rows}|${req.rotation ?? 0}`
   let hit = sprites.get(k)
   if (!hit) {
     hit = loadModel(req.slug).then((m) => (m ? render(req, m) : null))

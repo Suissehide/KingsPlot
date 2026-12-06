@@ -90,7 +90,7 @@
   font-size: 26px;
   color: var(--kp-color-ui-text-on-map);
   text-shadow: var(--kp-shadow-on-map-text);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   transform: translateY(calc(var(--age) * -30px));
   opacity: calc(1 - var(--age) * 0.8);
 }

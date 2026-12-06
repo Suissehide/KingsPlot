@@ -13,6 +13,7 @@ import {
   RUN_RULES,
   type RunState,
   rerollCost,
+  roundIncome,
   sellValue,
 } from '@kingsplot/engine'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -28,9 +29,10 @@ import {
   RARITY_LABELS,
   relicDef,
 } from '@/game/catalog'
+import { CityStats } from '@/game/city-stats'
 import { type BoardPreview, boardIndex, RunBoard } from '@/game/run-board'
 import { ctxOf, useGame } from '@/state/store'
-import { HudCounter, PlateButton, RibbonButton, RoundButton } from '@/ui/components'
+import { HudCounter, PlateButton, RibbonButton, RoundButton, SealCoin } from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { cx, RelicNiche } from '@/ui/kit'
 import { WorldBackdrop } from '@/ui/world'
@@ -414,6 +416,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const preview = computePreview()
 
   const reroll = rerollCost(RUN_RULES, run.rerolls, run.relics)
+  const earned = roundIncome(run, ctx)
   const maxLives = RUN_RULES.lives + (meta.bonuses.lives ?? 0)
   // L'adversaire ne dépend que de la graine et de la manche : inutile de le régénérer à chaque action
   // biome-ignore lint/correctness/useExhaustiveDependencies: voir ci-dessus
@@ -479,7 +482,18 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           {elite && <span className={styles.elite}>Élite</span>}
         </span>
         <span className={styles.hudRight}>
-          <HudCounter symbol="c-seal" value={run.seals} label="Sceaux" />
+          <span
+            className={styles.treasury}
+            title={`Après le combat : +${earned.win} Sceaux en cas de victoire, +${earned.loss} sinon`}
+          >
+            <SealCoin value={run.seals} size={52} label="Sceaux en caisse" />
+            <span className={styles.treasuryText}>
+              <span className={styles.treasuryLabel}>Trésor</span>
+              <span className={styles.treasuryIncome}>
+                +{earned.loss} à +{earned.win} après le combat
+              </span>
+            </span>
+          </span>
           <RoundButton icon="pause" label="Pause" onClick={onPause} />
         </span>
       </header>
@@ -591,6 +605,10 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
             )}
           </p>
         </main>
+
+        <aside className={styles.right}>
+          <CityStats run={run} ctx={ctx} />
+        </aside>
       </div>
 
       <section className={styles.caravan} aria-label="Caravane">
@@ -608,6 +626,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               price={offer.price}
               sold={offer.sold}
               pinned={offer.pinned}
+              short={!offer.sold && offer.price > run.seals}
               held={held?.kind === 'offer' && held.index === i}
               pinLabel={
                 offer.pinned ? 'Retirer la réservation' : `Réserver (${RUN_RULES.pinCost} Sceau)`
@@ -624,7 +643,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           <MerchantWagon active={merchantActive}>
             {merchantActive && heldValue !== undefined && !pendingSell && (
               <span className={styles.dropChip}>
-                Vendre <SpriteSymbol id="c-seal" width={18} /> +{heldValue}
+                Vendre <SealCoin value={`+${heldValue}`} size={30} />
               </span>
             )}
             {pendingSell ? (

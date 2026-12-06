@@ -135,7 +135,7 @@
 /* Modèle 3D présent : la vignette prend la place du toit ; le bloc ne garde qu'un liseré
    de faction, le niveau, le sceau et les étiquettes, posés par-dessus */
 .block.modelled {
-  z-index: 4;
+  z-index: 20;
   background: transparent;
   border-color: color-mix(in srgb, var(--faction) 70%, transparent);
   box-shadow: none;
@@ -145,16 +145,21 @@
   display: none;
 }
 
-.model {
+.modelSlot {
   position: relative;
-  z-index: 3;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(2px 4px 0 rgb(30 18 8 / 0.35));
   transition:
     filter 120ms,
     transform 120ms,
     opacity 120ms;
+}
+
+.model {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(2px 4px 0 rgb(30 18 8 / 0.35));
 }

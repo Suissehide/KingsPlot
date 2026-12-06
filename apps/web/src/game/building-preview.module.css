@@ -151,7 +151,7 @@
   font-weight: var(--kp-font-display-weight);
   font-size: 16px;
   line-height: 1.1;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
 
@@ -178,7 +178,7 @@
 }
 
 .resource strong {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .resource small {
