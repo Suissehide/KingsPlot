@@ -58,12 +58,12 @@ Suivi dans `design/KingsPlot-Reference.xlsx`, onglet **Assets visuels** ; les é
 | 401–414 | Modèles 3D des 14 évolutions | `face3d` | `models/<slug>.glb` |
 | 501–514 | Icônes colorées : 5 compteurs, 4 ressources, 5 bannières de faction | `icon` | `icons/ui/<id>.png` (512², détourées) |
 | 601–612 | Modèles 3D de la caravane (4 chariots par rareté, chariot du marchand, bœuf) et de la carte (arbres, buisson, rochers, roseaux) | `face3d` (gabarit « prop ») | `models/props/<slug>.glb` |
-| 701–704 | Textures de sol raccordables : herbe, route, eau, sous-bois | `sol` | `textures/<slug>.webp` |
+| 701–704 | Textures de sol raccordables : herbe, route, eau, sous-bois | `sol` | `textures/<slug>-<n>.webp` (1024², 2 ou 3 variantes) |
 
 - Les **54 icônes d'action au trait** (`uiIcons` de `design/ui/asset-slots.json`) restent en **SVG** dessinés à la main : elles prennent `currentColor` et changent de couleur selon l'état ; une image générée ne le permet pas.
+- **Textures de sol** : générées en vue de dessus réaliste (style des terrains d'Age of Empires II), puis rendues raccordables par `make_tiles.py` (fondu enchaîné des bords opposés, couleur moyenne égalisée entre variantes). Le prompt ne doit contenir ni « seamless », ni « tileable », ni « game » : ces mots font dessiner une mosaïque de dalles et un style dessin animé.
+- **Pose des textures côté client** : chaque variante ne se raccorde qu'avec elle-même et sans rotation. Il faut donc la plaquer en coordonnées monde (UV = position / 3 à 4 cases, `RepeatWrapping`), sans la pivoter ni la recommencer à chaque case. Pour casser la répétition, mélanger deux variantes avec un masque de bruit basse fréquence et semer des décors (601–612). Poser une variante au hasard par case ferait apparaître les jointures.
 - Les icônes colorées, chariots, décors 3D et textures demandent une adaptation du client (aujourd'hui SVG et aplats dans `caravan.tsx`, `world.tsx`, `terrain.module.css`) : décision de design à prendre côté implémentation.
 
 ## À faire
-- Sols de parcelles : les textures actuelles sont jugées laides ; piste de sols stylisés procéduraux.
-- Régénérer tous les bâtiments en `face3d` + TRELLIS.2.
-- Les évolutions (14) n'ont pas encore de sujet 3D.
+- Le suivi détaillé (images à choisir, modèles à générer) est dans le tableur, onglets Bâtiments, Aménagements, Évolutions et Assets visuels.
