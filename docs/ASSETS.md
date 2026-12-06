@@ -58,7 +58,8 @@ Suivi dans `design/KingsPlot-Reference.xlsx`, onglet **Assets visuels** ; les é
 | 401–414 | Modèles 3D des 14 évolutions | `face3d` | `models/<slug>.glb` |
 | 501–514 | Icônes colorées : 5 compteurs, 4 ressources, 5 bannières de faction | `icon` | `icons/ui/<id>.png` (512², détourées) |
 | 601–612 | Modèles 3D de la caravane (4 chariots par rareté, chariot du marchand, bœuf) et de la carte (arbres, buisson, rochers, roseaux) | `face3d` (gabarit « prop ») | `models/props/<slug>.glb` |
-| 701–704 | Textures de sol raccordables : herbe, route, eau, sous-bois | `sol` | `textures/<slug>-<n>.webp` (1024², 2 ou 3 variantes) |
+| 701–704 | Textures de la carte du monde : herbe, route, eau, sous-bois | `sol` | `textures/<slug>-<n>.webp` (1024², 2 ou 3 variantes) |
+| 705–720 | Sols de parcelle (un par terrain ; colonne Texture de l’onglet Terrains, qui reprend aussi grass, dirt-road et forest-floor) | `sol` | `textures/<slug>-<n>.webp` (1024², 2 ou 3 variantes) |
 
 - Les **54 icônes d'action au trait** (`uiIcons` de `design/ui/asset-slots.json`) restent en **SVG** dessinés à la main : elles prennent `currentColor` et changent de couleur selon l'état ; une image générée ne le permet pas.
 - **Textures de sol** : générées en vue de dessus réaliste (style des terrains d'Age of Empires II), puis rendues raccordables par `make_tiles.py` (fondu enchaîné des bords opposés, couleur moyenne égalisée entre variantes). Le prompt ne doit contenir ni « seamless », ni « tileable », ni « game » : ces mots font dessiner une mosaïque de dalles et un style dessin animé.
