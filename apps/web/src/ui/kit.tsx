@@ -27,7 +27,7 @@ export function ScreenBar({
   return (
     <header className={styles.bar}>
       <Link href={back} className={styles.back}>
-        <Icon name="back" size={16} />
+        <Icon name="back" size={18} className={styles.backIcon} />
         {backLabel}
       </Link>
       {title && <h1 className={styles.barTitle}>{title}</h1>}
@@ -39,7 +39,7 @@ export function ScreenBar({
 export function RenownCounter({ value }: { value: number }) {
   return (
     <span className={styles.renown}>
-      <SpriteSymbol id="c-renown" width={24} label="Renommée" />
+      <SpriteSymbol id="c-renown" width={34} label="Renommée" />
       <span>{value.toLocaleString('fr-FR')}</span>
     </span>
   )

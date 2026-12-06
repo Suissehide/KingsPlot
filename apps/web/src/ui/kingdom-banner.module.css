@@ -107,8 +107,8 @@
 .name {
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
-  font-size: 29px;
-  letter-spacing: 2px;
+  font-size: 27px;
+  letter-spacing: 1px;
   fill: var(--name);
 }
 

@@ -34,7 +34,7 @@ Voir `tokens.json` pour les valeurs. Familles :
 - `color.action` : rubans et plaques. `primary` (Combattre, Lancer), `buy` (Acheter, valider), `reroll` (Nouvelle caravane), `neutral`, `danger`, `disabled`.
 - `color.feedback` : dépôt valide ou impossible, bonus actif, alerte, valeur modifiée.
 - `color.resource`, `color.currency`, `color.rarity`, `color.faction`, `color.stat`, `color.trigger`, `color.status`.
-- `font` : Spectral SC (titres, boutons, noms, chiffres ; graisse 700, petites capitales légèrement espacées) et Spectral (texte). Chiffres alignés (`lining-nums`) partout, tabulaires où une valeur change : `font-variant-numeric: lining-nums tabular-nums`, car les deux polices ont des chiffres elzéviriens par défaut.
+- `font` : Cinzel (titres, boutons, noms, chiffres ; graisse 700, capitales lapidaires légèrement espacées) et Spectral (texte). Chiffres alignés (`lining-nums`) partout, tabulaires où une valeur change : `font-variant-numeric: lining-nums tabular-nums` (Spectral a des chiffres elzéviriens par défaut).
 - `board` : tailles de case par écran et inclinaison du champ de bataille.
 
 Texte posé sur la carte : crème `color.ui.textOnMap` avec le liseré `shadow.onMapText`. Texte sur parchemin : encre `color.ui.ink`, sans liseré.

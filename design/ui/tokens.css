@@ -92,7 +92,7 @@
   --kp-color-status-stun: #c7a0ec;
   --kp-color-hp-fill: #d9452f;
   --kp-color-hp-track: #1a0805;
-  --kp-font-display: 'Spectral SC', Georgia, serif;
+  --kp-font-display: 'Cinzel', Georgia, serif;
   --kp-font-body: 'Spectral', Georgia, serif;
   --kp-font-display-weight: 700;
   --kp-font-display-tracking: 0.04em;
@@ -129,5 +129,5 @@
   --kp-board-cell-mobile-combat-self: 38;
   --kp-board-cell-mobile-combat-opponent: 34;
   --kp-board-combat-tilt-deg: 14;
-  --kp-touch-target-min: 44;
+  --kp-touch-target-min: 44px;
 }

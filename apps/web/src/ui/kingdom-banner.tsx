@@ -1,7 +1,15 @@
 'use client'
 
 import type { PlayableFaction } from '@kingsplot/engine'
-import { type ComponentProps, type CSSProperties, type ReactNode, useEffect, useState } from 'react'
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { factionEmblemUrl } from '@/lib/assets'
 import styles from './kingdom-banner.module.css'
 import { cx } from './kit'
@@ -60,6 +68,36 @@ function useEmblem(faction: PlayableFaction): string | null {
   return src
 }
 
+/** Largeur utile du nom dans le repère de la bannière (entre les liserés brodés). */
+const NAME_MAX = 140
+
+/**
+ * Resserre le nom s'il dépasse la largeur utile, une fois la police chargée : un nom long
+ * (« Nécropole ») reste ainsi dans le tissu quelle que soit la police d'affichage.
+ */
+function useFittedName(name: string) {
+  const ref = useRef<SVGTextElement>(null)
+  useLayoutEffect(() => {
+    let alive = true
+    const fit = () => {
+      const el = ref.current
+      if (!alive || !el || !name) return
+      el.removeAttribute('textLength')
+      el.removeAttribute('lengthAdjust')
+      if (el.getComputedTextLength() > NAME_MAX) {
+        el.setAttribute('textLength', String(NAME_MAX))
+        el.setAttribute('lengthAdjust', 'spacingAndGlyphs')
+      }
+    }
+    fit()
+    void document.fonts?.ready.then(fit)
+    return () => {
+      alive = false
+    }
+  }, [name])
+  return ref
+}
+
 /**
  * Bannière suspendue d'un royaume (écran Choix du royaume), dessinée en SVG 220 × 590 dans un
  * bouton radio. Le nom accessible vient du bouton : le SVG est décoratif.
@@ -80,6 +118,7 @@ export function KingdomBanner({
   const locked = state === 'locked' || state === 'locked-selected'
   const selected = state === 'selected' || state === 'locked-selected'
   const emblem = useEmblem(faction)
+  const nameRef = useFittedName(name)
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: bannière dessinée, radio ARIA voulu par la spécification
@@ -158,7 +197,7 @@ export function KingdomBanner({
             <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
           </g>
         )}
-        <text x="110" y="318" textAnchor="middle" className={styles.name}>
+        <text ref={nameRef} x="110" y="318" textAnchor="middle" className={styles.name}>
           {name}
         </text>
         <path d="M60 336H98M122 336H160" className={styles.goldStroke} strokeWidth="1.5" />
