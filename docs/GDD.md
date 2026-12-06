@@ -119,6 +119,7 @@ Règle de conception (G-15) : chaque bâtiment fait quelque chose seul (attaque,
 | Reliques | 33 (R01–R33) | Bonus permanents pour la run (boutique, élite, boss, événement) |
 | Modificateurs | 17 (M01–M17) | Variantes aléatoires d'un bâtiment en boutique (Fiery, Swift…) |
 | Évolutions | 14 (E01–E14) | Deux bâtiments adjacents fusionnent en un bâtiment plus fort |
+| Événements | 19 (V01–V19) | Situations aléatoires entre deux combats, 2 ou 3 choix (dont 4 propres à une faction) |
 
 ### Identité des factions
 - **Couronne** : bonus par bâtiment Couronne, économie d'Or, Moral, armée régulière.
@@ -131,6 +132,7 @@ Règle de conception (G-15) : chaque bâtiment fait quelque chose seul (attaque,
 - **Évolutions** : une recette de deux bâtiments adjacents différents se combine en un bâtiment évolué. Les recettes sont cachées jusqu'à leur découverte (la relique Architect's Blueprint les révèle).
 - **Reliques** : gagnées tous les ~3 combats, contre des élites ou des boss, ou achetées.
 - **Modificateurs** : un bâtiment en boutique a une chance de porter un modificateur.
+- **Événements aléatoires** (G-18) : au début de la boutique d'une manche non élite, à partir de la manche 2, 35 % de chance qu'un événement survienne (jamais deux manches de suite, environ 3 par run). Une courte situation propose 2 ou 3 choix, dont toujours un choix sûr : dépenser des Sceaux contre un bâtiment ou une parcelle, risquer une vie contre une relique, un bonus ou un malus pour le prochain combat… Certains événements sont propres à une faction. Les 19 événements, leurs effets codés et leur valeur estimée sont dans l'onglet Événements du tableur ; le vocabulaire des effets est dans la Légende. Pas de carte ni de carrefour : la run reste une suite de combats.
 
 ## 5. Méta-progression
 - **Renommée** : gagnée en fin de run selon le nombre de victoires.
