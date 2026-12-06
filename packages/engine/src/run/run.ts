@@ -444,16 +444,19 @@ export function roundIncome(state: RunState, ctx: RunContext): { win: number; lo
   }
 }
 
-/** Joue le combat de la manche et applique son issue (vies, victoires, Sceaux, récompenses). */
+/**
+ * Joue le combat de la manche et applique son issue (vies, victoires, Sceaux, récompenses).
+ * `opponent` remplace l'adversaire généré (simulateurs d'équilibrage, ghosts).
+ */
 export function fight(
   state: RunState,
   ctx: RunContext,
   defs: DefLookup,
   combatRules?: Partial<CombatRules>,
+  opponent: Opponent = opponentFor(state, ctx),
 ): FightResult {
   if (state.phase !== 'shop') throw new Error('Pas de combat hors de la boutique')
   const rules = rulesOf(ctx)
-  const opponent = opponentFor(state, ctx)
   const player = playerKingdom(state, ctx)
   const combat = simulateCombat({
     seed: deriveSeed(state.seed, 'combat', state.round),

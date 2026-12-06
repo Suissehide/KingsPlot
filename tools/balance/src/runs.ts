@@ -1,16 +1,17 @@
 /**
- * Simulation de runs complètes par un joueur automatique, pour comparer des réglages de départ.
+ * Simulation de runs complètes par un joueur automatique, pour comparer des réglages de départ
+ * et des générateurs d'adversaires.
  *
- *   pnpm --filter @kingsplot/balance runs [--runs 100]
+ *   pnpm --filter @kingsplot/balance runs -- --exp starts [--opp generated] [--runs 60]
+ *   pnpm --filter @kingsplot/balance runs -- --exp opponents [--runs 60]
  *
  * Le joueur automatique achète ce qu'il peut payer en préférant la rareté, les doublons à
  * fusionner, la faction et les producteurs des ressources qui lui manquent ; il place chaque
  * bâtiment au contact des autres, achète une parcelle quand il manque de place et relance la
- * caravane deux fois au plus par manche. Les adversaires sont ceux du jeu (mêmes graines pour
- * tous les réglages), le contenu est entièrement débloqué.
+ * caravane deux fois au plus par manche. Le contenu est entièrement débloqué.
  *
- * Mesures : victoires par run, runs gagnées (10 victoires), défaites des 3 premières manches et
- * part des déclenchements sautés faute de ressources (« famine »).
+ * Mesures : victoires par run, runs gagnées (10 victoires), défaites des 3 premières manches,
+ * part des déclenchements sautés faute de ressources (« famine ») et défaites par manche.
  */
 import { buildings, plots, relics } from '@kingsplot/data'
 import {
@@ -26,7 +27,11 @@ import {
   deriveSeed,
   fight,
   footprint,
+  generateOpponent,
+  type Opponent,
+  opponentBudget,
   PLAYABLE_FACTIONS,
+  type Placement,
   type PlayableFaction,
   pickByRarity,
   plotCells,
@@ -41,54 +46,34 @@ import {
   rerollCost,
 } from '@kingsplot/engine'
 
-const arg = (name: string, def: number) => {
+const argNum = (name: string, def: number) => {
   const i = process.argv.indexOf(`--${name}`)
   return i > 0 ? Number(process.argv[i + 1]) : def
 }
-const RUNS = arg('runs', 100)
+const argStr = (name: string, def: string) => {
+  const i = process.argv.indexOf(`--${name}`)
+  return i > 0 ? (process.argv[i + 1] ?? def) : def
+}
+const RUNS = argNum('runs', 60)
+
+type OpponentMode = 'generated' | 'paidPlots' | 'paidPlotsEco' | 'ghosts'
+const OPPONENT_LABELS: Record<OpponentMode, string> = {
+  generated: 'Générateur actuel',
+  paidPlots: 'Générateur qui paie ses parcelles',
+  paidPlotsEco: 'Parcelles payées + règles d’économie',
+  ghosts: 'Royaumes « prêts » (ghosts de runs)',
+}
 
 interface Config {
   name: string
-  /** Forme de la parcelle de départ (Village Square), 3x2 par défaut. */
-  startShape?: '3x2' | '3x3'
-  /** Bâtiments posés gratuitement sur la parcelle de départ. */
+  /** Parcelles offertes en plus de la Village Square (3×2). */
+  extraPlots?: string[]
+  /** Bâtiments posés gratuitement au départ. */
   starters?: string[]
   /** Chaque caravane contient au moins un producteur. */
   guaranteeProducer?: boolean
-  /** Bâtiments offerts selon la faction (remplace `starters`). */
-  startersByFaction?: Record<PlayableFaction, string[]>
+  opponents: OpponentMode
 }
-
-/** Ferme + producteur de la ressource principale de la faction. */
-const FACTION_STARTERS: Record<PlayableFaction, string[]> = {
-  crown: ['B01', 'B05'],
-  dwarves: ['B01', 'B86'],
-  elves: ['B01', 'B71'],
-  necropolis: ['B01', 'B90'],
-}
-
-const CONFIGS: Config[] = [
-  { name: 'Actuel (6 cases)' },
-  { name: '9 cases de départ', startShape: '3x3' },
-  { name: 'Ferme + Lumber Camp offerts', starters: ['B01', 'B71'] },
-  { name: 'Un producteur par caravane', guaranteeProducer: true },
-  { name: '9 cases + un producteur', startShape: '3x3', guaranteeProducer: true },
-  {
-    name: '9 cases + Ferme et Lumber Camp',
-    startShape: '3x3',
-    starters: ['B01', 'B71'],
-  },
-  { name: 'Ferme + producteur de faction', startersByFaction: FACTION_STARTERS },
-  {
-    name: '9 cases + Ferme et producteur de faction',
-    startShape: '3x3',
-    startersByFaction: FACTION_STARTERS,
-  },
-]
-const onlyConfig = (() => {
-  const i = process.argv.indexOf('--config')
-  return i > 0 ? Number(process.argv[i + 1]) : null
-})()
 
 const byId = new Map(buildings.map((b) => [b.id, b]))
 const def = (id: string) => {
@@ -102,48 +87,11 @@ const meta = {
   levels: {},
   bonuses: {},
 }
+const catalog = { buildings, plots, relics } as unknown as RunCatalog
+const ctx: RunContext = { catalog, meta, rules: RUN_RULES }
 const RARITY_VALUE = { common: 1, rare: 1.4, epic: 1.8, legendary: 2.2 } as const
 const BASE_REGEN = { food: 0.5, gold: 0, wood: 0, stone: 0 } as const
 type Res = keyof typeof BASE_REGEN
-
-function contextFor(config: Config): RunContext {
-  const catalog = {
-    buildings,
-    plots: plots.map((p) =>
-      p.id === 'P00' && config.startShape ? { ...p, shape: config.startShape } : p,
-    ),
-    relics,
-  } as unknown as RunCatalog
-  return { catalog, meta, rules: RUN_RULES }
-}
-
-/** Bilan par seconde : production (avec régénération de base) moins consommation des Actifs. */
-function balance(state: RunState): Record<Res, number> {
-  const out: Record<Res, number> = { ...BASE_REGEN }
-  for (const b of state.buildings) {
-    const d = def(b.buildingId)
-    for (const p of d.production) out[p.resource as Res] += p.perSecond
-    if (d.trigger === 'active' && d.cooldown) {
-      for (const c of d.costs) out[c.resource as Res] -= c.amount / d.cooldown
-    }
-  }
-  return out
-}
-
-function offerScore(state: RunState, id: string): number {
-  const d = def(id)
-  let s = RARITY_VALUE[d.rarity as keyof typeof RARITY_VALUE] * 10
-  if (d.faction !== 'neutral') s += 2
-  const owned = [...state.buildings, ...state.reserve].some((b) => b.buildingId === id)
-  if (owned) s += 6
-  const bal = balance(state)
-  for (const p of d.production) if (bal[p.resource as Res] < 0.1) s += 8
-  if (d.trigger === 'active' && d.cooldown) {
-    for (const c of d.costs) if (bal[c.resource as Res] - c.amount / d.cooldown < -0.2) s -= 6
-  }
-  return s
-}
-
 const key = (c: Cell) => `${c.x},${c.y}`
 const neighbours = (c: Cell) => [
   { x: c.x + 1, y: c.y },
@@ -152,11 +100,35 @@ const neighbours = (c: Cell) => [
   { x: c.x, y: c.y - 1 },
 ]
 
-function bestSpot(
-  state: RunState,
-  ctx: RunContext,
-  id: string,
-): { origin: Cell; rotation: Rotation } | null {
+/** Bilan par seconde : production (avec régénération de base) moins consommation des Actifs. */
+function balance(ids: readonly string[]): Record<Res, number> {
+  const out: Record<Res, number> = { ...BASE_REGEN }
+  for (const id of ids) {
+    const d = def(id)
+    for (const p of d.production) out[p.resource as Res] += p.perSecond
+    if (d.trigger === 'active' && d.cooldown) {
+      for (const c of d.costs) out[c.resource as Res] -= c.amount / d.cooldown
+    }
+  }
+  return out
+}
+
+// ── Joueur automatique ──────────────────────────────────────────────────────────────────────
+
+function offerScore(state: RunState, id: string): number {
+  const d = def(id)
+  let s = RARITY_VALUE[d.rarity as keyof typeof RARITY_VALUE] * 10
+  if (d.faction !== 'neutral') s += 2
+  if ([...state.buildings, ...state.reserve].some((b) => b.buildingId === id)) s += 6
+  const bal = balance(state.buildings.map((b) => b.buildingId))
+  for (const p of d.production) if (bal[p.resource as Res] < 0.1) s += 8
+  if (d.trigger === 'active' && d.cooldown) {
+    for (const c of d.costs) if (bal[c.resource as Res] - c.amount / d.cooldown < -0.2) s -= 6
+  }
+  return s
+}
+
+function bestSpot(state: RunState, id: string): { origin: Cell; rotation: Rotation } | null {
   const used = new Set(state.buildings.flatMap((b) => buildingCells(ctx, b)).map(key))
   let best: { origin: Cell; rotation: Rotation } | null = null
   let bestScore = -1
@@ -180,13 +152,9 @@ function bestSpot(
   return best
 }
 
-function plotSpot(
-  state: RunState,
-  ctx: RunContext,
-  plotId: string,
-): { origin: Cell; rotation: Rotation } | null {
+function plotSpot(state: RunState, plotId: string): { origin: Cell; rotation: Rotation } | null {
   const cells = plotCells(state, ctx)
-  const shape = ctx.catalog.plots.find((p) => p.id === plotId)?.shape
+  const shape = catalog.plots.find((p) => p.id === plotId)?.shape
   if (!shape) return null
   for (let y = 0; y < BOARD_HEIGHT; y++) {
     for (let x = 0; x < BOARD_WIDTH; x++) {
@@ -204,17 +172,15 @@ function plotSpot(
 }
 
 /** Remplace une offre par un producteur si la caravane n'en contient aucun. */
-function guarantee(state: RunState, ctx: RunContext): RunState {
-  const isProducer = (id: string) => def(id).production.length > 0
+function guarantee(state: RunState): RunState {
   const offers = state.shop
-  if (offers.some((o) => o.kind === 'building' && !o.sold && isProducer(o.id))) return state
+  if (offers.some((o) => o.kind === 'building' && !o.sold && def(o.id).production.length > 0)) {
+    return state
+  }
   const index = offers.findIndex((o) => o.kind === 'building' && !o.sold && !o.pinned)
   if (index < 0) return state
-  const pool = ctx.catalog.buildings.filter(
-    (b) =>
-      (b.faction === 'neutral' || b.faction === state.faction) &&
-      b.production.length > 0 &&
-      b.trigger === 'production',
+  const pool = catalog.buildings.filter(
+    (b) => (b.faction === 'neutral' || b.faction === state.faction) && b.trigger === 'production',
   )
   const rng = new Rng(deriveSeed(state.seed, state.round, 'guarantee', state.shopRolls))
   const weights = rarityWeights(RUN_RULES, {
@@ -232,8 +198,8 @@ function guarantee(state: RunState, ctx: RunContext): RunState {
   return { ...state, shop }
 }
 
-function shopPhase(state: RunState, ctx: RunContext, config: Config): RunState {
-  const fix = (s: RunState) => (config.guaranteeProducer ? guarantee(s, ctx) : s)
+function shopPhase(state: RunState, config: Config): RunState {
+  const fix = (s: RunState) => (config.guaranteeProducer ? guarantee(s) : s)
   let s = fix(state)
   let rerolls = 0
   const skipped = new Set<number>()
@@ -246,7 +212,6 @@ function shopPhase(state: RunState, ctx: RunContext, config: Config): RunState {
       .sort((a, b) => offerScore(s, b.o.id) - offerScore(s, a.o.id))
     let bought = false
     for (const { o, i } of options) {
-      // Fusion d'abord.
       const twin = [...s.buildings, ...s.reserve].find(
         (b) => b.buildingId === o.id && b.level < RUN_RULES.maxLevel,
       )
@@ -258,19 +223,18 @@ function shopPhase(state: RunState, ctx: RunContext, config: Config): RunState {
           break
         }
       }
-      let spot = bestSpot(s, ctx, o.id)
+      let spot = bestSpot(s, o.id)
       if (!spot) {
-        // Plus de place : une parcelle si on peut payer les deux.
         const plotIndex = s.shop.findIndex(
           (p) => p.kind === 'plot' && !p.sold && p.price + o.price <= s.seals,
         )
         const plot = plotIndex >= 0 ? s.shop[plotIndex] : undefined
-        const where = plot ? plotSpot(s, ctx, plot.id) : null
+        const where = plot ? plotSpot(s, plot.id) : null
         if (plot && where) {
           const r = buy(s, ctx, plotIndex, { to: 'board', ...where })
           if (r.ok) {
             s = r.state
-            spot = bestSpot(s, ctx, o.id)
+            spot = bestSpot(s, o.id)
           }
         }
       }
@@ -300,6 +264,192 @@ function shopPhase(state: RunState, ctx: RunContext, config: Config): RunState {
   return s
 }
 
+function startState(seed: number, faction: PlayableFaction, config: Config): RunState {
+  let s = createRun({ seed, faction }, ctx)
+  for (const [n, plotId] of (config.extraPlots ?? []).entries()) {
+    const where = plotSpot(s, plotId)
+    if (where) s = { ...s, plots: [...s.plots, { uid: `P-free-${n}`, plotId, ...where }] }
+  }
+  let uid = s.nextUid
+  for (const id of config.starters ?? []) {
+    const spot = bestSpot(s, id)
+    if (spot) {
+      s = {
+        ...s,
+        buildings: [...s.buildings, { uid: `S-${uid++}`, buildingId: id, level: 1, ...spot }],
+      }
+    }
+  }
+  return { ...s, nextUid: uid }
+}
+
+// ── Adversaires ─────────────────────────────────────────────────────────────────────────────
+
+const NAMES = ['Val-Doré', 'Hautepierre', 'Brumecombe', 'Fontclaire', 'Clairbois', 'Pierrefeu']
+const START_AREA = { x: 3, y: 2, w: 3, h: 2 }
+/** Prix d'une extension 2×2, comme une parcelle commune. */
+const EXPANSION_COST = 2
+
+/**
+ * Variante de `generateOpponent` soumise aux mêmes contraintes que le joueur : départ sur 3×2,
+ * extension 2×2 payée en Sceaux quand la place manque. Avec `eco`, le générateur remplace
+ * souvent un bâtiment qu'il ne pourrait pas alimenter par un producteur de la ressource.
+ */
+function generateConstrained(seed: number, round: number, elite: boolean, eco: boolean): Opponent {
+  const rng = new Rng(deriveSeed(seed, 'opponent-v2', round))
+  const faction = PLAYABLE_FACTIONS[rng.int(0, PLAYABLE_FACTIONS.length - 1)] ?? 'crown'
+  const name = NAMES[rng.int(0, NAMES.length - 1)] ?? 'Val-Doré'
+  const pool = catalog.buildings.filter((b) => b.faction === 'neutral' || b.faction === faction)
+  const weights = rarityWeights(RUN_RULES, { round, lucky: elite, earlyLegendaries: false })
+  const allowed = new Set<string>()
+  for (let y = 0; y < START_AREA.h; y++) {
+    for (let x = 0; x < START_AREA.w; x++)
+      allowed.add(key({ x: START_AREA.x + x, y: START_AREA.y + y }))
+  }
+  let budget = opponentBudget(RUN_RULES, round, elite)
+  const placements: Placement[] = []
+  let uid = 0
+  const taken = () =>
+    new Set(
+      placements.flatMap((p) => footprint(def(p.buildingId).shape, p.origin, p.rotation)).map(key),
+    )
+  const spotFor = (id: string) => {
+    const used = taken()
+    const spots: { origin: Cell; rotation: Rotation }[] = []
+    for (const c of allowed) {
+      const [x = 0, y = 0] = c.split(',').map(Number)
+      for (const rotation of [0, 1, 2, 3] as Rotation[]) {
+        const cells = footprint(def(id).shape, { x, y }, rotation)
+        if (cells.every((k) => allowed.has(key(k)) && !used.has(key(k))))
+          spots.push({ origin: { x, y }, rotation })
+      }
+    }
+    return spots.length ? spots[rng.int(0, spots.length - 1)] : undefined
+  }
+  const expand = () => {
+    const options: Cell[] = []
+    for (let y = 0; y < BOARD_HEIGHT - 1; y++) {
+      for (let x = 0; x < BOARD_WIDTH - 1; x++) {
+        const block = [
+          { x, y },
+          { x: x + 1, y },
+          { x, y: y + 1 },
+          { x: x + 1, y: y + 1 },
+        ]
+        const fresh = block.filter((c) => !allowed.has(key(c)))
+        const touches = block.flatMap(neighbours).some((n) => allowed.has(key(n)))
+        if (fresh.length === 4 && touches) options.push({ x, y })
+      }
+    }
+    const o = options.length ? options[rng.int(0, options.length - 1)] : undefined
+    if (!o) return false
+    for (const c of [
+      o,
+      { x: o.x + 1, y: o.y },
+      { x: o.x, y: o.y + 1 },
+      { x: o.x + 1, y: o.y + 1 },
+    ]) {
+      allowed.add(key(c))
+    }
+    return true
+  }
+  for (let tries = 0; tries < 80 && budget > 0; tries++) {
+    let b = pickByRarity(rng, pool, weights)
+    if (!b) continue
+    if (eco && b.trigger === 'active' && b.cooldown) {
+      const bal = balance(placements.map((p) => p.buildingId))
+      const short = b.costs.find(
+        (c) => bal[c.resource as Res] - c.amount / (b?.cooldown ?? 1) < -0.3,
+      )
+      if (short && rng.chance(0.7)) {
+        const producers = pool.filter((p) =>
+          p.production.some((r) => r.resource === short.resource),
+        )
+        b = pickByRarity(rng, producers, weights) ?? b
+      }
+    }
+    if (b.price > budget) continue
+    const twin = placements.find(
+      (p) => p.buildingId === b?.id && (p.level ?? 1) < RUN_RULES.maxLevel,
+    )
+    if (twin) {
+      twin.level = (twin.level ?? 1) + 1
+      budget -= b.price
+      continue
+    }
+    let spot = spotFor(b.id)
+    if (!spot && budget >= b.price + EXPANSION_COST && expand()) {
+      budget -= EXPANSION_COST
+      spot = spotFor(b.id)
+    }
+    if (!spot) continue
+    placements.push({ uid: `B-${++uid}`, buildingId: b.id, level: 1, ...spot })
+    budget -= b.price
+  }
+  return { name, faction, elite, placements }
+}
+
+/** Royaumes enregistrés après la boutique, par manche, dans des runs du joueur automatique. */
+let ghosts = new Map<number, Opponent[]>()
+/** Les ghosts sont joués avec les mêmes règles de départ que le joueur, contre le générateur actuel. */
+function buildGhosts(runs: number, base: Config): void {
+  ghosts = new Map()
+  const config: Config = { ...base, opponents: 'generated' }
+  for (const faction of PLAYABLE_FACTIONS) {
+    for (let i = 0; i < runs; i++) {
+      let s = startState(50_000 + i, faction, config)
+      while (s.phase !== 'over') {
+        if (s.phase === 'reward') {
+          const r = chooseRelic(s, ctx, s.relicChoices[0] ?? null)
+          if (!r.ok) break
+          s = r.state
+          continue
+        }
+        s = shopPhase(s, config)
+        const list = ghosts.get(s.round) ?? []
+        list.push({
+          name: 'Ghost',
+          faction,
+          elite: false,
+          placements: s.buildings.map((b) => ({
+            uid: b.uid,
+            buildingId: b.buildingId,
+            origin: b.origin,
+            rotation: b.rotation,
+            level: b.level,
+          })),
+        })
+        ghosts.set(s.round, list)
+        s = fight(s, ctx, def).state
+      }
+    }
+  }
+}
+
+function opponentOf(state: RunState, mode: OpponentMode): Opponent {
+  const elite = state.round % RUN_RULES.eliteEvery === 0
+  switch (mode) {
+    case 'generated':
+      return generateOpponent(catalog, RUN_RULES, state.seed, state.round, elite)
+    case 'paidPlots':
+      return generateConstrained(state.seed, state.round, elite, false)
+    case 'paidPlotsEco':
+      return generateConstrained(state.seed, state.round, elite, true)
+    case 'ghosts': {
+      // Élite : un royaume de la manche suivante.
+      let round = state.round + (elite ? 1 : 0)
+      while (round > 1 && !ghosts.get(round)?.length) round--
+      const pool = ghosts.get(round) ?? []
+      const rng = new Rng(deriveSeed(state.seed, 'ghost', state.round))
+      const g = pool[rng.int(0, pool.length - 1)]
+      if (!g) return generateOpponent(catalog, RUN_RULES, state.seed, state.round, elite)
+      return { ...g, elite }
+    }
+  }
+}
+
+// ── Mesures ─────────────────────────────────────────────────────────────────────────────────
+
 interface Stats {
   wins: number
   victories: number
@@ -308,25 +458,21 @@ interface Stats {
   starved: number
   rounds: number
   runs: number
-  boughtProducers: number
+  byRound: { lost: number; played: number }[]
 }
+const emptyStats = (): Stats => ({
+  wins: 0,
+  victories: 0,
+  earlyLosses: 0,
+  triggers: 0,
+  starved: 0,
+  rounds: 0,
+  runs: 0,
+  byRound: Array.from({ length: 16 }, () => ({ lost: 0, played: 0 })),
+})
 
-function playRun(seed: number, faction: PlayableFaction, config: Config, stats: Stats): void {
-  const ctx = contextFor(config)
-  let s = createRun({ seed, faction }, ctx)
-  const starters = config.startersByFaction?.[faction] ?? config.starters
-  if (starters) {
-    let uid = s.nextUid
-    for (const id of starters) {
-      const spot = bestSpot(s, ctx, id)
-      if (!spot) continue
-      s = {
-        ...s,
-        buildings: [...s.buildings, { uid: `S-${uid++}`, buildingId: id, level: 1, ...spot }],
-      }
-    }
-    s = { ...s, nextUid: uid }
-  }
+function playRun(seed: number, faction: PlayableFaction, config: Config, st: Stats): void {
+  let s = startState(seed, faction, config)
   while (s.phase !== 'over') {
     if (s.phase === 'reward') {
       const r = chooseRelic(s, ctx, s.relicChoices[0] ?? null)
@@ -334,89 +480,87 @@ function playRun(seed: number, faction: PlayableFaction, config: Config, stats: 
       s = r.state
       continue
     }
-    s = shopPhase(s, ctx, config)
+    s = shopPhase(s, config)
     const round = s.round
-    const result = fight(s, ctx, def)
+    const result = fight(s, ctx, def, undefined, opponentOf(s, config.opponents))
     for (const e of result.combat.events) {
-      if (e.type === 'trigger' && e.side === 'A') stats.triggers++
+      if (e.type === 'trigger' && e.side === 'A') st.triggers++
       if (e.type === 'skipped' && e.side === 'A') {
-        stats.triggers++
-        stats.starved++
+        st.triggers++
+        st.starved++
       }
     }
-    if (round <= 3 && result.lifeLost) stats.earlyLosses++
-    stats.rounds++
+    const slot = st.byRound[Math.min(round, 15)]
+    if (slot) {
+      slot.played++
+      if (result.lifeLost) slot.lost++
+    }
+    if (round <= 3 && result.lifeLost) st.earlyLosses++
+    st.rounds++
     s = result.state
   }
-  stats.runs++
-  stats.wins += s.wins
-  stats.boughtProducers += s.buildings.filter((b) => def(b.buildingId).production.length > 0).length
-  if (s.outcome === 'victory') stats.victories++
+  st.runs++
+  st.wins += s.wins
+  if (s.outcome === 'victory') st.victories++
 }
 
-const pct = (a: number, b: number) => `${((100 * a) / Math.max(1, b)).toFixed(1)} %`
-console.log(
-  [
-    'réglage',
-    'faction',
-    'victoires/run',
-    'runs gagnées',
-    'défaites manches 1-3 /run',
-    'famine',
-    'manches/run',
-    'producteurs en fin de run',
-  ].join('\t'),
-)
-for (const [n, config] of CONFIGS.entries()) {
-  if (onlyConfig !== null && n < onlyConfig) continue
-  const total: Stats = {
-    wins: 0,
-    victories: 0,
-    earlyLosses: 0,
-    triggers: 0,
-    starved: 0,
-    rounds: 0,
-    runs: 0,
-    boughtProducers: 0,
-  }
+const pct = (a: number, b: number) => `${((100 * a) / Math.max(1, b)).toFixed(0)} %`
+function evaluate(config: Config): Stats {
+  if (config.opponents === 'ghosts') buildGhosts(RUNS, config)
+  const st = emptyStats()
   for (const faction of PLAYABLE_FACTIONS) {
-    const st: Stats = {
-      ...total,
-      wins: 0,
-      victories: 0,
-      earlyLosses: 0,
-      triggers: 0,
-      starved: 0,
-      rounds: 0,
-      runs: 0,
-      boughtProducers: 0,
-    }
     for (let i = 0; i < RUNS; i++) playRun(10_000 + i, faction, config, st)
-    for (const k of Object.keys(total) as (keyof Stats)[]) total[k] += st[k]
-    console.log(
-      [
-        config.name,
-        faction,
-        (st.wins / st.runs).toFixed(2),
-        pct(st.victories, st.runs),
-        (st.earlyLosses / st.runs).toFixed(2),
-        pct(st.starved, st.triggers),
-        (st.rounds / st.runs).toFixed(1),
-        (st.boughtProducers / st.runs).toFixed(1),
-      ].join('\t'),
-    )
   }
-  console.log(
-    [
-      config.name,
-      'TOUTES',
-      (total.wins / total.runs).toFixed(2),
-      pct(total.victories, total.runs),
-      (total.earlyLosses / total.runs).toFixed(2),
-      pct(total.starved, total.triggers),
-      (total.rounds / total.runs).toFixed(1),
-      (total.boughtProducers / total.runs).toFixed(1),
-    ].join('\t'),
-  )
   process.stderr.write(`${config.name} : fait\n`)
+  return st
+}
+const row = (label: string, st: Stats) =>
+  [
+    label,
+    (st.wins / st.runs).toFixed(2),
+    pct(st.victories, st.runs),
+    (st.earlyLosses / st.runs).toFixed(2),
+    pct(st.starved, st.triggers),
+    st.byRound
+      .slice(1, 9)
+      .map((r) => pct(r.lost, r.played))
+      .join(' '),
+  ].join('\t')
+const HEADER = [
+  'réglage',
+  'victoires/run',
+  'runs gagnées',
+  'défaites manches 1-3',
+  'famine',
+  'défaites par manche (1→8)',
+].join('\t')
+
+const exp = argStr('exp', 'starts')
+const opp = argStr('opp', 'generated') as OpponentMode
+
+console.log(HEADER)
+if (exp === 'opponents') {
+  for (const mode of Object.keys(OPPONENT_LABELS) as OpponentMode[]) {
+    console.log(row(OPPONENT_LABELS[mode], evaluate({ name: mode, opponents: mode })))
+  }
+} else {
+  const CELLS: [string, string[]][] = [
+    ['6 cases', []],
+    ['8 cases', ['P04']],
+    ['9 cases', ['P02']],
+    ['10 cases', ['P01']],
+    ['12 cases', ['P10']],
+  ]
+  const STARTERS: [string, string[]][] = [
+    ['rien', []],
+    ['Ferme', ['B01']],
+    ['Lumber Camp', ['B71']],
+    ['Ferme + Lumber Camp', ['B01', 'B71']],
+  ]
+  for (const [cells, extraPlots] of CELLS) {
+    for (const [label, starters] of STARTERS) {
+      const name = `${cells}, ${label}`
+      console.log(row(name, evaluate({ name, extraPlots, starters, opponents: opp })))
+    }
+  }
 }

@@ -26,14 +26,18 @@ bruit pour les bâtiments neutres et ±5 pour ceux de faction (moins de royaumes
 ## Runs complètes
 
 ```
-pnpm --filter @kingsplot/balance runs -- --runs 100
+pnpm --filter @kingsplot/balance runs -- --exp starts --opp generated --runs 120
+pnpm --filter @kingsplot/balance runs -- --exp starts --opp ghosts --runs 120
+pnpm --filter @kingsplot/balance runs -- --exp opponents --runs 200
 ```
 
 Un joueur automatique joue des runs entières (boutique, fusions, parcelles, relances, combats,
-reliques) contre les adversaires du jeu, pour comparer des réglages de départ (parcelle de 6 ou
-9 cases, bâtiments offerts, producteur garanti dans la caravane). Sorties par réglage et par
-faction : victoires par run, runs gagnées, défaites des manches 1 à 3, famine (part des
-déclenchements sautés faute de ressources), producteurs en fin de run.
+reliques). `--exp starts` compare des réglages de départ (6 à 12 cases, Ferme et Lumber Camp
+offerts ou non) ; `--exp opponents` compare des adversaires : générateur actuel, générateur qui
+paie ses parcelles (départ 3×2, extension 2×2 à 2 Sceaux), le même avec des règles d'économie,
+et des royaumes « prêts » enregistrés dans des runs du joueur automatique joués avec les mêmes
+règles (ghosts). Sorties : victoires par run, runs gagnées, défaites des manches 1 à 3, famine
+(part des déclenchements sautés faute de ressources), défaites par manche.
 
-Le joueur automatique est volontairement simple (il gagne environ 2 à 3 combats par run) : les
-chiffres servent à comparer les réglages entre eux, pas à prédire le taux de victoire d'un joueur.
+Le joueur automatique est volontairement simple : les chiffres servent à comparer les réglages
+entre eux, pas à prédire le taux de victoire d'un joueur. Résultats : onglet Équilibrage du tableur.
