@@ -10,6 +10,7 @@ import './globals.css'
 const display = Cinzel({ weight: '700', subsets: ['latin'], variable: '--font-display' })
 const body = Spectral({
   weight: ['400', '600', '700'],
+  style: ['normal', 'italic'],
   subsets: ['latin'],
   variable: '--font-body',
 })

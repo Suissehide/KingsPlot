@@ -41,6 +41,7 @@ export const combat: typeof fr.combat = {
   relics: 'Relics',
   resources: 'Resources',
   log: 'Log',
+  logEmpty: 'Buildings are getting ready…',
   pause: 'Pause',
   replay: 'Replay',
   play: 'Play',

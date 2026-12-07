@@ -1,0 +1,349 @@
+/*
+ * Écran de combat : les deux domaines face à face sur la carte, sans rivière.
+ * Bandeau du haut : joueur | chrono | adversaire, barres de PV en miroir.
+ * Le journal flotte en bas à droite, les commandes de lecture en bas à gauche.
+ */
+
+.screen {
+  /* Taille de case commune aux deux domaines (même échelle, combat à armes égales).
+     Côte à côte : la largeur de chaque moitié ; la hauteur sous le bandeau et au-dessus
+     des commandes. */
+  --band: 118px;
+  --foot: 84px;
+  --cell-fit: min(
+    calc((100vw - 2 * var(--kp-space-xl) - 4rem) / 2 / 9.7),
+    calc((100dvh - var(--band) - var(--foot) - 64px) / 6.9),
+    64px
+  );
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: var(--band) minmax(0, 1fr) var(--foot);
+  padding: 0 var(--kp-space-xl);
+  isolation: isolate;
+  background: var(--kp-color-world-ground);
+}
+
+/* ── Bandeau : deux royaumes et le chrono ───────────────────── */
+
+.band {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 64rem);
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "self clock opponent";
+  align-items: center;
+  gap: var(--kp-space-lg);
+  /* Bandeau de cuir sombre, filet de laiton ; le médaillon déborde dessus et dessous */
+  padding: 8px 18px;
+  border: var(--kp-border-frame) solid var(--kp-color-ui-brass);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgb(255 230 180 / 0.08), transparent 45%), rgb(58 42 26 / 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgb(20 12 4 / 0.6),
+    0 8px 18px rgb(30 18 8 / 0.4);
+}
+
+.clockSlot {
+  grid-area: clock;
+  margin-block: -18px;
+}
+
+.championSelf,
+.championOpponent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.championSelf {
+  grid-area: self;
+}
+
+.championOpponent {
+  grid-area: opponent;
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+/* Blason : écu de la couleur de la faction */
+.crest {
+  flex: none;
+  width: 52px;
+  height: 60px;
+  margin-block: -14px;
+  display: grid;
+  place-items: center;
+  padding-bottom: 8px;
+  background: var(--faction);
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  filter: drop-shadow(0 3px 0 rgb(43 33 24 / 0.35));
+  box-shadow: inset 0 0 0 3px rgb(255 243 220 / 0.25);
+}
+
+.championBody {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.championLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.championOpponent .championLine {
+  flex-direction: row-reverse;
+}
+
+.championName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 22px;
+  letter-spacing: var(--kp-font-display-tracking);
+  color: var(--kp-color-ui-text-on-dark);
+}
+
+.statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 22px;
+}
+
+.championOpponent .statuses {
+  justify-content: flex-end;
+}
+
+.statusChip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--kp-color-ui-ink-soft);
+  border-radius: 999px;
+  background: var(--status);
+  color: var(--kp-color-ui-ink);
+  font-family: var(--kp-font-body);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.statusChip b {
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* ── Champ de bataille : les domaines face à face ───────────── */
+
+.field {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-template-areas: "self opponent";
+  justify-content: center;
+  align-content: center;
+  align-items: end;
+  gap: 4rem;
+  --kp-fit-self: var(--cell-fit);
+  --kp-fit-opponent: var(--cell-fit);
+}
+
+.self,
+.opponent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.self {
+  grid-area: self;
+}
+
+.opponent {
+  grid-area: opponent;
+}
+
+.domain {
+  perspective: 1100px;
+}
+
+/* Bornage du domaine 9×6 : les terres déjà achetées se lisent dans leur enclos complet */
+.domain > * {
+  outline: 2px dashed rgb(62 44 28 / 0.4);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+/* Plan incliné (tokens.json, board.combatTiltDeg), écrans larges seulement */
+@media (min-width: 701px) {
+  .domain > * {
+    transform: rotateX(calc(var(--kp-board-combat-tilt-deg) * 1deg));
+    transform-origin: 50% 100%;
+  }
+}
+
+.resources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 18px;
+}
+
+/* ── Journal, commandes, menu ───────────────────────────────── */
+
+.log {
+  position: absolute;
+  right: var(--kp-space-lg);
+  bottom: var(--kp-space-lg);
+  z-index: 4;
+}
+
+.controls {
+  position: absolute;
+  left: var(--kp-space-lg);
+  bottom: var(--kp-space-lg);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aside {
+  position: absolute;
+  top: var(--kp-space-md);
+  right: var(--kp-space-lg);
+  z-index: 5;
+}
+
+/* Écran moyen : les domaines s'empilent, l'adversaire en haut */
+@media (max-width: 1100px), (max-aspect-ratio: 5 / 4) {
+  .screen {
+    --band: 104px;
+    --cell-fit: min(
+      calc((100vw - 2 * var(--kp-space-lg)) / 9.7),
+      calc((100dvh - var(--band) - var(--foot) - 110px) / 2 / 6.6),
+      56px
+    );
+    padding: 0 var(--kp-space-lg);
+  }
+
+  .field {
+    grid-template-columns: auto;
+    grid-template-areas:
+      "opponent"
+      "self";
+    align-items: center;
+    gap: 10px;
+  }
+
+  .self,
+  .opponent {
+    flex-direction: row;
+    gap: 14px;
+  }
+
+  .resources {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .band {
+    width: calc(100% - 56px);
+    justify-self: start;
+  }
+}
+
+/* Téléphone : bandeau resserré, ressources sous chaque domaine */
+@media (max-width: 700px) {
+  .screen {
+    --band: 92px;
+    --foot: 70px;
+    --cell-fit: min(
+      calc((100vw - 2 * var(--kp-space-sm)) / 9.6),
+      calc((100dvh - var(--band) - var(--foot) - 150px) / 2 / 6.2),
+      40px
+    );
+    padding: 0 var(--kp-space-sm);
+  }
+
+  .band {
+    gap: 8px;
+    padding: 6px 10px;
+    width: calc(100% - 52px);
+  }
+
+  .clockSlot {
+    margin-block: -10px;
+    zoom: 0.64;
+  }
+
+  .crest {
+    display: none;
+  }
+
+  .championName {
+    font-size: 13px;
+  }
+
+  .championLine > :last-child {
+    zoom: 0.75;
+  }
+
+  .statuses {
+    min-height: 0;
+  }
+
+  .self,
+  .opponent {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .resources {
+    flex-direction: row;
+    gap: 12px;
+    transform: scale(0.8);
+  }
+
+  .log {
+    right: var(--kp-space-sm);
+    bottom: 76px;
+    left: var(--kp-space-sm);
+  }
+
+  .log > * {
+    width: auto;
+  }
+
+  .controls {
+    left: var(--kp-space-sm);
+    bottom: var(--kp-space-sm);
+  }
+
+  .aside {
+    top: var(--kp-space-sm);
+    right: var(--kp-space-sm);
+  }
+}

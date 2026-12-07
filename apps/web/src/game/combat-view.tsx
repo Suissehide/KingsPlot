@@ -8,22 +8,23 @@ import {
   type Side,
   STATUSES,
 } from '@kingsplot/engine'
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useContent, useT } from '@/i18n'
 import {
+  ArmorShield,
+  CombatClock,
   type FactionId,
-  KingdomStandard,
-  Panel,
+  HpBar,
   ResourceCounter,
   RoundButton,
-  StatusPennant,
-  SunTimer,
 } from '@/ui/components'
-import { River, WorldBackdrop } from '@/ui/world'
+import { SpriteSymbol } from '@/ui/icon'
+import { WorldBackdrop } from '@/ui/world'
 import { BoardView } from './board-view'
+import { CombatLog } from './combat-log'
+import styles from './combat-view.module.css'
 import { describeEvent } from './labels'
 import { Playback } from './playback'
-import styles from './sandbox.module.css'
 
 const TICK_MS = 100
 export const COMBAT_SPEEDS = [1, 2, 4] as const
@@ -40,8 +41,9 @@ export interface CombatSideView {
 const noop = () => {}
 
 /**
- * Lecture d'un combat déjà simulé (maquette combat.html) : adversaire en haut, joueur en bas,
- * journal à droite, commandes de lecture en bas à gauche. Le temps réel ne sert qu'à
+ * Lecture d'un combat déjà simulé : les deux domaines face à face (joueur à gauche,
+ * adversaire à droite ; empilés sur écran étroit), bandeau des PV avec le chrono au centre,
+ * journal flottant en bas à droite, commandes de lecture en bas à gauche. Le temps réel ne sert qu'à
  * l'affichage ; `onFinished` est appelé quand la lecture atteint la fin.
  */
 export function CombatView({
@@ -62,7 +64,7 @@ export function CombatView({
   /** Pause imposée de l'extérieur (menu pause ouvert). */
   paused?: boolean
   onFinished?: () => void
-  /** Contenu ajouté sous le journal (résultat, boutons). */
+  /** Bouton posé en haut à droite (menu pause). */
   aside?: ReactNode
 }) {
   const playback = useMemo(() => new Playback(result), [result])
@@ -113,26 +115,69 @@ export function CombatView({
 
   const t = useT()
   const content = useContent()
-  const names = useMemo(() => {
-    const map = new Map<string, string>()
+  const { names, owners } = useMemo(() => {
+    const names = new Map<string, string>()
+    const owners = new Map<string, Side>()
     for (const side of ['A', 'B'] as const) {
-      for (const p of sides[side].placements) map.set(p.uid, content.name(p.buildingId))
+      for (const p of sides[side].placements) {
+        names.set(p.uid, content.name(p.buildingId))
+        owners.set(p.uid, side)
+      }
     }
-    return map
+    return { names, owners }
   }, [sides, content])
   const nameOf = (uid: string) =>
     uid === '__kingdom__' ? t.combat.relics : (names.get(uid) ?? uid)
+  const ownerOf = (uid: string) => owners.get(uid)
   const endSeconds = DEFAULT_RULES.maxDurationSeconds
+  const lines = frame.log.map((event) => describeEvent(event, nameOf, t, ownerOf))
+  const sameFaction = sides.A.faction === sides.B.faction
+  const sideColors: Record<Side, string> = {
+    A: factionInk(sides.A.faction),
+    B: sameFaction ? 'var(--kp-color-action-primary)' : factionInk(sides.B.faction),
+  }
 
   return (
     <div className={styles.screen}>
       <WorldBackdrop scene="combat" />
-      <header className={styles.top}>
-        <SunTimer seconds={frame.tick / 10} suddenDeath={endSeconds} end={endSeconds} />
+
+      <header className={styles.band}>
+        {(['A', 'B'] as const).map((side) => {
+          const snapshot = frame.kingdoms[side]
+          return (
+            <Champion
+              key={side}
+              side={side}
+              view={sides[side]}
+              hp={snapshot.hp}
+              maxHp={snapshot.maxHp}
+              armor={snapshot.armor}
+            >
+              {STATUSES.filter((s) => snapshot.statuses[s] > 0).map((s) => (
+                <StatusChip
+                  key={s}
+                  status={s}
+                  charges={snapshot.statuses[s]}
+                  label={t.labels.statuses[s]}
+                />
+              ))}
+              {snapshot.stunMs > 0 && (
+                <StatusChip
+                  status="stun"
+                  charges={Math.ceil(snapshot.stunMs / 1000)}
+                  label={t.labels.statuses.stun}
+                />
+              )}
+            </Champion>
+          )
+        })}
+        <div className={styles.clockSlot}>
+          <CombatClock seconds={frame.tick / 10} end={endSeconds} />
+        </div>
       </header>
 
       <main className={styles.field}>
-        {(['B', 'A'] as const).map((side) => {
+        {(['A', 'B'] as const).map((side) => {
           const snapshot = frame.kingdoms[side]
           return (
             <section
@@ -140,31 +185,6 @@ export function CombatView({
               className={side === 'A' ? styles.self : styles.opponent}
               aria-label={sides[side].name}
             >
-              <div className={styles.standardSlot}>
-                <KingdomStandard
-                  faction={sides[side].faction}
-                  name={sides[side].name}
-                  hp={snapshot.hp}
-                  maxHp={snapshot.maxHp}
-                  armor={snapshot.armor}
-                >
-                  {STATUSES.filter((s) => snapshot.statuses[s] > 0).map((s) => (
-                    <StatusPennant
-                      key={s}
-                      status={s}
-                      charges={snapshot.statuses[s]}
-                      label={t.labels.statuses[s]}
-                    />
-                  ))}
-                  {snapshot.stunMs > 0 && (
-                    <StatusPennant
-                      status="stun"
-                      charges={Math.ceil(snapshot.stunMs / 1000)}
-                      label={t.labels.statuses.stun}
-                    />
-                  )}
-                </KingdomStandard>
-              </div>
               <div className={styles.domain}>
                 <BoardView
                   placements={sides[side].placements}
@@ -192,20 +212,9 @@ export function CombatView({
             </section>
           )
         })}
-        <River className={styles.river} />
       </main>
 
-      <aside className={styles.side}>
-        <Panel title={t.combat.log}>
-          <ol className={styles.log}>
-            {frame.log.map((event, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: journal en lecture seule, recalculé à chaque image
-              <li key={i}>{describeEvent(event, nameOf, t)}</li>
-            ))}
-          </ol>
-        </Panel>
-        {aside}
-      </aside>
+      <CombatLog lines={lines} sideColors={sideColors} className={styles.log} />
 
       <footer className={styles.controls}>
         <RoundButton
@@ -232,6 +241,72 @@ export function CombatView({
           onClick={() => setTick(playback.totalTicks)}
         />
       </footer>
+
+      {aside && <div className={styles.aside}>{aside}</div>}
     </div>
+  )
+}
+
+/** Couleur d'encre lisible sur parchemin pour les noms d'un royaume dans le journal. */
+function factionInk(faction: FactionId) {
+  return `color-mix(in srgb, var(--kp-color-faction-${faction}) 80%, #2b2118)`
+}
+
+/**
+ * Un royaume dans le bandeau du haut : blason, nom, PV et Armure. Le joueur à gauche, sa
+ * barre se vide en partant du chrono ; l'adversaire en miroir à droite.
+ */
+function Champion({
+  side,
+  view,
+  hp,
+  maxHp,
+  armor,
+  children,
+}: {
+  side: Side
+  view: CombatSideView
+  hp: number
+  maxHp: number
+  armor: number
+  children?: ReactNode
+}) {
+  return (
+    <div
+      className={side === 'A' ? styles.championSelf : styles.championOpponent}
+      style={{ '--faction': `var(--kp-color-faction-${view.faction})` } as CSSProperties}
+    >
+      <span className={styles.crest}>
+        <SpriteSymbol id={`banner-${view.faction}`} width={40} />
+      </span>
+      <div className={styles.championBody}>
+        <div className={styles.championLine}>
+          <span className={styles.championName}>{view.name}</span>
+          <ArmorShield value={armor} size={26} />
+        </div>
+        <HpBar hp={hp} maxHp={maxHp} width="100%" mirrored={side === 'B'} />
+        <div className={styles.statuses}>{children}</div>
+      </div>
+    </div>
+  )
+}
+
+/** Statut actif : petite pastille à la couleur du statut, avec ses charges. */
+function StatusChip({
+  status,
+  charges,
+  label,
+}: {
+  status: string
+  charges: number
+  label: string
+}) {
+  return (
+    <span
+      className={styles.statusChip}
+      style={{ '--status': `var(--kp-color-status-${status})` } as CSSProperties}
+    >
+      {label} <b>{charges}</b>
+    </span>
   )
 }

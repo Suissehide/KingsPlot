@@ -60,7 +60,7 @@ Référence visuelle : `ds-composants-ui.html`, `ds-fondations.html`.
 | `ArmorShield` | Bouclier avec la valeur d'Armure. | — |
 | `StatusPennant` | Fanion à la couleur du statut : icône + charges. | — |
 | `KingdomStandard` | Étendard planté à côté d'un domaine : bannière de faction, nom, `HpBar`, `ArmorShield`, fanions de statut. | — |
-| `SunTimer` | Arc de temps du combat : le soleil avance, la partie pointillée est la nuit (mort subite). Bornes fournies par le moteur. | jour, nuit |
+| `CombatClock` | Chrono du combat : médaillon de laiton, une graduation par seconde jusqu'à la limite fournie par le moteur, les secondes écoulées au centre ; rouge sur les dix dernières secondes. | normal, fin proche |
 | `DropChip` | Pastille posée sur une destination pendant un glisser (« Vendre +3 », « En réserve », « Reposer »). | — |
 | `PinButton` | Épingle sur un chariot. | libre, épinglé |
 | `BuildingPreview` | Aperçu au survol, voir §4.1. | boutique, posé, combat |
@@ -148,7 +148,7 @@ Desktop 1440×900 de référence, mise en page fluide. Mobile en portrait 390×8
 | Menu principal | `menu` | logo, Nouvelle run (ruban), Continuer, Royaume, Codex, Options ; le dernier domaine en décor ; Renommée |
 | Choix du royaume | `choix-royaume` | quatre étendards (choisi, disponible, verrouillé avec coût en Renommée), conditions de départ |
 | Boutique | `boutique` | domaine au centre, caravane sur la route en bas, Réserve royale à gauche, marchand à droite ; HUD : manche, vies, victoires, Sceaux |
-| Combat | `combat` | adversaire en haut, joueur en bas, rivière entre les deux, plan incliné ; étendards à gauche, ressources à droite de chaque domaine ; `SunTimer` centré en haut ; vitesse et Passer en bas à gauche. Pas de traits de tir : impact et chiffre de dégâts sur la cible |
+| Combat | `combat` | refonte 2026-12-07, la maquette `combat.html` est dépassée : les deux domaines face à face (joueur à gauche, adversaire à droite, même taille de case, enclos 9×6 en pointillés), plus de rivière ; bandeau de cuir en haut avec blason, nom, PV (barres en miroir), Armure et statuts de chaque royaume, `CombatClock` au centre ; ressources sous chaque domaine ; journal flottant repliable en bas à droite (sans horodatage, noms en gras à la couleur du royaume, chiffres colorés, statuts en italique) ; lecture en bas à gauche, menu en haut à droite. Écran étroit : domaines empilés, adversaire en haut. Pas de traits de tir : impact et chiffre de dégâts sur la cible |
 | Victoire et reliques | `victoire-reliques` | `RibbonTitle`, trois `RewardPlate`, trois `RelicNiche`, rappel des reliques possédées |
 | Fin de run | `fin-de-run` | bilan, dégâts par bâtiment, royaume final ; coffre, déblocage, fragments ; Renommée gagnée |
 | Royaume : collection | `royaume-collection` | onglets ; filtres par faction ; grille de `CollectionToken` ; fiche du bâtiment choisi (`BuildingPreview` + niveau permanent) |
@@ -157,7 +157,7 @@ Desktop 1440×900 de référence, mise en page fluide. Mobile en portrait 390×8
 | Options | `options` | son, jeu, affichage, raccourcis, sauvegarde |
 | Pause | `pause` | reprendre, codex, options, quitter, abandonner |
 | Mobile : boutique | `mobile-boutique` | domaine en haut, réserve et vente au milieu, caravane à faire défiler en bas |
-| Mobile : combat | `mobile-combat` | même structure que le desktop, sans inclinaison |
+| Mobile : combat | `mobile-combat` | domaines empilés sans inclinaison, journal replié sur sa dernière ligne |
 
 Non dessinés : variante « Défaite » de la fin de manche, autres écrans en mobile, achat de parcelles et d'aménagements dans la caravane, évolutions et fusions, tutoriel.
 
