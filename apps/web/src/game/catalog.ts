@@ -1,6 +1,7 @@
 import {
   type Building,
   buildings,
+  events,
   opponents,
   type Plot,
   plots,
@@ -32,8 +33,11 @@ export const TRIGGER_COLORS = {
   roundEnd: '#8c7b5a',
 } as const
 
-/** Contenu de la run (bâtiments, parcelles, reliques, adversaires prêts) tel que le moteur l'attend. */
-export const runCatalog: RunCatalog = { buildings, plots, relics, opponents }
+/**
+ * Contenu de la run (bâtiments, parcelles, reliques, adversaires prêts, événements) tel que le
+ * moteur l'attend.
+ */
+export const runCatalog: RunCatalog = { buildings, plots, relics, opponents, events }
 
 const plotById = new Map(plots.map((p) => [p.id, p]))
 export function plotDef(id: string): Plot {

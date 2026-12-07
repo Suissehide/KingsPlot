@@ -220,6 +220,8 @@ export interface WagonProps {
   /** Le joueur n'a pas assez de Sceaux pour ce chariot. */
   short?: boolean
   held: boolean
+  /** Offert par un événement : gratuit, sans épingle. */
+  gift?: boolean
   pinLabel: string
   pinTitle: string
   onActivate: (e: React.MouseEvent) => void
@@ -239,6 +241,7 @@ export function Wagon({
   pinned,
   short,
   held,
+  gift,
   pinLabel,
   pinTitle,
   onActivate,
@@ -248,7 +251,7 @@ export function Wagon({
   const def = (building ?? plot) as Building | Plot
   const rarity = def.rarity
   const basePrice = def.price
-  const onSale = !sold && price < basePrice
+  const onSale = !sold && !gift && price < basePrice
   const t = useT()
   const content = useContent()
   const name = content.name(def.id)
@@ -297,6 +300,7 @@ export function Wagon({
         <WagonArt rarity={rarity} empty={sold} />
         {pinned && !sold && <span className={styles.pinRibbon}>{t.game.pinned}</span>}
         {onSale && <span className={styles.sale}>{t.game.sale}</span>}
+        {gift && !sold && <span className={styles.pinRibbon}>{t.event.gift}</span>}
       </button>
 
       {sold ? (
@@ -314,16 +318,18 @@ export function Wagon({
             />
           </span>
           <span className={styles.name}>{name}</span>
-          <button
-            type="button"
-            className={cx(styles.pin, pinned && styles.pinOn)}
-            aria-pressed={pinned}
-            aria-label={pinLabel}
-            title={pinTitle}
-            onClick={onPin}
-          >
-            <Icon name="pin" size={16} />
-          </button>
+          {!gift && (
+            <button
+              type="button"
+              className={cx(styles.pin, pinned && styles.pinOn)}
+              aria-pressed={pinned}
+              aria-label={pinLabel}
+              title={pinTitle}
+              onClick={onPin}
+            >
+              <Icon name="pin" size={16} />
+            </button>
+          )}
         </>
       )}
     </div>

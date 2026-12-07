@@ -1,0 +1,704 @@
+[
+  {
+    "id": "V01",
+    "name": "Wandering Merchant",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 14,
+    "weight": 3,
+    "situation": "Un marchand isolé propose ses dernières marchandises.",
+    "choices": [
+      {
+        "label": "Acheter une babiole (3 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -3
+          },
+          {
+            "type": "building",
+            "rarity": "rare"
+          }
+        ],
+        "code": "seals:-3; building:rare"
+      },
+      {
+        "label": "Acheter sa plus belle pièce (7 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -7
+          },
+          {
+            "type": "building",
+            "rarity": "epic"
+          }
+        ],
+        "code": "seals:-7; building:epic"
+      },
+      {
+        "label": "Passer son chemin",
+        "effects": [],
+        "code": "—"
+      }
+    ],
+    "valueText": "A +2 · B +2 · C 0"
+  },
+  {
+    "id": "V02",
+    "name": "Bountiful Harvest",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 8,
+    "weight": 3,
+    "situation": "Les greniers débordent après une saison exceptionnelle.",
+    "choices": [
+      {
+        "label": "Vendre le surplus",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": 3
+          }
+        ],
+        "code": "seals:+3"
+      },
+      {
+        "label": "Faire des réserves",
+        "effects": [
+          {
+            "type": "combat",
+            "combats": 3,
+            "effect": {
+              "kind": "resource",
+              "resource": "food",
+              "amount": 5
+            }
+          }
+        ],
+        "code": "combats3:food:+5"
+      }
+    ],
+    "valueText": "A +3 · B +3"
+  },
+  {
+    "id": "V03",
+    "name": "Royal Tax Collector",
+    "faction": "any",
+    "minRound": 3,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Un percepteur exige la part du roi.",
+    "choices": [
+      {
+        "label": "Payer (4 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -4
+          }
+        ],
+        "code": "seals:-4"
+      },
+      {
+        "label": "Céder un bâtiment",
+        "effects": [
+          {
+            "type": "loseBuilding",
+            "which": "cheapest"
+          }
+        ],
+        "code": "loseBuilding:cheapest"
+      },
+      {
+        "label": "Le chasser",
+        "effects": [
+          {
+            "type": "elite"
+          }
+        ],
+        "code": "elite"
+      }
+    ],
+    "valueText": "A −4 · B −3 · C ±"
+  },
+  {
+    "id": "V04",
+    "name": "Traveling Architect",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 10,
+    "weight": 3,
+    "situation": "Un architecte propose d'agrandir le domaine.",
+    "choices": [
+      {
+        "label": "Accepter son plan",
+        "effects": [
+          {
+            "type": "plot",
+            "rarity": "common"
+          }
+        ],
+        "code": "plot:common"
+      },
+      {
+        "label": "Le plan ambitieux (3 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -3
+          },
+          {
+            "type": "plot",
+            "rarity": "rare"
+          }
+        ],
+        "code": "seals:-3; plot:rare"
+      }
+    ],
+    "valueText": "A +2 · B +1"
+  },
+  {
+    "id": "V05",
+    "name": "Blacksmith's Apprentice",
+    "faction": "any",
+    "minRound": 3,
+    "maxRound": 14,
+    "weight": 3,
+    "situation": "Un apprenti cherche à prouver son talent.",
+    "choices": [
+      {
+        "label": "Le laisser faire",
+        "effects": [
+          {
+            "type": "levelUp",
+            "mode": "random"
+          }
+        ],
+        "code": "levelUp:random"
+      },
+      {
+        "label": "Le guider (4 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -4
+          },
+          {
+            "type": "levelUp",
+            "mode": "choose"
+          }
+        ],
+        "code": "seals:-4; levelUp:choose"
+      }
+    ],
+    "valueText": "A +4 · B +2"
+  },
+  {
+    "id": "V06",
+    "name": "Village Epidemic",
+    "faction": "any",
+    "minRound": 3,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Une fièvre gagne les rues.",
+    "choices": [
+      {
+        "label": "Payer un guérisseur (3 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -3
+          }
+        ],
+        "code": "seals:-3"
+      },
+      {
+        "label": "Laisser passer",
+        "effects": [
+          {
+            "type": "combat",
+            "combats": 1,
+            "effect": {
+              "kind": "status",
+              "status": "plague",
+              "amount": 4
+            }
+          }
+        ],
+        "code": "next:status:plague:4"
+      }
+    ],
+    "valueText": "A −3 · B −2"
+  },
+  {
+    "id": "V07",
+    "name": "Ancient Ruins",
+    "faction": "any",
+    "minRound": 4,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Des éclaireurs trouvent des ruines inexplorées.",
+    "choices": [
+      {
+        "label": "Les fouiller",
+        "effects": [
+          {
+            "type": "chance",
+            "p": 0.5,
+            "success": [
+              {
+                "type": "relic"
+              }
+            ],
+            "failure": [
+              {
+                "type": "lives",
+                "amount": -1
+              }
+            ]
+          }
+        ],
+        "code": "chance:0.5:relic|lives:-1"
+      },
+      {
+        "label": "Les sceller",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": 1
+          }
+        ],
+        "code": "seals:+1"
+      }
+    ],
+    "valueText": "A ± · B +1"
+  },
+  {
+    "id": "V08",
+    "name": "Village Festival",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 14,
+    "weight": 3,
+    "situation": "Le peuple réclame une fête.",
+    "choices": [
+      {
+        "label": "Offrir la fête (2 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -2
+          },
+          {
+            "type": "combat",
+            "combats": 1,
+            "effect": {
+              "kind": "status",
+              "status": "morale",
+              "amount": 5
+            }
+          }
+        ],
+        "code": "seals:-2; next:status:morale:5"
+      },
+      {
+        "label": "Annuler",
+        "effects": [],
+        "code": "—"
+      }
+    ],
+    "valueText": "A +1 · B 0"
+  },
+  {
+    "id": "V09",
+    "name": "Storm",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Un orage menace les remparts avant le combat.",
+    "choices": [
+      {
+        "label": "Renforcer (2 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -2
+          }
+        ],
+        "code": "seals:-2"
+      },
+      {
+        "label": "Laisser passer",
+        "effects": [
+          {
+            "type": "combat",
+            "combats": 1,
+            "effect": {
+              "kind": "maxHp",
+              "amount": -15
+            }
+          }
+        ],
+        "code": "next:maxHp:-15"
+      }
+    ],
+    "valueText": "A −2 · B −2"
+  },
+  {
+    "id": "V10",
+    "name": "Game of Dice",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Un joueur de dés défie le seigneur.",
+    "choices": [
+      {
+        "label": "Miser 3 Sceaux",
+        "effects": [
+          {
+            "type": "chance",
+            "p": 0.5,
+            "success": [
+              {
+                "type": "seals",
+                "amount": 4
+              }
+            ],
+            "failure": [
+              {
+                "type": "seals",
+                "amount": -3
+              }
+            ]
+          }
+        ],
+        "code": "chance:0.5:seals:+4|seals:-3"
+      },
+      {
+        "label": "Décliner",
+        "effects": [],
+        "code": "—"
+      }
+    ],
+    "valueText": "A +0,5 · B 0"
+  },
+  {
+    "id": "V11",
+    "name": "Refugees",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 10,
+    "weight": 2,
+    "situation": "Des familles fuient un royaume voisin.",
+    "choices": [
+      {
+        "label": "Les accueillir",
+        "effects": [
+          {
+            "type": "building",
+            "buildingId": "B03"
+          },
+          {
+            "type": "combat",
+            "combats": 1,
+            "effect": {
+              "kind": "resource",
+              "resource": "food",
+              "amount": -3
+            }
+          }
+        ],
+        "code": "building:B03; next:food:-3"
+      },
+      {
+        "label": "Les envoyer plus loin",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": 1
+          }
+        ],
+        "code": "seals:+1"
+      }
+    ],
+    "valueText": "A +1 · B +1"
+  },
+  {
+    "id": "V12",
+    "name": "Scout's Report",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Vos éclaireurs reviennent du royaume voisin.",
+    "choices": [
+      {
+        "label": "Écouter le rapport",
+        "effects": [
+          {
+            "type": "reveal"
+          }
+        ],
+        "code": "reveal"
+      },
+      {
+        "label": "Les payer et les renvoyer",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": 1
+          }
+        ],
+        "code": "seals:+1"
+      }
+    ],
+    "valueText": "A ~ +1 · B +1"
+  },
+  {
+    "id": "V13",
+    "name": "Abandoned Workshop",
+    "faction": "any",
+    "minRound": 3,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Un atelier abandonné regorge d'outils étranges.",
+    "choices": [
+      {
+        "label": "Équiper un bâtiment",
+        "effects": [
+          {
+            "type": "modifier",
+            "mode": "random"
+          }
+        ],
+        "code": "modifier:random"
+      },
+      {
+        "label": "Revendre la ferraille",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": 3
+          }
+        ],
+        "code": "seals:+3"
+      }
+    ],
+    "valueText": "A +3 · B +3"
+  },
+  {
+    "id": "V14",
+    "name": "Bandit Ambush",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Des brigands attaquent un convoi de ravitaillement.",
+    "choices": [
+      {
+        "label": "Payer la rançon (3 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -3
+          }
+        ],
+        "code": "seals:-3"
+      },
+      {
+        "label": "Perdre le convoi",
+        "effects": [
+          {
+            "type": "combat",
+            "combats": 1,
+            "effect": {
+              "kind": "drain",
+              "resources": [
+                "wood",
+                "stone"
+              ]
+            }
+          }
+        ],
+        "code": "next:drain:wood,stone"
+      }
+    ],
+    "valueText": "A −3 · B −2"
+  },
+  {
+    "id": "V15",
+    "name": "Wandering Monk",
+    "faction": "any",
+    "minRound": 2,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Un moine offre ses prières en échange d'un toit.",
+    "choices": [
+      {
+        "label": "L'héberger",
+        "effects": [
+          {
+            "type": "combat",
+            "combats": 3,
+            "effect": {
+              "kind": "status",
+              "status": "morale",
+              "amount": 2
+            }
+          }
+        ],
+        "code": "combats3:status:morale:2"
+      },
+      {
+        "label": "Lui offrir l'aumône (2 Sceaux)",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": -2
+          },
+          {
+            "type": "freeRerolls",
+            "count": 3
+          }
+        ],
+        "code": "seals:-2; rerolls:free:3"
+      }
+    ],
+    "valueText": "A +2 · B +1"
+  },
+  {
+    "id": "V16",
+    "name": "Royal Decree",
+    "faction": "crown",
+    "minRound": 2,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Le roi favorise ses fidèles bâtisseurs.",
+    "choices": [
+      {
+        "label": "Appliquer le décret",
+        "effects": [
+          {
+            "type": "discount",
+            "faction": "crown",
+            "amount": 1
+          }
+        ],
+        "code": "discount:crown:1"
+      },
+      {
+        "label": "Toucher la prime",
+        "effects": [
+          {
+            "type": "seals",
+            "amount": 3
+          }
+        ],
+        "code": "seals:+3"
+      }
+    ],
+    "valueText": "A +2 à +4 · B +3"
+  },
+  {
+    "id": "V17",
+    "name": "Deep Vein",
+    "faction": "dwarves",
+    "minRound": 3,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Les mineurs découvrent un filon d'or sous la montagne.",
+    "choices": [
+      {
+        "label": "L'exploiter",
+        "effects": [
+          {
+            "type": "building",
+            "buildingId": "B98"
+          }
+        ],
+        "code": "building:B98"
+      },
+      {
+        "label": "Revendre la concession",
+        "effects": [
+          {
+            "type": "combat",
+            "combats": 3,
+            "effect": {
+              "kind": "resource",
+              "resource": "gold",
+              "amount": 4
+            }
+          }
+        ],
+        "code": "combats3:gold:+4"
+      }
+    ],
+    "valueText": "A +5 · B +3"
+  },
+  {
+    "id": "V18",
+    "name": "Sacred Grove",
+    "faction": "elves",
+    "minRound": 2,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Une clairière ancienne s'éveille.",
+    "choices": [
+      {
+        "label": "La laisser croître",
+        "effects": [
+          {
+            "type": "grove",
+            "cells": 2
+          }
+        ],
+        "code": "grove:+2"
+      },
+      {
+        "label": "Planter une graine",
+        "effects": [
+          {
+            "type": "building",
+            "buildingId": "B57"
+          }
+        ],
+        "code": "building:B57"
+      }
+    ],
+    "valueText": "A +3 · B +3"
+  },
+  {
+    "id": "V19",
+    "name": "Dark Ritual",
+    "faction": "necropolis",
+    "minRound": 3,
+    "maxRound": 14,
+    "weight": 2,
+    "situation": "Les nécromanciens proposent un pacte.",
+    "choices": [
+      {
+        "label": "Accepter le pacte",
+        "effects": [
+          {
+            "type": "lives",
+            "amount": -1
+          },
+          {
+            "type": "relic"
+          }
+        ],
+        "code": "lives:-1; relic"
+      },
+      {
+        "label": "Refuser",
+        "effects": [],
+        "code": "—"
+      }
+    ],
+    "valueText": "A ± · B 0"
+  }
+]

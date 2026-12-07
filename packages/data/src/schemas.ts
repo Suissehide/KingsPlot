@@ -140,6 +140,116 @@ export const Evolution = z.strictObject({
 })
 export type Evolution = z.infer<typeof Evolution>
 
+/* ------------------------------------------------------------------------ */
+/* Événements aléatoires (onglet « Événements », G-18)                      */
+/* ------------------------------------------------------------------------ */
+
+/** Statuts qu'un événement peut poser sur son propre royaume (codes `status:<statut>:N`). */
+export const EventStatus = z.enum([
+  'burn',
+  'plague',
+  'siege',
+  'morale',
+  'vigilance',
+  'smoke',
+  'fervor',
+])
+export type EventStatus = z.infer<typeof EventStatus>
+
+/** Effet appliqué au(x) prochain(s) combat(s) (`next:<effet>`, `combats3:<effet>`). */
+export const EventCombatEffect = z.discriminatedUnion('kind', [
+  /** Ressource en plus (ou en moins) au départ du combat. */
+  z.strictObject({ kind: z.literal('resource'), resource: Resource, amount: z.number().int() }),
+  /** Charges d'un statut sur son propre royaume au départ. */
+  z.strictObject({
+    kind: z.literal('status'),
+    status: EventStatus,
+    amount: z.number().int().positive(),
+  }),
+  /** PV max en plus (ou en moins). */
+  z.strictObject({ kind: z.literal('maxHp'), amount: z.number().int() }),
+  /** Ces ressources démarrent à 0. */
+  z.strictObject({ kind: z.literal('drain'), resources: z.array(Resource).min(1) }),
+])
+export type EventCombatEffect = z.infer<typeof EventCombatEffect>
+
+/** Effet simple d'un choix d'événement (vocabulaire de la Légende). */
+const eventEffectBase = [
+  z.strictObject({ type: z.literal('seals'), amount: z.number().int() }),
+  z.strictObject({ type: z.literal('lives'), amount: z.number().int() }),
+  /** Bâtiment en réserve : tiré selon la rareté, ou un ID précis. */
+  z.strictObject({ type: z.literal('building'), rarity: Rarity }),
+  z.strictObject({ type: z.literal('building'), buildingId: id('B') }),
+  /** Parcelle de cette rareté, offerte, à poser. */
+  z.strictObject({ type: z.literal('plot'), rarity: Rarity }),
+  /** Relique au choix parmi 3. */
+  z.strictObject({ type: z.literal('relic') }),
+  z.strictObject({ type: z.literal('levelUp'), mode: z.enum(['random', 'choose']) }),
+  z.strictObject({ type: z.literal('modifier'), mode: z.literal('random') }),
+  z.strictObject({ type: z.literal('loseBuilding'), which: z.literal('cheapest') }),
+  /** Effet de combat pendant `combats` combats (1 = le prochain). */
+  z.strictObject({
+    type: z.literal('combat'),
+    combats: z.number().int().positive(),
+    effect: EventCombatEffect,
+  }),
+  z.strictObject({ type: z.literal('reveal') }),
+  z.strictObject({
+    type: z.literal('discount'),
+    faction: Faction,
+    amount: z.number().int().positive(),
+  }),
+  z.strictObject({ type: z.literal('grove'), cells: z.number().int().positive() }),
+  z.strictObject({ type: z.literal('freeRerolls'), count: z.number().int().positive() }),
+  z.strictObject({ type: z.literal('elite') }),
+] as const
+export const EventSimpleEffect = z.union(eventEffectBase)
+export type EventSimpleEffect = z.infer<typeof EventSimpleEffect>
+
+export const EventEffect = z.union([
+  ...eventEffectBase,
+  /** Tirage : `success` avec la probabilité `p`, sinon `failure`. */
+  z.strictObject({
+    type: z.literal('chance'),
+    p: ratio,
+    success: z.array(EventSimpleEffect),
+    failure: z.array(EventSimpleEffect),
+  }),
+])
+export type EventEffect = z.infer<typeof EventEffect>
+
+export const EventChoice = z.strictObject({
+  /** Libellé du choix (français). */
+  label: text,
+  /** Effets dans l'ordre ; vide = rien ne se passe (choix sûr). */
+  effects: z.array(EventEffect),
+  /** Code brut du tableur, pour l'affichage et le débogage. */
+  code: z.string(),
+})
+export type EventChoice = z.infer<typeof EventChoice>
+
+export const GameEvent = z
+  .strictObject({
+    id: id('V'),
+    name,
+    faction: PlotFaction,
+    minRound: z.number().int().positive(),
+    maxRound: z.number().int().positive(),
+    /** Poids du tirage parmi les événements possibles. */
+    weight: positive,
+    /** Situation (français). */
+    situation: text,
+    choices: z.array(EventChoice).min(2).max(3),
+    /** Colonne « Valeur estimée (Sceaux) », pour l'équilibrage. */
+    valueText: z.string().nullable(),
+  })
+  .superRefine((e, ctx) => {
+    if (e.minRound > e.maxRound) {
+      ctx.addIssue({ code: 'custom', message: 'fenêtre de manches inversée' })
+    }
+  })
+export type GameEvent = z.infer<typeof GameEvent>
+
 export const locales = ['fr', 'en'] as const
 export const Locale = z.enum(locales)
 export type Locale = z.infer<typeof Locale>
@@ -166,6 +276,7 @@ export const GameData = z.strictObject({
   relics: z.array(Relic),
   modifiers: z.array(Modifier),
   evolutions: z.array(Evolution),
+  events: z.array(GameEvent),
   texts: z.record(z.string(), ContentText),
 })
 export type GameData = z.infer<typeof GameData>

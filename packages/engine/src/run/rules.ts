@@ -40,6 +40,12 @@ export interface RunRules {
   eliteBudgetFactor: number
   relicChoices: number
   legendaryFromRound: number
+  /**
+   * Événements aléatoires (G-18, Légende « Fréquence ») : chance au début de la boutique d'une
+   * manche non élite, à partir de cette manche, jamais deux manches de suite.
+   */
+  eventChance: number
+  eventFromRound: number
   /** Poids de rareté par manche (la dernière ligne vaut pour les manches suivantes). */
   rarityWeights: readonly Record<Rarity, number>[]
 }
@@ -73,6 +79,8 @@ export const RUN_RULES: RunRules = {
   eliteBudgetFactor: 1.15,
   relicChoices: 3,
   legendaryFromRound: 6,
+  eventChance: 0.35,
+  eventFromRound: 2,
   rarityWeights: [
     { common: 80, rare: 20, epic: 0, legendary: 0 },
     { common: 70, rare: 27, epic: 3, legendary: 0 },

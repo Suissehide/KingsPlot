@@ -1,5 +1,6 @@
 import buildingsJson from './generated/buildings.json' with { type: 'json' }
 import decorJson from './generated/decor.json' with { type: 'json' }
+import eventsJson from './generated/events.json' with { type: 'json' }
 import evolutionsJson from './generated/evolutions.json' with { type: 'json' }
 import modifiersJson from './generated/modifiers.json' with { type: 'json' }
 import opponentsJson from './generated/opponents.json' with { type: 'json' }
@@ -11,6 +12,7 @@ import type {
   ContentText,
   Decor,
   Evolution,
+  GameEvent,
   Locale,
   Modifier,
   Plot,
@@ -18,6 +20,7 @@ import type {
 } from './schemas.js'
 
 export * from './enums.js'
+export { parseEventEffects } from './event-effects.js'
 export * from './schemas.js'
 
 // Les JSON sont validés par zod à la génération (`pnpm data:build`) et à nouveau
@@ -30,6 +33,8 @@ export const plots = typed<Plot>(plotsJson)
 export const relics = typed<Relic>(relicsJson)
 export const modifiers = typed<Modifier>(modifiersJson)
 export const evolutions = typed<Evolution>(evolutionsJson)
+/** Événements aléatoires entre deux combats (onglet Événements, G-18). */
+export const events = typed<GameEvent>(eventsJson)
 
 /**
  * Royaume adverse prêt (G-17), enregistré dans une run du simulateur jouée avec les règles du
