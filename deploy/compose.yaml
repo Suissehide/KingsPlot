@@ -31,7 +31,7 @@ services:
 
   s3-init:
     container_name: kingsplot-s3-init
-    # Crée le bucket « kingsplot » : les modèles 3D (models/*) sont lisibles par URL, le bucket n'est pas
+    # Crée le bucket « kingsplot » : modèles 3D, icônes et textures (models/*, icons/*, textures/*) sont lisibles par URL, le bucket n'est pas
     # listable, et le client peut les charger depuis une autre origine (CORS, nécessaire à GLTFLoader)
     image: amazon/aws-cli:2.38.1
     profiles: [storage]
@@ -46,7 +46,7 @@ services:
         s3="aws --endpoint-url http://s3:9000 s3api"
         until $$s3 list-buckets > /dev/null 2>&1; do sleep 1; done
         $$s3 create-bucket --bucket kingsplot 2> /dev/null
-        $$s3 put-bucket-policy --bucket kingsplot --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::kingsplot/models/*"}]}'
+        $$s3 put-bucket-policy --bucket kingsplot --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":["arn:aws:s3:::kingsplot/models/*","arn:aws:s3:::kingsplot/icons/*","arn:aws:s3:::kingsplot/textures/*"]}]}'
         $$s3 put-bucket-cors --bucket kingsplot --cors-configuration '{"CORSRules":[{"AllowedOrigins":["*"],"AllowedMethods":["GET","HEAD"],"AllowedHeaders":["*"],"MaxAgeSeconds":3600}]}'
         echo "Bucket kingsplot prêt"
 
