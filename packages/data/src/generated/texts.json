@@ -140,7 +140,7 @@
     },
     "effect": {
       "fr": "Forge : +2 Armure ; Militaires adjacents : +2 dégâts.",
-      "en": "Forge: +2 Armor; adjacent Military: +2 damage."
+      "en": "Blacksmith: +2 Armor; adjacent Military: +2 damage."
     }
   },
   "B13": {
@@ -761,7 +761,7 @@
       "fr": "Camp de bûcherons"
     },
     "effect": {
-      "fr": "+0,1 Bois/s de plus par Bosquet ou parcelle Woodland adjacente.",
+      "fr": "+0,1 Bois/s de plus par Bosquet ou parcelle Sous-bois adjacente.",
       "en": "+0.1 more Wood/s per adjacent Grove or Woodland plot."
     },
     "production": {
@@ -1047,7 +1047,7 @@
       "fr": "Forgerune"
     },
     "effect": {
-      "fr": "+3 Armure ; Rune Battery et Thunder Cannon adjacents : +20 % de critique.",
+      "fr": "+3 Armure ; Batterie runique et Canon tonnerre adjacents : +20 % de critique.",
       "en": "+3 Armor; adjacent Rune Batteries and Thunder Cannons: +20% crit."
     }
   },
@@ -1451,7 +1451,7 @@
       "fr": "Place du village"
     },
     "effect": {
-      "fr": "Parcelle de départ 3×3, gratuite et invendable, avec une Ferme et un Lumber Camp déjà posés (revendables comme tout bâtiment). Aucun bonus.",
+      "fr": "Parcelle de départ 3×3, gratuite et invendable, avec une Ferme et un Camp de bûcherons déjà posés (revendables comme tout bâtiment). Aucun bonus.",
       "en": "Starting 3×3 plot, free and unsellable, with a Farm and a Lumber Camp already built (sellable like any building). No bonus."
     }
   },
@@ -1628,7 +1628,7 @@
   "P18": {
     "name": {
       "en": "Woodland",
-      "fr": "Bois"
+      "fr": "Sous-bois"
     },
     "effect": {
       "fr": "+0,1 Bois/s par case laissée vide sur la parcelle.",
@@ -2313,6 +2313,196 @@
     "effect": {
       "fr": "Toutes les 5 s : soigne 6 PV ; début de combat : +2 Moral global.",
       "en": "Every 5 s: heals 6 HP; combat start: +2 global Morale."
+    }
+  },
+  "V01": {
+    "name": {
+      "en": "Wandering Merchant",
+      "fr": "Marchand ambulant"
+    },
+    "effect": {
+      "fr": "Un marchand isolé propose ses dernières marchandises.",
+      "en": "Un marchand isolé propose ses dernières marchandises."
+    }
+  },
+  "V02": {
+    "name": {
+      "en": "Bountiful Harvest",
+      "fr": "Récolte abondante"
+    },
+    "effect": {
+      "fr": "Les greniers débordent après une saison exceptionnelle.",
+      "en": "Les greniers débordent après une saison exceptionnelle."
+    }
+  },
+  "V03": {
+    "name": {
+      "en": "Royal Tax Collector",
+      "fr": "Percepteur royal"
+    },
+    "effect": {
+      "fr": "Un percepteur exige la part du roi.",
+      "en": "Un percepteur exige la part du roi."
+    }
+  },
+  "V04": {
+    "name": {
+      "en": "Traveling Architect",
+      "fr": "Architecte itinérant"
+    },
+    "effect": {
+      "fr": "Un architecte propose d'agrandir le domaine.",
+      "en": "Un architecte propose d'agrandir le domaine."
+    }
+  },
+  "V05": {
+    "name": {
+      "en": "Blacksmith's Apprentice",
+      "fr": "Apprenti forgeron"
+    },
+    "effect": {
+      "fr": "Un apprenti cherche à prouver son talent.",
+      "en": "Un apprenti cherche à prouver son talent."
+    }
+  },
+  "V06": {
+    "name": {
+      "en": "Village Epidemic",
+      "fr": "Épidémie au village"
+    },
+    "effect": {
+      "fr": "Une fièvre gagne les rues.",
+      "en": "Une fièvre gagne les rues."
+    }
+  },
+  "V07": {
+    "name": {
+      "en": "Ancient Ruins",
+      "fr": "Ruines anciennes"
+    },
+    "effect": {
+      "fr": "Des éclaireurs trouvent des ruines inexplorées.",
+      "en": "Des éclaireurs trouvent des ruines inexplorées."
+    }
+  },
+  "V08": {
+    "name": {
+      "en": "Village Festival",
+      "fr": "Fête du village"
+    },
+    "effect": {
+      "fr": "Le peuple réclame une fête.",
+      "en": "Le peuple réclame une fête."
+    }
+  },
+  "V09": {
+    "name": {
+      "en": "Storm",
+      "fr": "Orage"
+    },
+    "effect": {
+      "fr": "Un orage menace les remparts avant le combat.",
+      "en": "Un orage menace les remparts avant le combat."
+    }
+  },
+  "V10": {
+    "name": {
+      "en": "Game of Dice",
+      "fr": "Partie de dés"
+    },
+    "effect": {
+      "fr": "Un joueur de dés défie le seigneur.",
+      "en": "Un joueur de dés défie le seigneur."
+    }
+  },
+  "V11": {
+    "name": {
+      "en": "Refugees",
+      "fr": "Réfugiés"
+    },
+    "effect": {
+      "fr": "Des familles fuient un royaume voisin.",
+      "en": "Des familles fuient un royaume voisin."
+    }
+  },
+  "V12": {
+    "name": {
+      "en": "Scout's Report",
+      "fr": "Rapport d'éclaireur"
+    },
+    "effect": {
+      "fr": "Vos éclaireurs reviennent du royaume voisin.",
+      "en": "Vos éclaireurs reviennent du royaume voisin."
+    }
+  },
+  "V13": {
+    "name": {
+      "en": "Abandoned Workshop",
+      "fr": "Atelier abandonné"
+    },
+    "effect": {
+      "fr": "Un atelier abandonné regorge d'outils étranges.",
+      "en": "Un atelier abandonné regorge d'outils étranges."
+    }
+  },
+  "V14": {
+    "name": {
+      "en": "Bandit Ambush",
+      "fr": "Embuscade de brigands"
+    },
+    "effect": {
+      "fr": "Des brigands attaquent un convoi de ravitaillement.",
+      "en": "Des brigands attaquent un convoi de ravitaillement."
+    }
+  },
+  "V15": {
+    "name": {
+      "en": "Wandering Monk",
+      "fr": "Moine errant"
+    },
+    "effect": {
+      "fr": "Un moine offre ses prières en échange d'un toit.",
+      "en": "Un moine offre ses prières en échange d'un toit."
+    }
+  },
+  "V16": {
+    "name": {
+      "en": "Royal Decree",
+      "fr": "Décret royal"
+    },
+    "effect": {
+      "fr": "Le roi favorise ses fidèles bâtisseurs.",
+      "en": "Le roi favorise ses fidèles bâtisseurs."
+    }
+  },
+  "V17": {
+    "name": {
+      "en": "Deep Vein",
+      "fr": "Filon profond"
+    },
+    "effect": {
+      "fr": "Les mineurs découvrent un filon d'or sous la montagne.",
+      "en": "Les mineurs découvrent un filon d'or sous la montagne."
+    }
+  },
+  "V18": {
+    "name": {
+      "en": "Sacred Grove",
+      "fr": "Bosquet sacré"
+    },
+    "effect": {
+      "fr": "Une clairière ancienne s'éveille.",
+      "en": "Une clairière ancienne s'éveille."
+    }
+  },
+  "V19": {
+    "name": {
+      "en": "Dark Ritual",
+      "fr": "Rituel sombre"
+    },
+    "effect": {
+      "fr": "Les nécromanciens proposent un pacte.",
+      "en": "Les nécromanciens proposent un pacte."
     }
   }
 }

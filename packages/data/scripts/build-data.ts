@@ -25,6 +25,7 @@ const fileNames: Record<keyof GameData, string> = {
   relics: 'relics.json',
   modifiers: 'modifiers.json',
   evolutions: 'evolutions.json',
+  events: 'events.json',
   texts: 'texts.json',
 }
 
@@ -62,6 +63,7 @@ function renderReport(issues: readonly Issue[], data: GameData | null): string {
       `Contenu : ${data.buildings.length} bâtiments, ${data.decor.length} aménagements, ` +
         `${data.plots.length} parcelles, ${data.relics.length} reliques, ` +
         `${data.modifiers.length} modificateurs, ${data.evolutions.length} évolutions, ` +
+        `${data.events.length} événements, ` +
         `${Object.keys(data.texts).length} textes traduits (FR/EN).`,
       '',
     )

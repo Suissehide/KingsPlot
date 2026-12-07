@@ -4,9 +4,7 @@ export const ui: typeof fr = {
   back: 'Back',
   renown: 'Renown',
   hitPoints: 'Hit points',
-  sunTimer: (seconds, suddenDeath) =>
-    `Time: ${seconds} seconds, sudden death at ${suddenDeath} seconds`,
-  suddenDeath: 'Night: sudden death',
+  combatClock: (seconds, end) => `Time: ${seconds} of ${end} seconds`,
   relicCategories: {
     combat: 'Combat',
     placement: 'Placement',

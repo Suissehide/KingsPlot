@@ -577,3 +577,13 @@
     animation: none;
   }
 }
+
+/* Rapport d'éclaireur (événement) : l'adversaire de la manche, en miniature */
+.scout {
+  margin-bottom: var(--kp-space-md);
+}
+
+.scoutText {
+  margin: 0 0 var(--kp-space-sm);
+  font-size: 14px;
+}

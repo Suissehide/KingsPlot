@@ -8,9 +8,11 @@ import { CombatView } from '@/game/combat-view'
 import { useT } from '@/i18n'
 import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
-import { PlateButton } from '@/ui/components'
+import { PlateButton, RoundButton } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
+import { useStandardPassing, useStandardRouter } from '@/ui/standard-pass'
 import { World } from '@/ui/world'
+import { EventScreen } from './event'
 import { RoundResult } from './round-result'
 import styles from './run.module.css'
 import common from './screens.module.css'
@@ -28,6 +30,7 @@ export function RunScreen() {
   const finishRun = useGame((s) => s.finishRun)
   const [paused, setPaused] = useState(false)
   const [combatDone, setCombatDone] = useState(false)
+  const passing = useStandardPassing()
   const t = useT()
 
   useEffect(() => {
@@ -78,13 +81,9 @@ export function RunScreen() {
           speed={options.combatSpeed}
           onSpeed={(combatSpeed) => setOptions({ combatSpeed })}
           damageNumbers={options.damageNumbers && !options.reducedMotion}
-          paused={paused}
+          paused={paused || passing}
           onFinished={onFinished}
-          aside={
-            <PlateButton icon="pause" onClick={pause}>
-              {t.run.pause}
-            </PlateButton>
-          }
+          aside={<RoundButton icon="gear" label={t.run.pause} onClick={pause} />}
         />
         {combatDone && (
           <div className={styles.overlay}>
@@ -92,6 +91,12 @@ export function RunScreen() {
           </div>
         )}
       </>
+    )
+  } else if (run.phase === 'event' || (run.phase === 'reward' && run.afterReward === 'shop')) {
+    content = (
+      <World scene="dusk">
+        <EventScreen run={run} />
+      </World>
     )
   } else if (run.phase === 'reward') {
     content = (
@@ -138,7 +143,7 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
   const run = useGame((s) => s.run)
   const meta = useGame((s) => s.meta)
   const abandon = useGame((s) => s.abandon)
-  const router = useRouter()
+  const go = useStandardRouter()
   const [confirm, setConfirm] = useState(false)
   const t = useT()
   const r = t.run
@@ -168,20 +173,20 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
         <PlateButton intent="buy" icon="play" onClick={onResume}>
           {r.resume}
         </PlateButton>
-        <PlateButton icon="book" onClick={() => router.push('/kingdom?tab=codex')}>
+        <PlateButton icon="book" onClick={() => go('/kingdom?tab=codex')}>
           {t.menu.codex}
         </PlateButton>
-        <PlateButton icon="gear" onClick={() => router.push('/options')}>
+        <PlateButton icon="gear" onClick={() => go('/options')}>
           {t.menu.options}
         </PlateButton>
-        <PlateButton icon="back" onClick={() => router.push('/')}>
+        <PlateButton icon="back" onClick={() => go('/')}>
           {r.quit}
         </PlateButton>
         <PlateButton
           intent="danger"
           icon="close"
           onClick={() => {
-            if (confirm) abandon()
+            if (confirm) go('/run/end', { before: abandon, replace: true, back: false })
             else setConfirm(true)
           }}
         >

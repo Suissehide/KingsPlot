@@ -446,7 +446,7 @@ export const EFFECTS: EffectLibrary = {
       action: { type: 'applyStatus', status: 'plague', amount: 1, target: 'enemy' },
     },
   ],
-  // Lumber Camp — « +0,1 Bois/s de plus par Bosquet ou parcelle Woodland adjacente. »
+  // Lumber Camp — « +0,1 Bois/s de plus par Bosquet ou parcelle Sous-bois (Woodland) adjacente. »
   // Les parcelles arrivent au jalon M2 : seuls les Bosquets comptent.
   B71: [
     { kind: 'production', resource: 'wood', perSecond: 0.1, per: adjacent({ buildingId: GROVE }) },

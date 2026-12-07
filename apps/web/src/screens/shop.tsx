@@ -7,12 +7,12 @@ import {
   canPlacePlot,
   type Destination,
   footprint,
-  isElite,
+  isEliteRound,
+  nextRerollCost,
   opponentFor,
   type Rotation,
   RUN_RULES,
   type RunState,
-  rerollCost,
   roundIncome,
   sellValue,
 } from '@kingsplot/engine'
@@ -31,12 +31,21 @@ import {
 } from '@/game/caravan'
 import { buildingById, plotColor, plotDef, relicDef } from '@/game/catalog'
 import { CityStats } from '@/game/city-stats'
+import { MiniKingdom } from '@/game/mini-kingdom'
 import { type BoardPreview, boardIndex, RunBoard } from '@/game/run-board'
 import { useContent, useT } from '@/i18n'
 import { ctxOf, useGame } from '@/state/store'
-import { HudCounter, PlateButton, RibbonButton, RoundButton, SealCoin } from '@/ui/components'
+import {
+  HudCounter,
+  Panel,
+  PlateButton,
+  RibbonButton,
+  RoundButton,
+  SealCoin,
+} from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { cx, RelicNiche } from '@/ui/kit'
+import { passStandard } from '@/ui/standard-pass'
 import { WorldBackdrop } from '@/ui/world'
 import styles from './shop.module.css'
 
@@ -128,6 +137,10 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const options = useGame((s) => s.options)
   const store = useGame.getState
   const t = useT()
+  const fight = useCallback(
+    () => void passStandard(() => store().fight(), { title: t.run.toBattle }),
+    [t],
+  )
   const s_ = t.shop
   const content = useContent()
   const ctx = useMemo(() => ctxOf(meta), [meta])
@@ -258,7 +271,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
     if (drop(h, t)) release()
   }
 
-  /** Fiche de la pièce sous cet élément (chariot, réserve, bâtiment du domaine), ou rien. */
+  /** Fiche de la pièce sous cet élément (chariot, réserve, bâtiment ou sol du domaine), ou rien. */
   const hoverFor = (el: HTMLElement | null | undefined): Hovered | undefined => {
     const raw = el?.dataset.target
     const t = parseTarget(raw)
@@ -287,27 +300,40 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       }
     }
     if (t.type === 'cell') {
-      const uid = index.buildingAt(t.cell)
-      const b = uid ? run.buildings.find((x) => x.uid === uid) : undefined
-      if (!b) return undefined
-      // Ancre : l'emprise entière du bâtiment, pour que la fiche ne saute pas de case en case
-      const rects = buildingCells(ctx, b)
-        .map((c) => document.querySelector(`[data-target="cell:${c.x}:${c.y}"]`))
-        .filter((x): x is Element => x !== null)
-        .map((x) => x.getBoundingClientRect())
-      if (rects.length === 0) return undefined
-      return {
-        key: `building:${b.uid}`,
-        kind: 'building',
-        id: b.buildingId,
-        level: b.level,
-        anchor: {
+      // Ancre : l'emprise entière de la pièce, pour que la fiche ne saute pas de case en case
+      const anchorOf = (cells: Cell[]) => {
+        const rects = cells
+          .map((c) => document.querySelector(`[data-target="cell:${c.x}:${c.y}"]`))
+          .filter((x): x is Element => x !== null)
+          .map((x) => x.getBoundingClientRect())
+        if (rects.length === 0) return undefined
+        return {
           left: Math.min(...rects.map((r) => r.left)),
           top: Math.min(...rects.map((r) => r.top)),
           right: Math.max(...rects.map((r) => r.right)),
           bottom: Math.max(...rects.map((r) => r.bottom)),
-        },
+        }
       }
+      // Un bâtiment passe devant le sol qui le porte
+      const uid = index.buildingAt(t.cell)
+      const b = uid ? run.buildings.find((x) => x.uid === uid) : undefined
+      if (b) {
+        const anchor = anchorOf(buildingCells(ctx, b))
+        if (!anchor) return undefined
+        return {
+          key: `building:${b.uid}`,
+          kind: 'building',
+          id: b.buildingId,
+          level: b.level,
+          anchor,
+        }
+      }
+      const plotUid = index.plotAt(t.cell)
+      const p = plotUid ? run.plots.find((x) => x.uid === plotUid) : undefined
+      if (!p) return undefined
+      const anchor = anchorOf(footprint(plotDef(p.plotId).shape, p.origin, p.rotation))
+      if (!anchor) return undefined
+      return { key: `plot:${p.uid}`, kind: 'plot', id: p.plotId, anchor }
     }
     return undefined
   }
@@ -384,11 +410,11 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       else if (e.key === 'Escape') {
         if (heldRef.current) release()
         else onPause()
-      } else if ((e.key === 'c' || e.key === 'C') && !heldRef.current) store().fight()
+      } else if ((e.key === 'c' || e.key === 'C') && !heldRef.current) fight()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [release, onPause])
+  }, [release, onPause, fight])
 
   /** Activation au clavier (Entrée, Espace) : le pointeur passe par onPointerDown. */
   const onKeyActivate = (e: React.MouseEvent) => {
@@ -416,7 +442,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   }
   const preview = computePreview()
 
-  const reroll = rerollCost(RUN_RULES, run.rerolls, run.relics)
+  const reroll = nextRerollCost(run, ctx)
 
   // Nouvelle caravane : l'ancien convoi (marchand compris) repart vers la droite, puis la
   // relance a lieu et le nouveau convoi arrive par la gauche.
@@ -442,7 +468,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const maxLives = RUN_RULES.lives + (meta.bonuses.lives ?? 0)
   // L'adversaire ne dépend que de la graine et de la manche : inutile de le régénérer à chaque action
   // biome-ignore lint/correctness/useExhaustiveDependencies: voir ci-dessus
-  const opponent = useMemo(() => opponentFor(run, ctx), [run.round, run.seed, ctx])
+  const opponent = useMemo(() => opponentFor(run, ctx), [run.round, run.seed, run.eliteRound, ctx])
   const heldValue =
     held?.kind === 'building'
       ? (() => {
@@ -458,7 +484,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const ghostLabel = piece ? content.name(piece.id) : ''
 
   const merchantActive = Boolean(piece && held?.kind !== 'offer')
-  const elite = isElite(RUN_RULES, run.round)
+  const elite = isEliteRound(run, ctx)
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: délégation des pointeurs et du focus des pièces (boutons) de l'écran
@@ -627,6 +653,27 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         </main>
 
         <aside className={styles.right}>
+          {run.revealRound === run.round && (
+            <Panel title={t.event.scout} className={styles.scout}>
+              <p className={styles.scoutText}>
+                {t.event.scoutDetail(opponent.name, opponent.placements.length)}
+              </p>
+              <MiniKingdom
+                run={{
+                  plots: [],
+                  buildings: opponent.placements.map((p) => ({
+                    uid: p.uid,
+                    buildingId: p.buildingId,
+                    level: p.level ?? 1,
+                    origin: p.origin,
+                    rotation: p.rotation,
+                  })),
+                }}
+                cell={14}
+                label={opponent.name}
+              />
+            </Panel>
+          )}
           <CityStats run={run} ctx={ctx} />
         </aside>
       </div>
@@ -644,7 +691,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
             <Wagon
               // Nouvelle clé à chaque caravane (manche ou relance) : les chariots rejouent leur arrivée
               // biome-ignore lint/suspicious/noArrayIndexKey: un chariot est un emplacement fixe de la caravane
-              key={`${run.round}-${run.rerolls}-${i}`}
+              key={`${run.round}-${run.shopRolls}-${i}`}
               index={i}
               order={run.shop.length - i}
               building={offer.kind === 'building' ? buildingById(offer.id) : undefined}
@@ -652,6 +699,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               price={offer.price}
               sold={offer.sold}
               pinned={offer.pinned}
+              gift={offer.gift}
               short={!offer.sold && offer.price > run.seals}
               held={held?.kind === 'offer' && held.index === i}
               pinLabel={offer.pinned ? s_.unpin : s_.pin(RUN_RULES.pinCost)}
@@ -660,7 +708,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               onPin={() => store().togglePin(i)}
             />
           ))}
-          <MerchantWagon key={`${run.round}-${run.rerolls}`} active={merchantActive}>
+          <MerchantWagon key={`${run.round}-${run.shopRolls}`} active={merchantActive}>
             {merchantActive && heldValue !== undefined && !pendingSell && (
               <span className={styles.dropChip}>
                 {s_.sell} <SealCoin value={`+${heldValue}`} size={30} />
@@ -695,7 +743,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         >
           {s_.reroll}
         </PlateButton>
-        <RibbonButton icon="sword" onClick={() => store().fight()}>
+        <RibbonButton icon="sword" onClick={fight}>
           {t.sandbox.fight}
         </RibbonButton>
       </footer>

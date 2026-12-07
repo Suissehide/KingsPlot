@@ -542,16 +542,67 @@
   padding-top: 8px;
 }
 
-.sunTimer {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
+.hpMirrored .hpFill {
+  left: auto;
+  right: 2px;
 }
 
-.sunLabel {
-  margin-top: -18px;
-  font-size: 18px;
+/* Chrono du combat (CombatClock) */
+.clock {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 4px 6px rgb(30 18 8 / 0.45));
+}
+
+.clockFace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.clockRim {
+  fill: var(--kp-color-ui-brass);
+  stroke: var(--kp-color-ui-ink-soft);
+  stroke-width: 1.5;
+}
+
+.clockInner {
+  fill: var(--kp-color-ui-panel-header);
+  stroke: var(--kp-color-ui-brass-light);
+  stroke-width: 1;
+}
+
+.clockMark {
+  stroke: rgb(62 44 28 / 0.45);
+  stroke-linecap: round;
+}
+
+.clockMarkOn {
+  stroke: var(--kp-color-ui-text-on-map);
+  stroke-linecap: round;
+}
+
+.clockLate .clockMarkOn {
+  stroke: #ff8a70;
+}
+
+.clockValue {
+  position: relative;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--kp-color-ui-text-on-dark);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.clockLate .clockValue {
+  color: #ff8a70;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -85,6 +85,16 @@ export function BuildingBlock({
   const joined = joinCells(cells)
   const first = labelIndex(cells)
   const last = sealIndex(cells)
+  const factionVars = {
+    '--faction': `var(--kp-color-faction-${building.faction})`,
+    '--seal': `var(--kp-color-rarity-${building.rarity}-seal)`,
+  }
+  const foot = (
+    <span className={styles.foot}>
+      {level > 1 && <span className={styles.level}>{t.game.levelShort(level)}</span>}
+      <span className={styles.seal} />
+    </span>
+  )
   return (
     <>
       {joined.map((j, i) => (
@@ -102,26 +112,45 @@ export function BuildingBlock({
             className ?? '',
           ].join(' ')}
           style={
-            {
-              gridColumn: j.cell.x + 1,
-              gridRow: j.cell.y + 1,
-              '--faction': `var(--kp-color-faction-${building.faction})`,
-              '--seal': `var(--kp-color-rarity-${building.rarity}-seal)`,
-            } as CSSProperties
+            { gridColumn: j.cell.x + 1, gridRow: j.cell.y + 1, ...factionVars } as CSSProperties
           }
         >
-          {i === first && showName && !sprite && (
+          {/* Avec modèle, le liseré passe sous la vignette : nom, niveau et sceau vont au calque du dessus */}
+          {!sprite && i === first && showName && (
             <span className={styles.name}>{content.name(building.id)}</span>
           )}
-          {i === first && label}
-          {i === last && (
-            <span className={styles.foot}>
-              {level > 1 && <span className={styles.level}>{t.game.levelShort(level)}</span>}
-              <span className={styles.seal} />
-            </span>
-          )}
+          {!sprite && i === first && label}
+          {!sprite && i === last && foot}
         </div>
       ))}
+      {sprite &&
+        joined.map(
+          (j, i) =>
+            (i === first || i === last) && (
+              <div
+                key={`o${key(j.cell)}`}
+                aria-hidden="true"
+                className={[
+                  styles.overlay,
+                  j.top ? styles.oTop : '',
+                  j.right ? styles.oRight : '',
+                  j.bottom ? styles.oBottom : '',
+                  j.left ? styles.oLeft : '',
+                  state ?? '',
+                ].join(' ')}
+                style={
+                  {
+                    gridColumn: j.cell.x + 1,
+                    gridRow: j.cell.y + 1,
+                    ...factionVars,
+                  } as CSSProperties
+                }
+              >
+                {i === first && label}
+                {i === last && foot}
+              </div>
+            ),
+        )}
       {sprite && (
         // Le modèle dépasse de son emprise vers le haut (vue penchée) : l'image est calée sur le
         // bas de l'emprise, et une rangée plus basse passe devant une rangée plus haute.

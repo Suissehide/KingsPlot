@@ -31,6 +31,15 @@ const WAGON_H = 208
 /** Inclinaison de la vue `board` : une unité de hauteur monte de LEAN case à l'écran. */
 const LEAN = 0.7
 
+/**
+ * Correction d'orientation des GLB dont la façade n'est pas tournée vers +Z (ASSETS.md),
+ * en quarts de tour dans le même sens que `rotation`. À retirer quand le modèle est corrigé.
+ */
+const MODEL_YAW: Readonly<Record<string, number>> = {
+  stable: 1,
+  'royal-archers': 1,
+}
+
 const models = new Map<string, Promise<Object3D | null>>()
 const sprites = new Map<string, Promise<string | null>>()
 
@@ -96,8 +105,19 @@ function render(req: SpriteRequest, model: Object3D): Promise<string | null> {
     const size = box.getSize(new THREE.Vector3())
     const center = box.getCenter(new THREE.Vector3())
     obj.position.set(-center.x, -box.min.y, -center.z)
+    // Correction d'orientation : on tourne le modèle seul, avant cadrage, et on échange
+    // largeur et profondeur sur un quart de tour impair
+    const yaw = (((MODEL_YAW[req.slug] ?? 0) % 4) + 4) % 4
+    const inner = new THREE.Group()
+    inner.add(obj)
+    inner.rotation.y = -yaw * (Math.PI / 2)
+    if (yaw % 2) {
+      const sx = size.x
+      size.x = size.z
+      size.z = sx
+    }
     const pivot = new THREE.Group()
-    pivot.add(obj)
+    pivot.add(inner)
 
     let width: number
     let height: number

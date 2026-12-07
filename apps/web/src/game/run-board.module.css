@@ -28,3 +28,44 @@
 .lifted.lifted {
   opacity: 0.35;
 }
+
+/* Joint entre deux parcelles voisines : un sillon sombre d'un pixel de chaque côté de la
+   frontière (2 px au total), sous les bâtiments et sous les retours de survol et de dépôt */
+.seamN,
+.seamE,
+.seamS,
+.seamW {
+  --seam-n: 0;
+  --seam-e: 0;
+  --seam-s: 0;
+  --seam-w: 0;
+}
+
+.seamN::after,
+.seamE::after,
+.seamS::after,
+.seamW::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-style: solid;
+  border-color: rgb(46 30 14 / 0.5);
+  border-width: var(--seam-n) var(--seam-e) var(--seam-s) var(--seam-w);
+}
+
+.seamN.seamN {
+  --seam-n: 1px;
+}
+
+.seamE.seamE {
+  --seam-e: 1px;
+}
+
+.seamS.seamS {
+  --seam-s: 1px;
+}
+
+.seamW.seamW {
+  --seam-w: 1px;
+}

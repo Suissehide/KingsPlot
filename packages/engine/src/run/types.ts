@@ -1,5 +1,6 @@
 import type { Cell, Rotation } from '../grid/grid.js'
 import type { BuildingDef, Faction, Rarity, ShapeId } from '../types.js'
+import type { CatalogEvent, CombatBuff } from './events.js'
 
 /** Déblocage d'un bâtiment (colonne « Déblocage » du tableur). */
 export type Unlock = 'start' | 'renown' | 'kingdom'
@@ -46,6 +47,8 @@ export interface RunCatalog {
   relics: readonly CatalogRelic[]
   /** Réserve d'adversaires prêts ; sans elle, les adversaires sont générés au hasard. */
   opponents?: readonly OpponentBoard[]
+  /** Événements aléatoires (G-18) ; sans eux, la run n'en a pas (simulateurs). */
+  events?: readonly CatalogEvent[]
 }
 
 export type PlayableFaction = Exclude<Faction, 'neutral'>
@@ -82,9 +85,24 @@ export interface Offer {
   price: number
   pinned: boolean
   sold: boolean
+  /** Offert par un événement : gratuit, gardé aux relances jusqu'à ce qu'on le prenne. */
+  gift?: boolean
 }
 
-export type RunPhase = 'shop' | 'reward' | 'over'
+/** `event` : un événement attend un choix avant la boutique (G-18). */
+export type RunPhase = 'shop' | 'event' | 'reward' | 'over'
+
+/** Ce qu'un événement résolu a donné, pour l'affichage. */
+export interface EventResult {
+  eventId: string
+  choice: number
+  /** Issue du tirage `chance`, `null` s'il n'y en avait pas. */
+  lucky: boolean | null
+  /** Bâtiments ajoutés (réserve ou caravane), parcelles offertes, bâtiment perdu ou monté. */
+  gained: string[]
+  lost: string[]
+  levelled: string[]
+}
 
 export interface RoundRecord {
   round: number
@@ -97,7 +115,7 @@ export interface RoundRecord {
 
 /** État sérialisable d'une run (sauvegardé tel quel). */
 export interface RunState {
-  version: 1
+  version: 2
   seed: number
   faction: PlayableFaction
   phase: RunPhase
@@ -125,6 +143,26 @@ export interface RunState {
   damageByBuilding: Record<string, number>
   /** Résultat final, quand `phase` vaut `over`. */
   outcome: 'victory' | 'defeat' | null
+  /** Événement en attente d'un choix (phase `event`). */
+  event: string | null
+  /** Dernière manche qui a eu un événement (0 : aucune). */
+  lastEventRound: number
+  /** Événements déjà vus pendant la run (pas tirés deux fois). */
+  seenEvents: string[]
+  /** Dernier événement résolu pendant la manche. */
+  eventResult: EventResult | null
+  /** Après la relique d'un événement, on revient à la boutique de la même manche. */
+  afterReward: 'nextRound' | 'shop'
+  /** Bonus et malus de combat gagnés par des événements. */
+  combatBuffs: CombatBuff[]
+  /** Relances gratuites restantes. */
+  freeRerolls: number
+  /** Réduction sur les bâtiments d'une faction pendant une manche. */
+  discount: { faction: Faction; amount: number; round: number } | null
+  /** Manche dont le combat devient une élite. */
+  eliteRound: number | null
+  /** Manche dont l'adversaire est révélé. */
+  revealRound: number | null
 }
 
 /** Ce que la méta apporte à une nouvelle run. */

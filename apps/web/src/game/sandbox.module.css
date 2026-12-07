@@ -75,29 +75,12 @@
   );
 }
 
-/* Ordre visuel : adversaire, rivière, joueur (la rivière vient après dans le DOM) */
 .opponent {
   order: 0;
 }
 
 .self {
   order: 2;
-}
-
-.river {
-  order: 1;
-  align-self: stretch;
-  margin: 0 calc(-1 * var(--kp-space-lg));
-  height: clamp(30px, 6dvh, 52px);
-  flex: none;
-  margin-top: -6px;
-  margin-bottom: -6px;
-}
-
-@media (min-width: 1101px) {
-  .river {
-    margin-right: calc(-22rem - 2 * var(--kp-space-lg));
-  }
 }
 
 .opponent,
@@ -279,16 +262,6 @@
 .outcome small {
   display: block;
   font-size: 16px;
-}
-
-.log {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-  font-size: var(--kp-font-size-small);
-  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .controls {

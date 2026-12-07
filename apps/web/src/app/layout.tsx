@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Cinzel, Spectral } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { LocaleSync } from '@/i18n/locale-sync'
+import { StandardPass } from '@/ui/standard-pass'
 import '../styles/tokens.css'
 import './globals.css'
 
@@ -10,6 +11,7 @@ import './globals.css'
 const display = Cinzel({ weight: '700', subsets: ['latin'], variable: '--font-display' })
 const body = Spectral({
   weight: ['400', '600', '700'],
+  style: ['normal', 'italic'],
   subsets: ['latin'],
   variable: '--font-body',
 })
@@ -31,6 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <LocaleSync />
         {children}
+        <StandardPass />
       </body>
     </html>
   )

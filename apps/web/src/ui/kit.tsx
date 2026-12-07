@@ -7,6 +7,7 @@ import { assetSlug } from '@/lib/assets'
 import { Icon, SpriteSymbol } from './icon'
 import styles from './kit.module.css'
 import { RelicArt } from './relic-art'
+import { useStandardRouter } from './standard-pass'
 
 /* Composants d'écran de docs/DESIGN.md §4 qui manquaient : onglets, interrupteur, curseur,
    titre en ruban, plaque de récompense, niche de relique, jeton de collection, barre d'écran. */
@@ -28,9 +29,19 @@ export function ScreenBar({
   renown?: number
 }) {
   const t = useT()
+  const go = useStandardRouter()
   return (
     <header className={styles.bar}>
-      <Link href={back} className={styles.back}>
+      <Link
+        href={back}
+        className={styles.back}
+        onClick={(e) => {
+          // Clic simple : retour sous l'étendard ; Ctrl/Cmd-clic garde le comportement du lien
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+          e.preventDefault()
+          void go(back, { back: true })
+        }}
+      >
         <Icon name="back" size={18} className={styles.backIcon} />
         {backLabel ?? t.ui.back}
       </Link>

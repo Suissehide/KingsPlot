@@ -115,6 +115,7 @@ export const codex = {
 export const run = {
   pause: 'Pause',
   ending: 'Fin de la run…',
+  toBattle: 'Au combat',
   round: (round: number) => `Manche ${round}`,
   resume: 'Reprendre',
   quit: 'Quitter vers le menu',
@@ -239,4 +240,28 @@ export const shop = {
   no: 'Non',
   buyback: (pct: number) => `Rachat · ${pct} %`,
   reroll: 'Nouvelle caravane',
+}
+
+/** Événement aléatoire au début de la boutique (G-18). */
+export const event = {
+  title: 'Événement',
+  round: (round: number) => `Manche ${round} · avant la caravane`,
+  choices: 'Choix',
+  pickTarget: 'Quel bâtiment doit monter de niveau ?',
+  level: (level: number) => `niveau ${level}`,
+  back: 'Retour',
+  relicTitle: 'Une relique à choisir',
+  continue: 'Vers la caravane',
+  lucky: 'La chance vous sourit.',
+  unlucky: 'La chance tourne mal.',
+  gained: (names: string) => `Obtenu : ${names}.`,
+  lost: (names: string) => `Perdu : ${names}.`,
+  levelled: (names: string) => `Niveau supérieur : ${names}.`,
+  done: "C'est réglé.",
+  gift: 'Offert',
+  freeRerolls: (n: number) => `${n} relance${n > 1 ? 's' : ''} gratuite${n > 1 ? 's' : ''}`,
+  scout: "Rapport d'éclaireur",
+  scoutDetail: (name: string, count: number) =>
+    `${name} : ${count} bâtiment${count > 1 ? 's' : ''}`,
+  forcedElite: 'Le combat de cette manche est une élite.',
 }

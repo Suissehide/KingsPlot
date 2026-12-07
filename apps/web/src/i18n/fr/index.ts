@@ -4,6 +4,7 @@ import {
   chooseKingdom,
   codex,
   common,
+  event,
   kingdom,
   menu,
   options,
@@ -34,4 +35,5 @@ export const fr = {
   runEnd,
   options,
   shop,
+  event,
 }
