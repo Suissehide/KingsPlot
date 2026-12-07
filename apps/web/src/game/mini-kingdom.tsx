@@ -16,11 +16,14 @@ const CELLS = Array.from({ length: BOARD_WIDTH * BOARD_HEIGHT }, (_, i) => ({
 export function MiniKingdom({
   run,
   cell = 22,
+  cellSize,
   label,
   className,
 }: {
   run: Pick<RunState, 'plots' | 'buildings'>
   cell?: number
+  /** Côté d'une case en CSS (ex. une variable qui suit la fenêtre) ; `cell` sinon. */
+  cellSize?: string
   label?: string
   className?: string
 }) {
@@ -37,7 +40,7 @@ export function MiniKingdom({
       role="img"
       aria-label={label ?? t.game.kingdom}
       className={cx(terrain.frame, styles.mini, className)}
-      style={{ '--cell': `${cell}px` } as CSSProperties}
+      style={{ '--cell': cellSize ?? `${cell}px` } as CSSProperties}
     >
       <div className={terrain.grid}>
         {CELLS.map(({ x, y }) => {
