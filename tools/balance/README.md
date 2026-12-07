@@ -50,6 +50,7 @@ pnpm --filter @kingsplot/balance opponents -- --runs 300 --keep 12
 
 Écrit `packages/data/src/generated/opponents.json` (G-17) : deux passes de runs du joueur
 automatique avec les règles du jeu (contre le générateur, puis contre les royaumes de la première
-passe), puis au plus 12 royaumes par manche (1 à 14) et par faction, moitié gagnants. À relancer
+passe), puis au plus 12 royaumes par manche (1 à 14) et par faction, moitié gagnants. Ces runs
+partent sans le kit du joueur (G-16) : Village Square 3×2 vide, ni Ferme ni Lumber Camp offerts. À relancer
 après tout changement d'équilibrage, puis vérifier avec `runs -- --exp opponents` (ligne
 « Réserve d'adversaires du jeu »).

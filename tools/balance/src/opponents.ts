@@ -8,10 +8,14 @@
  * royaume après la boutique (manche, faction, victoire ou non), puis on en garde au plus `keep`
  * par manche et par faction, en mêlant gagnants et perdants. À relancer après tout changement
  * d'équilibrage qui touche les bâtiments ou les règles de run.
+ *
+ * Le kit de départ (G-16 : Village Square 3×3 avec Ferme et Lumber Camp) est réservé au joueur :
+ * les adversaires sont enregistrés dans des runs qui partent de l'ancienne Village Square 3×2 vide.
  */
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { plots } from '@kingsplot/data'
 import {
   chooseRelic,
   deriveSeed,
@@ -19,8 +23,9 @@ import {
   type OpponentBoard,
   PLAYABLE_FACTIONS,
   Rng,
+  RUN_RULES,
 } from '@kingsplot/engine'
-import { type Config, ctx, def, setOpponentPool, shopPhase, startState } from './runs.js'
+import { type Config, catalog, ctx, def, setOpponentPool, shopPhase, startState } from './runs.js'
 
 const argNum = (name: string, value: number) => {
   const i = process.argv.indexOf(`--${name}`)
@@ -93,6 +98,11 @@ function sample(boards: readonly OpponentBoard[]): OpponentBoard[] {
   return kept
 }
 
+// Départ des adversaires : sans le kit du joueur (G-16), Village Square 3×2 vide.
+ctx.rules = { ...RUN_RULES, startingBuildings: [] }
+;(catalog as { plots: unknown }).plots = plots.map((p) =>
+  p.id === 'P00' ? { ...p, shape: '3x2', cells: 6 } : p,
+)
 setOpponentPool([])
 const first = sample(collect(100_000))
 process.stderr.write(`passe 1 : ${first.length} royaumes\n`)
