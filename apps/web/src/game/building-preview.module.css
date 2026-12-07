@@ -259,7 +259,6 @@
   padding: 8px 10px;
   border-radius: 6px;
   background: var(--kp-color-ui-parchment-inset);
-  border-left: 3px solid var(--seal);
   line-height: 1.4;
 }
 
