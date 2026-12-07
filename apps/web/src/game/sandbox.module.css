@@ -75,29 +75,12 @@
   );
 }
 
-/* Ordre visuel : adversaire, rivière, joueur (la rivière vient après dans le DOM) */
 .opponent {
   order: 0;
 }
 
 .self {
   order: 2;
-}
-
-.river {
-  order: 1;
-  align-self: stretch;
-  margin: 0 calc(-1 * var(--kp-space-lg));
-  height: clamp(30px, 6dvh, 52px);
-  flex: none;
-  margin-top: -6px;
-  margin-bottom: -6px;
-}
-
-@media (min-width: 1101px) {
-  .river {
-    margin-right: calc(-22rem - 2 * var(--kp-space-lg));
-  }
 }
 
 .opponent,
@@ -281,16 +264,6 @@
   font-size: 16px;
 }
 
-.log {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-  font-size: var(--kp-font-size-small);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
 .controls {
   position: fixed;
   left: var(--kp-space-lg);
@@ -316,193 +289,4 @@
   padding: 8px 0;
   background: #b9ab72;
   box-shadow: 0 -10px 12px -6px rgb(30 18 8 / 0.25);
-}
-
-/* Rivière + rapport de force (écran de combat) : le bloc prend la place de la rivière */
-.front {
-  /* Décalage du centre des domaines : colonnes 11rem (étendard) et 5rem (ressources) */
-  --domain-shift: 3rem;
-  order: 1;
-  align-self: stretch;
-  position: relative;
-  z-index: 2;
-  flex: none;
-  margin: -6px 0;
-}
-
-.front .river {
-  display: block;
-  margin-top: 0;
-  margin-bottom: 0;
-}
-
-@media (max-width: 700px) {
-  .front {
-    --domain-shift: 0px;
-  }
-}
-
-/* Plaque du rapport de force, sur la rivière, alignée sur les domaines */
-.balance {
-  position: absolute;
-  left: calc(50% + var(--domain-shift));
-  top: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 3px 14px 5px;
-  border: 1.5px solid var(--kp-color-ui-ink-soft);
-  border-radius: 8px;
-  background: var(--kp-color-ui-parchment);
-  box-shadow:
-    inset 0 0 0 2px var(--kp-color-ui-brass-light),
-    0 3px 0 rgb(30 18 8 / 0.35),
-    0 6px 14px rgb(30 18 8 / 0.25);
-  transition: box-shadow 300ms;
-}
-
-.balanceText {
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--kp-color-ui-ink);
-}
-
-.balanceRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.balanceEnd {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 4.2em;
-  font-family: var(--kp-font-body);
-  font-weight: 700;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: var(--kp-color-ui-ink);
-}
-
-.balanceEnd:last-child {
-  justify-content: flex-end;
-}
-
-.balanceBar {
-  position: relative;
-  width: clamp(120px, 18vw, 220px);
-  height: 10px;
-  border-radius: 5px;
-  border: 1px solid var(--kp-color-ui-ink-soft);
-  background: linear-gradient(90deg, var(--self) 0 var(--split), var(--foe) var(--split) 100%);
-  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.35);
-}
-
-/* Nœud de la corde : glisse vers le royaume qui perd du terrain */
-.balanceKnot {
-  position: absolute;
-  top: 50%;
-  left: var(--split);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 35% 35%, #ffe9a8, var(--kp-color-ui-brass) 70%);
-  border: 1.5px solid var(--kp-color-ui-ink-soft);
-  box-shadow: 0 1px 0 rgb(30 18 8 / 0.4);
-  transition: left 250ms ease-out;
-}
-
-.balance_ahead {
-  box-shadow:
-    inset 0 0 0 2px var(--kp-color-feedback-valid),
-    0 3px 0 rgb(30 18 8 / 0.35),
-    0 0 16px rgb(140 200 90 / 0.45);
-}
-
-.balance_ahead .balanceText {
-  color: color-mix(in srgb, var(--kp-color-feedback-valid) 70%, var(--kp-color-ui-ink));
-}
-
-.balance_behind {
-  box-shadow:
-    inset 0 0 0 2px var(--kp-color-feedback-alert),
-    0 3px 0 rgb(30 18 8 / 0.35),
-    0 0 16px rgb(220 80 60 / 0.4);
-}
-
-.balance_behind .balanceText {
-  color: var(--kp-color-feedback-alert);
-}
-
-/* Verdict : la plaque grossit et la phrase devient le résultat */
-.verdict {
-  animation: verdict-in 420ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
-}
-
-.verdict .balanceText {
-  font-size: 24px;
-  letter-spacing: var(--kp-font-display-tracking);
-}
-
-.balance_won.verdict {
-  background: color-mix(in srgb, var(--kp-color-ui-parchment) 80%, #ffd66b);
-  box-shadow:
-    inset 0 0 0 2px var(--kp-color-ui-brass),
-    0 3px 0 rgb(30 18 8 / 0.35),
-    0 0 28px rgb(255 200 90 / 0.75);
-}
-
-.balance_lost.verdict .balanceText {
-  color: var(--kp-color-feedback-alert);
-}
-
-@keyframes verdict-in {
-  0% {
-    transform: translate(-50%, -50%) scale(0.7);
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1.15);
-  }
-}
-
-/* Fin du combat : le vainqueur rayonne, le vaincu s'éteint */
-.won .standardSlot {
-  filter: drop-shadow(0 0 14px rgb(255 205 100 / 0.85));
-  transition: filter 400ms;
-}
-
-.fallen .domain,
-.fallen .standardSlot {
-  filter: grayscale(0.85) brightness(0.8);
-  transition: filter 600ms;
-}
-
-.fallen .standardSlot {
-  transform: rotate(-6deg) translateY(6px);
-  transition:
-    filter 600ms,
-    transform 600ms ease-in;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .verdict {
-    animation: none;
-    transform: translate(-50%, -50%) scale(1.15);
-  }
-
-  .balanceKnot {
-    transition: none;
-  }
-
-  .fallen .standardSlot {
-    transform: none;
-  }
 }

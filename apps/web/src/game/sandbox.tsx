@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useContent, useT } from '@/i18n'
 import {
+  CombatClock,
   type FactionId,
   KingdomStandard,
   Panel,
@@ -23,13 +24,13 @@ import {
   RoundButton,
   Segmented,
   StatusPennant,
-  SunTimer,
 } from '@/ui/components'
-import { River, WorldBackdrop } from '@/ui/world'
+import { WorldBackdrop } from '@/ui/world'
 import { nextRotation, place, remove } from './board'
 import { BoardView } from './board-view'
 import { BuildingPreview } from './building-preview'
 import { buildingById, FACTIONS, playableBuildings } from './catalog'
+import { CombatLog } from './combat-log'
 import { describeEvent } from './labels'
 import { Playback } from './playback'
 import styles from './sandbox.module.css'
@@ -170,8 +171,7 @@ export function Sandbox() {
     <div className={styles.screen}>
       <WorldBackdrop scene="combat" />
       <header className={styles.top}>
-        {/* Le moteur n'a pas encore de mort subite : la nuit commence à la fin du combat */}
-        <SunTimer seconds={seconds} suddenDeath={endSeconds} end={endSeconds} />
+        <CombatClock seconds={seconds} end={endSeconds} />
       </header>
 
       <main className={styles.field}>
@@ -238,7 +238,6 @@ export function Sandbox() {
             </section>
           )
         })}
-        <River className={styles.river} />
       </main>
 
       {editing ? (
@@ -333,14 +332,15 @@ export function Sandbox() {
                 {result.reason === 'timeout' && <small> {s_.timeout}</small>}
               </p>
             )}
-            <Panel title={t.combat.log}>
-              <ol className={styles.log}>
-                {frame.log.map((event, i) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: journal en lecture seule, recalculé à chaque image
-                  <li key={i}>{describeEvent(event, nameOf, t)}</li>
-                ))}
-              </ol>
-            </Panel>
+            <CombatLog
+              lines={frame.log.map((event) =>
+                describeEvent(event, nameOf, t, (uid) => (uid.startsWith('B-') ? 'B' : 'A')),
+              )}
+              sideColors={{
+                A: `var(--kp-color-faction-${factions.A})`,
+                B: `var(--kp-color-faction-${factions.B})`,
+              }}
+            />
             <PlateButton icon="back" onClick={backToEdit}>
               {s_.edit}
             </PlateButton>

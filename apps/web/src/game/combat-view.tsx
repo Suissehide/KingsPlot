@@ -11,21 +11,21 @@ import {
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useContent, useT } from '@/i18n'
 import {
+  ArmorShield,
+  CombatClock,
   type FactionId,
-  KingdomStandard,
-  Panel,
+  HpBar,
   ResourceCounter,
   RoundButton,
-  StatusPennant,
-  SunTimer,
 } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
 import { cx } from '@/ui/kit'
-import { River, WorldBackdrop } from '@/ui/world'
+import { WorldBackdrop } from '@/ui/world'
 import { BoardView } from './board-view'
+import { CombatLog } from './combat-log'
+import styles from './combat-view.module.css'
 import { describeEvent } from './labels'
 import { Playback } from './playback'
-import styles from './sandbox.module.css'
 
 const TICK_MS = 100
 /** Temps laissé au verdict (Victoire, Défaite) avant l'écran de résultat, en ms. */
@@ -44,8 +44,9 @@ export interface CombatSideView {
 const noop = () => {}
 
 /**
- * Lecture d'un combat déjà simulé (maquette combat.html) : adversaire en haut, joueur en bas,
- * journal à droite, commandes de lecture en bas à gauche. Le temps réel ne sert qu'à
+ * Lecture d'un combat déjà simulé : les deux domaines face à face (joueur à gauche,
+ * adversaire à droite ; empilés sur écran étroit), bandeau des PV avec le chrono au centre,
+ * journal flottant en bas à droite, commandes de lecture en bas à gauche. Le temps réel ne sert qu'à
  * l'affichage ; `onFinished` est appelé quand la lecture atteint la fin.
  */
 export function CombatView({
@@ -69,7 +70,7 @@ export function CombatView({
   /** Pause imposée de l'extérieur (menu pause ouvert). */
   paused?: boolean
   onFinished?: () => void
-  /** Contenu ajouté sous le journal (résultat, boutons). */
+  /** Bouton posé en haut à droite (menu pause). */
   aside?: ReactNode
 }) {
   const playback = useMemo(() => new Playback(result), [result])
@@ -122,73 +123,98 @@ export function CombatView({
 
   const t = useT()
   const content = useContent()
-  const names = useMemo(() => {
-    const map = new Map<string, string>()
+  const { names, owners } = useMemo(() => {
+    const names = new Map<string, string>()
+    const owners = new Map<string, Side>()
     for (const side of ['A', 'B'] as const) {
-      for (const p of sides[side].placements) map.set(p.uid, content.name(p.buildingId))
+      for (const p of sides[side].placements) {
+        names.set(p.uid, content.name(p.buildingId))
+        owners.set(p.uid, side)
+      }
     }
-    return map
+    return { names, owners }
   }, [sides, content])
   const nameOf = (uid: string) =>
     uid === '__kingdom__' ? t.combat.relics : (names.get(uid) ?? uid)
+  const ownerOf = (uid: string) => owners.get(uid)
   const endSeconds = DEFAULT_RULES.maxDurationSeconds
   const cooldowns = playback.cooldowns(tick)
   const winner = finished ? result.winner : undefined
+  const outcome = (side: Side) =>
+    winner && winner !== 'draw' ? (winner === side ? 'won' : 'fallen') : undefined
+  const lines = frame.log.map((event) => describeEvent(event, nameOf, t, ownerOf))
+  const sameFaction = sides.A.faction === sides.B.faction
+  const sideColors: Record<Side, string> = {
+    A: factionInk(sides.A.faction),
+    B: sameFaction ? 'var(--kp-color-action-primary)' : factionInk(sides.B.faction),
+  }
 
   return (
     <div className={styles.screen}>
       <WorldBackdrop scene="combat" />
-      <header className={styles.top}>
-        <SunTimer seconds={frame.tick / 10} suddenDeath={endSeconds} end={endSeconds} />
-      </header>
 
-      <main className={styles.field}>
-        {(['B', 'A'] as const).map((side) => {
+      <header className={styles.band}>
+        {(['A', 'B'] as const).map((side) => {
           const snapshot = frame.kingdoms[side]
           const hit = frame.hits[side]
           const fresh = hit.age !== undefined && hit.age < 3
           return (
+            <Champion
+              key={side}
+              side={side}
+              view={sides[side]}
+              hp={snapshot.hp}
+              maxHp={snapshot.maxHp}
+              armor={snapshot.armor}
+              trailHp={finished ? snapshot.hp : hit.trailHp}
+              armorHit={fresh && hit.absorbed}
+              outcome={outcome(side)}
+              style={calm || !fresh ? undefined : shake(hit.age ?? 0, hit.crit ? 6 : 3)}
+            >
+              {STATUSES.filter((s) => snapshot.statuses[s] > 0).map((s) => (
+                <StatusChip
+                  key={s}
+                  status={s}
+                  charges={snapshot.statuses[s]}
+                  label={t.labels.statuses[s]}
+                />
+              ))}
+              {snapshot.stunMs > 0 && (
+                <StatusChip
+                  status="stun"
+                  charges={Math.ceil(snapshot.stunMs / 1000)}
+                  label={t.labels.statuses.stun}
+                />
+              )}
+            </Champion>
+          )
+        })}
+        <div className={styles.clockSlot}>
+          <CombatClock seconds={frame.tick / 10} end={endSeconds} />
+        </div>
+        <BalanceGauge
+          self={frame.kingdoms.A}
+          foe={frame.kingdoms.B}
+          colors={{ self: sides.A.faction, foe: sameFaction ? 'neutral' : sides.B.faction }}
+          winner={winner}
+        />
+      </header>
+
+      <main className={styles.field}>
+        {(['A', 'B'] as const).map((side) => {
+          const snapshot = frame.kingdoms[side]
+          const hit = frame.hits[side]
+          const crit = hit.crit && hit.age !== undefined && hit.age < 3
+          const state = outcome(side)
+          return (
             <section
               key={side}
-              className={cx(
-                side === 'A' ? styles.self : styles.opponent,
-                winner && winner !== 'draw' && (winner === side ? styles.won : styles.fallen),
-              )}
+              className={cx(side === 'A' ? styles.self : styles.opponent, state && styles[state])}
               aria-label={sides[side].name}
             >
               <div
-                className={styles.standardSlot}
-                style={calm || !fresh ? undefined : shake(hit.age ?? 0, hit.crit ? 7 : 4)}
-              >
-                <KingdomStandard
-                  faction={sides[side].faction}
-                  name={sides[side].name}
-                  hp={snapshot.hp}
-                  maxHp={snapshot.maxHp}
-                  armor={snapshot.armor}
-                  trailHp={hit.trailHp}
-                  armorHit={fresh && hit.absorbed}
-                >
-                  {STATUSES.filter((s) => snapshot.statuses[s] > 0).map((s) => (
-                    <StatusPennant
-                      key={s}
-                      status={s}
-                      charges={snapshot.statuses[s]}
-                      label={t.labels.statuses[s]}
-                    />
-                  ))}
-                  {snapshot.stunMs > 0 && (
-                    <StatusPennant
-                      status="stun"
-                      charges={Math.ceil(snapshot.stunMs / 1000)}
-                      label={t.labels.statuses.stun}
-                    />
-                  )}
-                </KingdomStandard>
-              </div>
-              <div
                 className={styles.domain}
-                style={calm || !fresh || !hit.crit ? undefined : shake(hit.age ?? 0, 3)}
+                style={calm || !crit ? undefined : shake(hit.age ?? 0, 3)}
               >
                 <BoardView
                   placements={sides[side].placements}
@@ -219,28 +245,9 @@ export function CombatView({
             </section>
           )
         })}
-        <div className={styles.front}>
-          <River className={styles.river} />
-          <BalanceGauge
-            self={frame.kingdoms.A}
-            foe={frame.kingdoms.B}
-            factions={{ self: sides.A.faction, foe: sides.B.faction }}
-            winner={winner}
-          />
-        </div>
       </main>
 
-      <aside className={styles.side}>
-        <Panel title={t.combat.log}>
-          <ol className={styles.log}>
-            {frame.log.map((event, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: journal en lecture seule, recalculé à chaque image
-              <li key={i}>{describeEvent(event, nameOf, t)}</li>
-            ))}
-          </ol>
-        </Panel>
-        {aside}
-      </aside>
+      <CombatLog lines={lines} sideColors={sideColors} className={styles.log} />
 
       <footer className={styles.controls}>
         <RoundButton
@@ -267,7 +274,91 @@ export function CombatView({
           onClick={() => setTick(playback.totalTicks)}
         />
       </footer>
+
+      {aside && <div className={styles.aside}>{aside}</div>}
     </div>
+  )
+}
+
+/** Couleur d'encre lisible sur parchemin pour les noms d'un royaume dans le journal. */
+function factionInk(faction: FactionId) {
+  return `color-mix(in srgb, var(--kp-color-faction-${faction}) 80%, #2b2118)`
+}
+
+/**
+ * Un royaume dans le bandeau du haut : blason, nom, PV et Armure. Le joueur à gauche, sa
+ * barre se vide en partant du chrono ; l'adversaire en miroir à droite.
+ */
+function Champion({
+  side,
+  view,
+  hp,
+  maxHp,
+  armor,
+  trailHp,
+  armorHit,
+  outcome,
+  style,
+  children,
+}: {
+  side: Side
+  view: CombatSideView
+  hp: number
+  maxHp: number
+  armor: number
+  trailHp: number
+  /** L'Armure vient d'encaisser un coup : le bouclier tressaute. */
+  armorHit: boolean
+  outcome?: 'won' | 'fallen'
+  /** Secousse quand le royaume est touché. */
+  style?: CSSProperties
+  children?: ReactNode
+}) {
+  return (
+    <div
+      className={cx(
+        side === 'A' ? styles.championSelf : styles.championOpponent,
+        outcome && styles[`champion_${outcome}`],
+      )}
+      style={{ '--faction': `var(--kp-color-faction-${view.faction})`, ...style } as CSSProperties}
+    >
+      <span className={styles.crest}>
+        <SpriteSymbol id={`banner-${view.faction}`} width={40} />
+      </span>
+      <div className={styles.championBody}>
+        <span className={styles.championName}>{view.name}</span>
+        {/* Bouclier d'Armure au bout de la barre de PV, côté chrono */}
+        <div className={styles.vitals}>
+          <HpBar hp={hp} maxHp={maxHp} width="100%" mirrored={side === 'B'} trailHp={trailHp} />
+          <ArmorShield
+            value={armor}
+            size={40}
+            className={cx(styles.shield, armorHit && styles.shieldHit)}
+          />
+        </div>
+        <div className={styles.statuses}>{children}</div>
+      </div>
+    </div>
+  )
+}
+
+/** Statut actif : petite pastille à la couleur du statut, avec ses charges. */
+function StatusChip({
+  status,
+  charges,
+  label,
+}: {
+  status: string
+  charges: number
+  label: string
+}) {
+  return (
+    <span
+      className={styles.statusChip}
+      style={{ '--status': `var(--kp-color-status-${status})` } as CSSProperties}
+    >
+      {label} <b>{charges}</b>
+    </span>
   )
 }
 
@@ -287,24 +378,25 @@ function useCalm(option: boolean): boolean {
 /** Secousse amortie après un coup, calculée depuis le temps de lecture (pause et vitesse comprises). */
 function shake(age: number, amplitude: number): CSSProperties {
   const k = Math.max(0, 1 - age / 3)
-  return {
-    transform: `translate(${(Math.sin(age * 9) * amplitude * k).toFixed(1)}px, ${(Math.cos(age * 13) * amplitude * 0.4 * k).toFixed(1)}px)`,
-  }
+  const x = Math.sin(age * 9) * amplitude * k
+  const y = Math.cos(age * 13) * amplitude * 0.4 * k
+  return { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` }
 }
 
 /**
- * Rapport de force posé sur la rivière : la part de PV restante de chaque royaume, en tir à la
- * corde. Le nœud penche vers celui qui perd ; à la fin, le verdict remplace la phrase.
+ * Rapport de force sous le chrono : la part de PV restante de chaque royaume, en tir à la corde
+ * (joueur à gauche, adversaire à droite, comme le bandeau). Le nœud glisse vers celui qui perd ;
+ * à la fin, le verdict remplace la phrase.
  */
 function BalanceGauge({
   self,
   foe,
-  factions,
+  colors,
   winner,
 }: {
   self: { hp: number; maxHp: number }
   foe: { hp: number; maxHp: number }
-  factions: { self: FactionId; foe: FactionId }
+  colors: { self: FactionId; foe: FactionId | 'neutral' }
   winner?: Side | 'draw'
 }) {
   const t = useT()
@@ -338,30 +430,19 @@ function BalanceGauge({
       aria-label={`${text}. ${t.combat.balance(a, b)}`}
       className={cx(styles.balance, styles[`balance_${mood}`], winner && styles.verdict)}
     >
-      <span className={styles.balanceText}>{text}</span>
-      <span className={styles.balanceRow}>
-        <span className={styles.balanceEnd}>
-          <SpriteSymbol id={`banner-${factions.self}`} width={18} />
-          {a}&nbsp;%
-        </span>
-        <span
-          className={styles.balanceBar}
-          style={
-            {
-              '--split': `${split}%`,
-              '--self': `var(--kp-color-faction-${factions.self})`,
-              // Même faction des deux côtés : l'adversaire passe en neutre pour rester lisible
-              '--foe': `var(--kp-color-faction-${factions.foe === factions.self ? 'neutral' : factions.foe})`,
-            } as CSSProperties
-          }
-        >
-          <span className={styles.balanceKnot} />
-        </span>
-        <span className={styles.balanceEnd}>
-          {b}&nbsp;%
-          <SpriteSymbol id={`banner-${factions.foe}`} width={18} />
-        </span>
+      <span
+        className={styles.balanceBar}
+        style={
+          {
+            '--split': `${split}%`,
+            '--self': `var(--kp-color-faction-${colors.self})`,
+            '--foe': `var(--kp-color-faction-${colors.foe})`,
+          } as CSSProperties
+        }
+      >
+        <span className={styles.balanceKnot} />
       </span>
+      <span className={styles.balanceText}>{text}</span>
     </div>
   )
 }
