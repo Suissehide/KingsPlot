@@ -26,6 +26,17 @@ export const labels = {
     fervor: 'Ferveur',
     stun: 'Étourdissement',
   },
+  /** Ce que fait un statut, sans chiffres (ils sont dans la Légende du tableur). */
+  statusHints: {
+    burn: 'Des dégâts chaque seconde',
+    plague: 'Moins de soins reçus',
+    siege: 'Des cooldowns ennemis plus lents',
+    morale: 'Plus de dégâts',
+    vigilance: 'Plus de précision',
+    smoke: 'Moins de précision',
+    fervor: 'Des déclenchements plus rapides',
+    stun: 'Des cooldowns en pause',
+  },
   tags: {
     military: 'Militaire',
     defense: 'Défense',

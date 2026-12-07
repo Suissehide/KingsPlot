@@ -62,3 +62,10 @@
 .icon small {
   color: var(--kp-color-ui-text-on-dark);
 }
+
+.eventChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--kp-space-md);
+  width: 100%;
+}

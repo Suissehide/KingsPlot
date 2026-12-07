@@ -1,0 +1,244 @@
+/* Proposition d'événement (docs/DESIGN.md §4.2) : carte-radio et registre de termes. */
+
+.card {
+  --tone: var(--kp-color-ui-ink-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px 16px;
+  border: 1.5px solid var(--kp-color-ui-ink-soft);
+  border-radius: var(--kp-radius-plate);
+  background: var(--kp-color-ui-parchment-inset);
+  color: var(--kp-color-ui-ink);
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.card:hover:not(.blocked) {
+  background: color-mix(
+    in srgb,
+    var(--kp-color-ui-parchment-inset) 70%,
+    var(--kp-color-ui-parchment)
+  );
+}
+
+.card:has(.radio:focus-visible) {
+  outline: 2px solid var(--kp-color-ui-brass-light);
+  outline-offset: 2px;
+}
+
+/* Choisie : double cadre de laiton, comme la niche de relique choisie. */
+.selected {
+  border-color: var(--kp-color-ui-ink);
+  background: var(--kp-color-ui-parchment);
+  box-shadow:
+    inset 0 0 0 3px var(--kp-color-ui-parchment),
+    inset 0 0 0 5px var(--kp-color-ui-brass-light),
+    0 0 0 3px var(--kp-color-ui-brass);
+  transform: translateY(-4px);
+}
+
+.blocked {
+  cursor: not-allowed;
+  border-style: dashed;
+  color: var(--kp-color-ui-ink-muted);
+}
+
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  letter-spacing: var(--kp-font-display-tracking);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+/* Case à cocher losange : vide, puis cochée quand la proposition est choisie. */
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: -2px;
+  border: 1.5px solid var(--kp-color-ui-ink-soft);
+  background: var(--kp-color-ui-parchment);
+  transform: rotate(45deg);
+}
+
+.mark > svg {
+  transform: rotate(-45deg);
+}
+
+.selected .mark {
+  background: var(--kp-color-ui-brass);
+  border-color: var(--kp-color-ui-ink);
+  color: var(--kp-color-ui-ink);
+}
+
+/* Registre : une marge de couleur par camp, l'intitulé en italique de la même encre. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 12px;
+  border-left: 3px solid var(--tone);
+}
+
+.cost {
+  --tone: var(--kp-color-feedback-alert);
+}
+
+.gain {
+  --tone: var(--kp-color-feedback-bonus-active);
+}
+
+.risk {
+  --tone: var(--kp-color-ui-ink-soft);
+}
+
+.sectionLabel {
+  font-style: italic;
+  font-size: 15px;
+  color: var(--tone);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.rowMain {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.rowDetail,
+.rowWhen {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--kp-color-ui-ink-muted);
+}
+
+.rowWhen {
+  font-style: italic;
+}
+
+.glyph,
+.glyphBare {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+
+.glyph {
+  border: 1.5px solid var(--kp-color-ui-ink);
+  border-radius: 50%;
+  background: var(--kp-color-ui-parchment);
+  color: var(--kp-color-ui-ink);
+}
+
+.glyphSeal {
+  background: var(--kp-color-currency-seal);
+  color: var(--kp-color-action-on-dark);
+}
+
+.glyphStatus {
+  color: var(--kp-color-action-on-dark);
+}
+
+/* Tirage : la pièce est coupée à la probabilité, part verte = réussite. */
+.gambleHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--tone);
+}
+
+.coin {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--kp-color-ui-ink);
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--kp-color-feedback-bonus-active) 0 var(--p),
+    var(--kp-color-feedback-alert) var(--p) 100%
+  );
+}
+
+.gamble {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.branch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--tone);
+}
+
+.nothing {
+  font-style: italic;
+  color: var(--kp-color-ui-ink-muted);
+}
+
+.blocked .section,
+.blocked .nothing {
+  opacity: 0.55;
+}
+
+.reason {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--kp-color-feedback-alert);
+}
+
+.reason > svg {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .selected {
+    transform: none;
+  }
+}

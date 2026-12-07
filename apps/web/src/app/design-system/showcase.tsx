@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { EventChoiceCard } from '@/game/event-choice'
+import type { ChoiceTerms } from '@/game/event-terms'
 import {
   ArmorShield,
   CombatClock,
@@ -19,12 +21,64 @@ import { Icon } from '@/ui/icon'
 import { ScreenBar } from '@/ui/kit'
 import styles from './showcase.module.css'
 
+/** Termes d'exemple pour la proposition d'événement (DESIGN.md §4.2). */
+const EVENT_TERMS: ChoiceTerms[] = [
+  {
+    label: 'Acheter une babiole',
+    sections: [
+      { tone: 'cost', label: 'Tu paies', lines: [{ icon: { kind: 'seal' }, text: '3 Sceaux' }] },
+      {
+        tone: 'gain',
+        label: 'Tu reçois',
+        lines: [
+          {
+            icon: { kind: 'icon', name: 'hammer' },
+            text: 'Un bâtiment rare au hasard',
+            detail: 'Placé dans ta réserve',
+          },
+        ],
+      },
+    ],
+    gamble: null,
+  },
+  {
+    label: 'Les fouiller',
+    sections: [],
+    gamble: {
+      label: 'Une chance sur deux',
+      p: 0.5,
+      success: [{ icon: { kind: 'icon', name: 'relic' }, text: 'Une relique à choisir parmi 3' }],
+      failure: [{ icon: { kind: 'life' }, text: '−1 vie' }],
+    },
+  },
+  {
+    label: 'Laisser passer',
+    sections: [
+      {
+        tone: 'cost',
+        label: 'Tu paies',
+        lines: [
+          {
+            icon: { kind: 'status', id: 'plague' },
+            text: 'Peste 4 sur ton royaume',
+            detail: 'Moins de soins reçus',
+            when: 'Au prochain combat',
+          },
+        ],
+      },
+    ],
+    gamble: null,
+  },
+  { label: 'Passer son chemin', sections: [], gamble: null },
+]
+
 const ICONS = ['food', 'gold', 'wood', 'stone', 'sword', 'clock', 'aim', 'crit', 'pin', 'rotate']
 
 /** Planche des composants d'interface, à comparer avec design/ui/reference/ds-composants-ui.html. */
 export function Showcase() {
   const [speed, setSpeed] = useState(1)
   const [seconds, setSeconds] = useState(18)
+  const [choice, setChoice] = useState(0)
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>Composants d'interface</h1>
@@ -111,6 +165,21 @@ export function Showcase() {
             />
           </div>
         </Panel>
+      </Section>
+
+      <Section title="Propositions d'événement : normale, choisie, impossible">
+        <div className={styles.eventChoices}>
+          {EVENT_TERMS.map((terms, i) => (
+            <EventChoiceCard
+              key={terms.label}
+              name="showcase-event"
+              terms={terms}
+              selected={choice === i}
+              blockedReason={i === 2 ? 'Pas assez de Sceaux.' : null}
+              onSelect={() => setChoice(i)}
+            />
+          ))}
+        </div>
       </Section>
 
       <Section title="Icônes provisoires">
