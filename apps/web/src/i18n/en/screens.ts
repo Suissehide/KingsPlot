@@ -123,7 +123,7 @@ export const roundResult: typeof fr.roundResult = {
   victory: 'Victory',
   defeat: 'Defeat',
   subtitle: (round, elite, opponent) =>
-    `Round ${round}${elite ? ' · elite combat' : ''} · against ${opponent}`,
+    `Round ${round}, ${elite ? 'elite combat against' : 'against'} ${opponent}`,
   seals: (n) => `+${n} Seals`,
   income: 'end-of-round income',
   wins: (wins, of) => `${wins} win${wins > 1 ? 's' : ''} out of ${of}`,
@@ -132,6 +132,7 @@ export const roundResult: typeof fr.roundResult = {
   noLifeLost: 'no life lost',
   relicChoice: 'Relic choice',
   chooseRelic: 'Choose a relic',
+  ownedRelics: 'Your relics',
   skip: 'Take nothing',
   summary: 'See the summary',
   next: 'Next round',

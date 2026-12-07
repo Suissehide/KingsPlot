@@ -325,7 +325,7 @@ function Codex() {
                 name={content.name(r.id)}
                 assetName={r.name}
                 category={r.category}
-                rarityLabel={t.labels.rarities[r.rarity]}
+                rarity={r.rarity}
                 source={t.labels.relicSources[r.source]}
                 effect={content.effect(r.id)}
                 chosen={relic === r.id}
