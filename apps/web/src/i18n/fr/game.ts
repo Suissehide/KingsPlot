@@ -100,7 +100,20 @@ export const errors = {
 
 /** Fiche d'une pièce (survol). */
 export const preview = {
-  price: 'Prix en Sceaux',
+  buyPrice: 'Prix',
+  sellPrice: 'Revente',
+  effect: 'Effet',
+  bonuses: 'Bonus de position',
+  areas: {
+    adjacent: 'Cases voisines',
+    radius: 'Dans un rayon',
+    row: 'Même ligne',
+    column: 'Même colonne',
+    above: 'Juste au-dessus',
+    grid: 'Toute la grille',
+    edge: 'Bord du domaine',
+    bottomRow: 'Rangée du bas',
+  },
   damage: 'Dégâts',
   cooldown: 'Recharge',
   accuracy: 'Précision',

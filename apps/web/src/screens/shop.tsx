@@ -19,7 +19,7 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { nextRotation } from '@/game/board'
 import { BuildingModel } from '@/game/building-model'
-import { BuildingPreview, PlotPreview } from '@/game/building-preview'
+import { BuildingPreview, PlotPreview, type PriceTag } from '@/game/building-preview'
 import {
   caravanLeaving,
   caravanStill,
@@ -86,6 +86,8 @@ interface Hovered {
   kind: 'building' | 'plot'
   id: string
   level?: number
+  /** Prix du chariot, ou valeur de revente d'une pièce possédée ; rien pour un sol posé. */
+  price?: PriceTag
   anchor: { left: number; top: number; right: number; bottom: number }
 }
 
@@ -285,6 +287,11 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         key: raw,
         kind: offer.kind,
         id: offer.id,
+        price: {
+          value: offer.price,
+          kind: 'buy',
+          base: (offer.kind === 'building' ? buildingById(offer.id) : plotDef(offer.id)).price,
+        },
         anchor: box(wagon.getBoundingClientRect()),
       }
     }
@@ -296,6 +303,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         kind: 'building',
         id: b.buildingId,
         level: b.level,
+        price: { value: sellValue(ctx, b), kind: 'sell' },
         anchor: box(el.getBoundingClientRect()),
       }
     }
@@ -325,6 +333,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           kind: 'building',
           id: b.buildingId,
           level: b.level,
+          price: { value: sellValue(ctx, b), kind: 'sell' },
           anchor,
         }
       }
@@ -751,9 +760,13 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       {hovered && !held && (
         <HoverCard hovered={hovered}>
           {hovered.kind === 'building' ? (
-            <BuildingPreview building={buildingById(hovered.id)} level={hovered.level} />
+            <BuildingPreview
+              building={buildingById(hovered.id)}
+              level={hovered.level}
+              price={hovered.price}
+            />
           ) : (
-            <PlotPreview plot={plotDef(hovered.id)} />
+            <PlotPreview plot={plotDef(hovered.id)} price={hovered.price} />
           )}
         </HoverCard>
       )}
