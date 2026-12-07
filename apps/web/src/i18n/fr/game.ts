@@ -45,6 +45,7 @@ export const combat = {
   relics: 'Reliques',
   resources: 'Ressources',
   log: 'Journal',
+  logEmpty: 'Les bâtiments se mettent en place…',
   pause: 'Pause',
   replay: 'Revoir',
   play: 'Lecture',

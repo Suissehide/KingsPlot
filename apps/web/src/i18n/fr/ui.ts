@@ -3,9 +3,7 @@ export const ui = {
   back: 'Retour',
   renown: 'Renommée',
   hitPoints: 'Points de vie',
-  sunTimer: (seconds: number, suddenDeath: number) =>
-    `Temps : ${seconds} secondes, mort subite à ${suddenDeath} secondes`,
-  suddenDeath: 'Nuit : mort subite',
+  combatClock: (seconds: number, end: number) => `Temps : ${seconds} secondes sur ${end}`,
   relicCategories: {
     combat: 'Combat',
     placement: 'Placement',

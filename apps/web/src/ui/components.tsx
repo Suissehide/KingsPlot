@@ -184,7 +184,18 @@ export function Segmented<T extends string | number>({
 }
 
 /** Barre de PV incrustée, valeur centrée. */
-export function HpBar({ hp, maxHp, width = 220 }: { hp: number; maxHp: number; width?: number }) {
+export function HpBar({
+  hp,
+  maxHp,
+  width = 220,
+  mirrored = false,
+}: {
+  hp: number
+  maxHp: number
+  width?: number | string
+  /** La barre se vide vers la gauche (royaume placé à droite). */
+  mirrored?: boolean
+}) {
   const ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)))
   const shown = Math.ceil(Math.max(0, hp))
   const t = useT()
@@ -195,7 +206,7 @@ export function HpBar({ hp, maxHp, width = 220 }: { hp: number; maxHp: number; w
       aria-valuemin={0}
       aria-valuemax={maxHp}
       aria-valuenow={shown}
-      className={styles.hpBar}
+      className={cx(styles.hpBar, mirrored && styles.hpMirrored)}
       style={{ width }}
     >
       <div className={styles.hpFill} style={{ width: `calc(${ratio * 100}% - 4px)` }} />
@@ -362,69 +373,44 @@ export function KingdomStandard({
 }
 
 /**
- * Arc de temps du combat : le soleil avance de 0 à `suddenDeath` (jour), puis la nuit en
- * pointillés jusqu'à `end` (mort subite). Les bornes viennent du moteur.
+ * Chrono du combat : médaillon de laiton, une graduation par seconde jusqu'à la limite de
+ * sécurité du moteur (`end`). Les graduations écoulées s'allument ; les dix dernières
+ * secondes passent au rouge.
  */
-export function SunTimer({
-  seconds,
-  suddenDeath,
-  end,
-}: {
-  seconds: number
-  suddenDeath: number
-  end: number
-}) {
-  const W = 360
-  const H = 96
-  const point = (t: number) => {
-    const a = Math.PI * (1 - Math.max(0, Math.min(1, t / end)))
-    return { x: W / 2 + (W / 2 - 16) * Math.cos(a), y: H - 6 - (H - 26) * Math.sin(a) }
-  }
-  const arc = (from: number, to: number) => {
-    const steps = 24
-    let d = ''
-    for (let i = 0; i <= steps; i++) {
-      const p = point(from + ((to - from) * i) / steps)
-      d += `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`
-    }
-    return d
-  }
-  const sun = point(seconds)
-  const night = seconds >= suddenDeath
+export function CombatClock({ seconds, end }: { seconds: number; end: number }) {
   const t = useT()
+  const shown = Math.min(end, Math.floor(seconds))
+  const marks = Math.max(1, Math.round(end))
+  const late = end - seconds <= 10
+  const R = 40
   return (
     <div
       role="img"
-      aria-label={t.ui.sunTimer(Math.floor(seconds), suddenDeath)}
-      className={styles.sunTimer}
+      aria-label={t.ui.combatClock(shown, end)}
+      className={cx(styles.clock, late && styles.clockLate)}
     >
-      <svg aria-hidden="true" width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
-        <path
-          d={arc(0, suddenDeath)}
-          fill="none"
-          stroke="var(--kp-color-ui-brass-light)"
-          strokeWidth="4"
-        />
-        <path
-          d={arc(suddenDeath, end)}
-          fill="none"
-          stroke="var(--kp-color-ui-ink-soft)"
-          strokeWidth="3"
-          strokeDasharray="2 6"
-          strokeLinecap="round"
-        />
-        <circle
-          cx={sun.x}
-          cy={sun.y}
-          r={night ? 9 : 12}
-          fill={night ? 'var(--kp-color-world-cloud)' : 'var(--kp-color-currency-renown)'}
-          stroke="var(--kp-color-ui-ink-soft)"
-          strokeWidth="1.5"
-        />
+      <svg aria-hidden="true" viewBox="-50 -50 100 100" className={styles.clockFace}>
+        <circle r="48" className={styles.clockRim} />
+        <circle r="34" className={styles.clockInner} />
+        {Array.from({ length: marks }, (_, i) => {
+          const a = (i / marks) * Math.PI * 2 - Math.PI / 2
+          const major = i % 5 === 0
+          const r0 = major ? R - 7 : R - 4
+          return (
+            <line
+              // biome-ignore lint/suspicious/noArrayIndexKey: graduations fixes
+              key={i}
+              x1={(Math.cos(a) * r0).toFixed(2)}
+              y1={(Math.sin(a) * r0).toFixed(2)}
+              x2={(Math.cos(a) * R).toFixed(2)}
+              y2={(Math.sin(a) * R).toFixed(2)}
+              className={i < seconds ? styles.clockMarkOn : styles.clockMark}
+              strokeWidth={major ? 2.4 : 1.6}
+            />
+          )
+        })}
       </svg>
-      <span className={cx(styles.onMap, styles.sunLabel)}>
-        {night ? t.ui.suddenDeath : `${Math.floor(seconds)} s`}
-      </span>
+      <span className={styles.clockValue}>{shown}</span>
     </div>
   )
 }

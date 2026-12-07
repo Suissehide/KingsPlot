@@ -1,0 +1,209 @@
+/* Journal de combat flottant (CombatLog) : une feuille de parchemin posée sur la carte. */
+
+.log {
+  --side-A: var(--kp-color-faction-crown);
+  --side-B: var(--kp-color-action-primary);
+  display: flex;
+  flex-direction: column;
+  width: min(23rem, calc(100vw - 2 * var(--kp-space-md)));
+  max-height: min(42dvh, 26rem);
+  border: var(--kp-border-frame) solid var(--kp-color-ui-ink-soft);
+  border-radius: var(--kp-radius-panel);
+  background: rgb(230 213 168 / 0.94);
+  box-shadow:
+    inset 0 0 0 3px rgb(255 243 220 / 0.35),
+    0 10px 24px rgb(30 18 8 / 0.4);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+}
+
+.closed {
+  max-height: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--kp-touch-target-min);
+  padding: 0 12px 0 14px;
+  border: 0;
+  background: var(--kp-color-ui-panel-header);
+  color: var(--kp-color-ui-text-on-dark);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.head:focus-visible {
+  outline: 3px solid var(--kp-color-feedback-drop-glow);
+  outline-offset: -3px;
+}
+
+.title {
+  flex: 1;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 17px;
+  letter-spacing: var(--kp-font-display-tracking);
+}
+
+.count {
+  min-width: 2.2em;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgb(241 226 184 / 0.16);
+  font-family: var(--kp-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.chevron {
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(2px) rotate(-135deg);
+  transition: transform 160ms ease;
+}
+
+.closed .chevron {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 8px 14px 12px;
+  display: grid;
+  gap: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--kp-font-body);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--kp-color-ui-ink);
+  font-variant-numeric: lining-nums tabular-nums;
+  --tone: var(--kp-color-ui-ink);
+  /* Les lignes anciennes s'effacent vers le bas */
+  mask-image: linear-gradient(to bottom, #000 70%, rgb(0 0 0 / 0.35));
+}
+
+/* Replié : seule la dernière ligne reste lisible */
+.closed .lines {
+  padding-block: 6px 8px;
+  mask-image: none;
+}
+
+.closed .lines > li:not(:first-child) {
+  display: none;
+}
+
+.lines > li {
+  padding-left: 12px;
+  text-indent: -12px;
+}
+
+/* La ligne la plus récente porte la couleur pleine, les suivantes un peu moins */
+.lines > li:first-child {
+  font-size: 16px;
+}
+
+.damage {
+  --tone: var(--kp-color-stat-damage);
+}
+
+.heal {
+  --tone: var(--kp-color-stat-heal);
+}
+
+.armor {
+  --tone: #4f6577;
+}
+
+.resource {
+  --tone: #8a5a1c;
+}
+
+.stun {
+  --tone: #6d3fa0;
+}
+
+.status {
+  font-weight: 700;
+  font-style: italic;
+  color: color-mix(in srgb, var(--status, var(--kp-color-ui-ink)) 50%, #2b2118);
+}
+
+/* Ligne de statut : le chiffre prend la teinte du statut */
+li.status {
+  --tone: color-mix(in srgb, var(--status, var(--kp-color-ui-ink)) 50%, #2b2118);
+  font-weight: 400;
+  font-style: normal;
+  color: var(--kp-color-ui-ink);
+}
+
+.muted {
+  --tone: var(--kp-color-ui-ink-muted);
+  color: var(--kp-color-ui-ink-muted);
+  font-style: italic;
+}
+
+.end {
+  margin-top: 2px;
+  padding: 4px 0 2px;
+  text-indent: 0;
+  border-top: 1px solid var(--kp-color-ui-parchment-rule);
+  border-bottom: 1px solid var(--kp-color-ui-parchment-rule);
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  letter-spacing: var(--kp-font-display-tracking);
+  text-align: center;
+  color: var(--kp-color-ui-panel-header);
+}
+
+.sideA,
+.sideB {
+  font-weight: 700;
+}
+
+.sideA {
+  color: var(--side-A);
+}
+
+.sideB {
+  color: var(--side-B);
+}
+
+.number {
+  font-weight: 700;
+  color: var(--tone);
+}
+
+.damage .number {
+  font-size: 1.08em;
+}
+
+.aside {
+  font-style: italic;
+  color: var(--kp-color-ui-ink-muted);
+}
+
+/* Coup critique : la précision passe en rouge */
+.damage .aside {
+  color: var(--kp-color-stat-damage);
+  font-weight: 600;
+}
+
+.empty {
+  font-style: italic;
+  color: var(--kp-color-ui-ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
