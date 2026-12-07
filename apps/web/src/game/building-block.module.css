@@ -1,8 +1,17 @@
 /* Bloc provisoire d'un bâtiment posé (DESIGN.md §5 et §7) : toit en aplat teinté de la faction,
    arête claire en haut, flanc sombre en bas, ombre portée. Les côtés soudés n'ont ni marge ni filet. */
 
+/* Retrait d'un bâtiment dans sa case, côtés extérieurs : le sol reste visible et attrapable
+   sur cette bande (PLOT_RIM dans shop.tsx). Le modèle 3D est réduit d'autant. */
+.block,
+.overlay,
+.modelSlot {
+  --kp-building-inset: max(3px, calc(var(--cell, 48px) * 0.1));
+  --kp-model-scale: 0.8;
+}
+
 .block {
-  --inset: max(2px, calc(var(--cell, 48px) * 0.06));
+  --inset: var(--kp-building-inset);
   position: relative;
   z-index: 1;
   margin: var(--inset);
@@ -157,16 +166,16 @@
 
 .model {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
+  left: calc((1 - var(--kp-model-scale)) * 50%);
+  bottom: calc((1 - var(--kp-model-scale)) * 50%);
+  width: calc(var(--kp-model-scale) * 100%);
   height: auto;
   pointer-events: none;
   filter: drop-shadow(2px 4px 0 rgb(30 18 8 / 0.35));
 }
 
 .overlay {
-  --inset: max(2px, calc(var(--cell, 48px) * 0.06));
+  --inset: var(--kp-building-inset);
   position: relative;
   z-index: 20;
   margin: var(--inset);
