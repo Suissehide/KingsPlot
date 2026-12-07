@@ -125,7 +125,7 @@ Coder contre des **emplacements**, pas contre des fichiers. `design/ui/asset-slo
 
 ### Modèles 3D
 
-Un composant `<BuildingModel slug view />` avec trois vues du même GLB, servi depuis le bucket MinIO `kingsplot` : `${NEXT_PUBLIC_ASSETS_URL}/models/<slug>.glb` (D-10, `apps/web/src/lib/assets.ts`). Les GLB ne sont pas dans le dépôt : en local, `assets/models/` (ignoré par git) est envoyé sur le stockage S3 par `pnpm models:sync`.
+Un composant `<BuildingModel slug view />` avec trois vues du même GLB, servi depuis le bucket S3 (`kings-plot` sur le MinIO du serveur, `kingsplot` en local) : `${NEXT_PUBLIC_ASSETS_URL}/models/<slug>.glb` (D-10, `apps/web/src/lib/assets.ts`). Les GLB ne sont pas dans le dépôt : en local, `assets/models/` (ignoré par git) est envoyé sur le stockage S3 par `pnpm models:sync`.
 
 | Vue | Où | Rendu |
 |---|---|---|
