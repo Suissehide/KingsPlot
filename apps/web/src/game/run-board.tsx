@@ -83,6 +83,12 @@ export function RunBoard({
         {CELLS.map((c) => {
           const plot = plotCells.get(k(c))
           const inPreview = previewKeys.has(k(c))
+          // Joint entre deux sols voisins de parcelles différentes
+          const seam = (dx: number, dy: number) => {
+            if (!plot) return false
+            const next = plotCells.get(k({ x: c.x + dx, y: c.y + dy }))
+            return next !== undefined && next.uid !== plot.uid
+          }
           return (
             <button
               key={k(c)}
@@ -93,6 +99,10 @@ export function RunBoard({
                 terrain.cell,
                 terrain[`t_${plot ? plot.terrain : 'open'}`],
                 styles.cell,
+                seam(0, -1) && styles.seamN,
+                seam(1, 0) && styles.seamE,
+                seam(0, 1) && styles.seamS,
+                seam(-1, 0) && styles.seamW,
                 held && plot?.uid === held && !inPreview && styles.lifted,
                 inPreview && (preview?.valid ? styles.valid : styles.invalid),
               )}
