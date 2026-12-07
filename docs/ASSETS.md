@@ -16,7 +16,7 @@ contenu_3d.csv ─► batch_generate.py ─► ComfyUI (Z-Image Turbo FP8) ─�
                                                                                          │
                                                                               pnpm models:sync
                                                                                          ▼
-                                                                    MinIO : bucket kingsplot, models/<slug>.glb
+                                                                    MinIO : bucket kings-plot (serveur), models/<slug>.glb
 ```
 
 ### 1. Images 2D
