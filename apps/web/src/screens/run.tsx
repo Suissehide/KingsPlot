@@ -10,6 +10,7 @@ import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
+import { useStandardPassing, useStandardRouter } from '@/ui/standard-pass'
 import { World } from '@/ui/world'
 import { RoundResult } from './round-result'
 import styles from './run.module.css'
@@ -28,6 +29,7 @@ export function RunScreen() {
   const finishRun = useGame((s) => s.finishRun)
   const [paused, setPaused] = useState(false)
   const [combatDone, setCombatDone] = useState(false)
+  const passing = useStandardPassing()
   const t = useT()
 
   useEffect(() => {
@@ -78,7 +80,7 @@ export function RunScreen() {
           speed={options.combatSpeed}
           onSpeed={(combatSpeed) => setOptions({ combatSpeed })}
           damageNumbers={options.damageNumbers && !options.reducedMotion}
-          paused={paused}
+          paused={paused || passing}
           onFinished={onFinished}
           aside={
             <PlateButton icon="pause" onClick={pause}>
@@ -138,7 +140,7 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
   const run = useGame((s) => s.run)
   const meta = useGame((s) => s.meta)
   const abandon = useGame((s) => s.abandon)
-  const router = useRouter()
+  const go = useStandardRouter()
   const [confirm, setConfirm] = useState(false)
   const t = useT()
   const r = t.run
@@ -168,20 +170,20 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
         <PlateButton intent="buy" icon="play" onClick={onResume}>
           {r.resume}
         </PlateButton>
-        <PlateButton icon="book" onClick={() => router.push('/kingdom?tab=codex')}>
+        <PlateButton icon="book" onClick={() => go('/kingdom?tab=codex')}>
           {t.menu.codex}
         </PlateButton>
-        <PlateButton icon="gear" onClick={() => router.push('/options')}>
+        <PlateButton icon="gear" onClick={() => go('/options')}>
           {t.menu.options}
         </PlateButton>
-        <PlateButton icon="back" onClick={() => router.push('/')}>
+        <PlateButton icon="back" onClick={() => go('/')}>
           {r.quit}
         </PlateButton>
         <PlateButton
           intent="danger"
           icon="close"
           onClick={() => {
-            if (confirm) abandon()
+            if (confirm) go('/run/end', { before: abandon, replace: true, back: false })
             else setConfirm(true)
           }}
         >

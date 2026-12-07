@@ -8,7 +8,6 @@ import {
   RUN_RULES,
   STARTING_PLOT,
 } from '@kingsplot/engine'
-import { useRouter } from 'next/navigation'
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { plotDef } from '@/game/catalog'
 import { formatNumber, useContent, useLocale, useT } from '@/i18n'
@@ -18,6 +17,7 @@ import { Panel, PlateButton, RibbonButton } from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { KingdomBanner, type KingdomBannerState } from '@/ui/kingdom-banner'
 import { ScreenBar } from '@/ui/kit'
+import { useStandardRouter } from '@/ui/standard-pass'
 import { World } from '@/ui/world'
 import styles from './choose-kingdom.module.css'
 
@@ -29,7 +29,7 @@ const RESOURCES = ['food', 'gold', 'wood', 'stone'] as const
  */
 export function ChooseKingdomScreen() {
   const hydrated = useHydrated()
-  const router = useRouter()
+  const go = useStandardRouter()
   const meta = useGame((s) => s.meta)
   const run = useGame((s) => s.run)
   const lastFaction = useGame((s) => s.run?.faction ?? s.summary?.run.faction ?? null)
@@ -55,11 +55,11 @@ export function ChooseKingdomScreen() {
   // Échap : retour au menu principal.
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') router.push('/')
+      if (e.key === 'Escape') go('/')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [router])
+  }, [go])
 
   const rank = (id: keyof typeof META_RULES.bonuses) =>
     (meta.bonuses[id] ?? 0) * META_RULES.bonuses[id].perRank
@@ -82,8 +82,7 @@ export function ChooseKingdomScreen() {
       setConfirmReplace(true)
       return
     }
-    newRun(chosen)
-    router.push('/run')
+    go('/run', { before: () => newRun(chosen), title: t.run.round(1), faction: chosen })
   }
 
   const unlock = () => {

@@ -115,6 +115,7 @@ export const codex = {
 export const run = {
   pause: 'Pause',
   ending: 'Fin de la run…',
+  toBattle: 'Au combat',
   round: (round: number) => `Manche ${round}`,
   resume: 'Reprendre',
   quit: 'Quitter vers le menu',
