@@ -133,9 +133,10 @@
 }
 
 /* Modèle 3D présent : la vignette prend la place du toit ; le bloc ne garde qu'un liseré
-   de faction, le niveau, le sceau et les étiquettes, posés par-dessus */
+   de faction, posé SOUS la vignette (sinon il traverse le modèle et ceux des rangées du dessus).
+   Le niveau, le sceau et les étiquettes passent au calque .overlay, au-dessus de tout. */
 .block.modelled {
-  z-index: 20;
+  z-index: 2;
   background: transparent;
   border-color: color-mix(in srgb, var(--faction) 70%, transparent);
   box-shadow: none;
@@ -162,4 +163,29 @@
   height: auto;
   pointer-events: none;
   filter: drop-shadow(2px 4px 0 rgb(30 18 8 / 0.35));
+}
+
+.overlay {
+  --inset: max(2px, calc(var(--cell, 48px) * 0.06));
+  position: relative;
+  z-index: 20;
+  margin: var(--inset);
+  pointer-events: none;
+  transition: opacity 120ms;
+}
+
+.oTop {
+  margin-top: 0;
+}
+
+.oBottom {
+  margin-bottom: 0;
+}
+
+.oLeft {
+  margin-left: 0;
+}
+
+.oRight {
+  margin-right: 0;
 }
