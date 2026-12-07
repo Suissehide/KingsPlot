@@ -22,6 +22,8 @@
   --kp-color-ui-panel-header: #4a3a24;
   --kp-color-ui-brass: #c79a3a;
   --kp-color-ui-brass-light: #e8c76a;
+  --kp-color-ui-brass-bright: #d9b45a;
+  --kp-color-ui-wood: #6e4426;
   --kp-color-ui-text-on-map: #fff3dc;
   --kp-color-ui-text-on-dark: #f1e2b8;
   --kp-color-ui-veil: rgba(26,13,8,.5);
@@ -76,6 +78,13 @@
   --kp-color-stat-dps: #c98a22;
   --kp-color-stat-heal: #4e8c2e;
   --kp-color-stat-armor: #6e8496;
+  --kp-color-ledger-hp: #a3301f;
+  --kp-color-ledger-armor: #4a6a86;
+  --kp-color-ledger-dps: #a8761f;
+  --kp-color-ledger-gain: #4a6a22;
+  --kp-color-ledger-loss: #a3301f;
+  --kp-color-ledger-nil: #7a6a52;
+  --kp-color-ledger-alert-ink: #7e2418;
   --kp-color-trigger-active: #b83a2b;
   --kp-color-trigger-production: #5e8a2c;
   --kp-color-trigger-passive: #3a72b5;

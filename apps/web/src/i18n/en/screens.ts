@@ -206,7 +206,14 @@ export const shop: typeof fr.shop = {
   incomeTitle: (win, loss) => `After combat: +${win} Seals if you win, +${loss} otherwise`,
   sealsInHand: 'Seals in the treasury',
   treasury: 'Treasury',
-  income: (loss, win) => `+${loss} to +${win} after combat`,
+  income: (loss, win) => `+${loss} loss · +${win} win`,
+  incomeFlat: (n) => `+${n} after combat`,
+  round: 'Round',
+  campaign: (round, lives, maxLives, wins, goal) =>
+    `Round ${round}, ${lives} ${lives > 1 ? 'lives' : 'life'} out of ${maxLives}, ${wins} ${wins > 1 ? 'wins' : 'win'} out of ${goal}`,
+  opponentLabel: (name, faction, elite) =>
+    `Next opponent: ${name}, ${faction}${elite ? ', elite' : ''}`,
+  relicLabel: (name, rarity, effect) => `${name}, ${rarity}: ${effect}`,
   reserve: 'Royal Reserve',
   emptySlot: 'Empty slot',
   kingdomRelics: 'Kingdom relics',

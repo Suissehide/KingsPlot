@@ -583,3 +583,90 @@ button.nicheChosen:hover {
   font-size: 8px;
   font-weight: 700;
 }
+
+/* ── Rangée de reliques (HUD de la boutique) ─────────────── */
+
+.relicRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.relicRowTitle {
+  margin: 0;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kp-color-ui-text-on-map);
+  text-shadow: var(--kp-shadow-on-map-text);
+}
+
+.relicRowItems {
+  --medal: 46px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Médaillon : parchemin, bord d'encre, liseré intérieur à la couleur de rareté */
+.relicMedal {
+  --frame: var(--kp-color-rarity-common-frame);
+  display: grid;
+  place-items: center;
+  width: var(--medal);
+  height: var(--medal);
+  padding: 0;
+  border: 2px solid var(--kp-color-ui-ink);
+  border-radius: 50%;
+  background: var(--kp-color-ui-parchment);
+  box-shadow:
+    inset 0 0 0 2px var(--kp-color-ui-parchment),
+    inset 0 0 0 4px var(--frame),
+    0 3px 5px rgb(20 12 4 / 0.35);
+  cursor: help;
+  transition: box-shadow 120ms ease-out;
+}
+
+.relicMedal svg,
+.relicMedal img {
+  pointer-events: none;
+}
+
+.relicMedalGlow {
+  box-shadow:
+    inset 0 0 0 2px var(--kp-color-ui-parchment),
+    inset 0 0 0 4px var(--frame),
+    0 0 10px 1px color-mix(in srgb, var(--seal) 55%, transparent),
+    0 3px 5px rgb(20 12 4 / 0.35);
+}
+
+/* Survol ou focus : anneau de laiton, la fiche s'ouvre à côté */
+.relicMedal:hover,
+.relicMedal:focus-visible {
+  outline: 2px solid var(--kp-color-ui-brass-light);
+  outline-offset: 2px;
+}
+
+.relicMedalEmpty {
+  width: var(--medal);
+  height: var(--medal);
+  border: 2px dashed rgb(255 243 220 / 0.6);
+  border-radius: 50%;
+  background: rgb(43 33 24 / 0.18);
+}
+
+@media (max-width: 1240px) {
+  .relicRowItems {
+    --medal: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relicMedal {
+    transition: none;
+  }
+}

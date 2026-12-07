@@ -18,23 +18,29 @@ export const game: typeof fr.game = {
 }
 
 export const cityStats: typeof fr.cityStats = {
-  title: 'Your town',
+  title: 'Your kingdom',
   hpHint: 'Kingdom hit points at the start of combat',
   armorHint: 'Armor gained at the start of combat',
   dpsHint:
     'Average damage per second, including accuracy and crits, assuming no resource shortage and no enemy Armor',
   dps: 'Damage per second',
+  showDetail: 'Details',
+  hideDetail: 'Hide',
+  dpsShort: 'damage / s',
   dpsUnit: (attackers) => `damage/s · ${attackers} attacker${attackers > 1 ? 's' : ''}`,
   room: (buildings, used, room) =>
-    `${buildings} building${buildings > 1 ? 's' : ''} · ${used}/${room} cells`,
-  resources: 'Combat resources',
+    `${buildings} building${buildings > 1 ? 's' : ''} · ${used} of ${room} cells`,
+  resources: 'Resources',
   resource: 'Resource',
-  start: 'Start',
+  start: 'start',
   startHint: 'Stock at the start of combat',
-  net: 'Net/s',
+  net: 'per s',
   netHint: 'Production minus consumption, per second',
   resourceHint: (name, produced, consumed) =>
     `${name}: +${produced}/s produced, −${consumed}/s consumed`,
+  shortage: (name, seconds) => `${name} runs dry after ${seconds} s of combat`,
+  shortageHint:
+    'Estimated at the average rate: resources are spent on each hit, so the real moment can differ by a second or two',
 }
 
 export const combat: typeof fr.combat = {

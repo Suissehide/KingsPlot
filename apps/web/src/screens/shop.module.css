@@ -3,11 +3,11 @@
 
 .screen {
   --side-left: 13rem;
-  --side-right: var(--side-left);
+  --side-right: 16rem;
   --wagon-w: clamp(118px, calc((100vw - 200px) / 7), 190px);
   /* Hauteur prise hors domaine : HUD, caravane, pied ; la case du domaine prend le reste */
   --shop-fit: min(
-    calc((100dvh - 420px) / 6.9),
+    calc((100dvh - 460px) / 6.9),
     calc((100vw - var(--side-left) - var(--side-right) - 120px) / 9.9)
   );
   position: relative;
@@ -23,87 +23,38 @@
   user-select: none;
 }
 
-/* ── HUD posé sur la carte ───────────────────────────────── */
+/* ── HUD : plaque de campagne, étendard adverse, trésor ──── */
 
+/* Trois colonnes : la plaque à gauche, l'étendard au centre, le trésor à droite. L'étendard
+   pend du bord haut (marge négative égale au padding de l'écran) et donne sa hauteur à la ligne. */
 .hud {
   flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
   gap: var(--kp-space-lg);
-  min-height: 52px;
+  position: relative;
+  z-index: 2;
 }
 
-.round {
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 28px;
-  letter-spacing: var(--kp-font-display-tracking);
-  color: var(--kp-color-ui-text-on-map);
-  text-shadow: var(--kp-shadow-on-map-text);
-}
-
-.hearts {
-  display: inline-flex;
-  gap: 3px;
-  filter: drop-shadow(0 2px 2px rgb(30 18 8 / 0.4));
+.campaign {
+  justify-self: start;
+  margin: 12px 0 0 14px;
 }
 
 .opponent {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.opponentLabel {
-  font-size: var(--kp-font-size-small);
-  font-weight: 700;
-  color: var(--kp-color-ui-text-on-map);
-  text-shadow: var(--kp-shadow-on-map-text);
-}
-
-.opponentBanner {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 12px 3px 8px;
-  border: 1.5px solid var(--kp-color-ui-ink-soft);
-  border-radius: var(--kp-radius-chip);
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 16px;
-  color: var(--kp-color-ui-text-on-map);
-  text-shadow: var(--kp-shadow-on-map-text);
-  box-shadow: var(--kp-shadow-plate);
-}
-
-.opponentBanner small {
-  font-family: var(--kp-font-body);
-  font-size: 12px;
-  opacity: 0.85;
-}
-
-.elite {
-  padding: 2px 10px;
-  border-radius: var(--kp-radius-chip);
-  border: 1.5px solid var(--kp-color-ui-ink-soft);
-  background: var(--kp-color-rarity-epic-frame);
-  color: var(--kp-color-ui-text-on-dark);
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  box-shadow: var(--kp-shadow-plate);
+  margin-top: calc(-1 * var(--kp-space-sm));
 }
 
 .hudRight {
-  margin-left: auto;
+  justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: var(--kp-space-lg);
+  gap: 16px;
+  margin: 10px 10px 0 0;
 }
 
-/* ── Milieu : réserve, domaine (la 3e colonne équilibre la réserve) ── */
+/* ── Milieu : réserve et reliques, domaine, registre du royaume ── */
 
 .middle {
   flex: 1;
@@ -117,34 +68,35 @@
 }
 
 .left {
+  align-self: start;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--kp-space-md);
   max-height: 100%;
 }
 
-.left {
-  align-items: center;
-}
-
 .right {
+  align-self: start;
   display: flex;
   flex-direction: column;
   max-height: 100%;
   overflow-y: auto;
-  padding-top: 16px;
+  padding: 6px;
 }
 
-/* Trésor : le sceau de cire porte la somme, le revenu attendu se lit à côté */
+/* Trésor : le revenu attendu se lit à gauche du sceau de cire, qui porte la somme */
 .treasury {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .treasuryText {
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
   line-height: 1.1;
   color: var(--kp-color-ui-text-on-map);
   text-shadow: var(--kp-shadow-on-map-text);
@@ -153,13 +105,15 @@
 .treasuryLabel {
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
-  font-size: 17px;
-  letter-spacing: var(--kp-font-display-tracking);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .treasuryIncome {
-  font-size: var(--kp-font-size-small);
+  font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 /* Réserve royale : cour fortifiée vue du dessus, quatre tours d'angle */
@@ -311,27 +265,8 @@
 }
 
 .relics {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.relics h2 {
-  margin: 0;
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: var(--kp-color-ui-text-on-map);
-  text-shadow: var(--kp-shadow-on-map-text);
-}
-
-.relics > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
+  margin-top: 28px;
+  max-width: var(--side-left);
 }
 
 .domain {
@@ -463,9 +398,10 @@
 @media (max-width: 1240px) {
   .screen {
     --side-left: 11rem;
+    --side-right: 220px;
   }
 
-  .opponentLabel {
+  .treasuryIncome {
     display: none;
   }
 }
@@ -475,28 +411,60 @@
 @media (max-width: 760px) {
   .screen {
     --wagon-w: 132px;
-    --shop-fit: min(calc((100dvh - 500px) / 6.9), calc((100vw - 24px) / 9.9));
+    --shop-fit: min(calc((100dvh - 570px) / 6.9), calc((100vw - 24px) / 9.9));
     padding: var(--kp-space-xs) var(--kp-space-sm);
     gap: 6px;
   }
 
+  /* Plaque et trésor sur la première ligne, l'étendard en pleine largeur dessous */
   .hud {
-    gap: 10px;
-    min-height: 44px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
   }
 
-  .round {
-    font-size: 20px;
+  .campaign {
+    margin: 6px 0 0 6px;
   }
 
-  .hearts svg {
-    width: 16px;
+  .hudRight {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 8px;
+    margin: 4px 0 0;
   }
 
-  .opponent,
-  .relics,
+  .opponent {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .treasuryText {
+    display: none;
+  }
+
+  /* Sceau seul, ramené de 60 à 44 px */
+  .treasurySeal {
+    zoom: 0.733;
+  }
+
   .hint {
     display: none;
+  }
+
+  /* Reliques : rangée défilante sous la réserve */
+  .relics {
+    margin-top: 0;
+    max-width: calc(100vw - 24px);
+  }
+
+  .relics > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .right {
+    width: 100%;
+    padding: 4px;
   }
 
   .middle {
@@ -512,9 +480,14 @@
     order: 0;
   }
 
-  .left {
+  .right {
     order: 1;
-    flex-direction: row;
+  }
+
+  .left {
+    order: 2;
+    flex-direction: column;
+    align-items: center;
   }
 
   .reserve {

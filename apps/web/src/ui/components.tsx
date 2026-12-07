@@ -67,9 +67,12 @@ export function SealCoin({
   short,
   label,
   className,
+  valueScale = 0.5,
 }: {
   value: ReactNode
   size?: number
+  /** Taille du chiffre, en fraction du sceau. */
+  valueScale?: number
   short?: boolean
   label?: string
   className?: string
@@ -78,7 +81,7 @@ export function SealCoin({
   return (
     <span
       className={cx(styles.sealCoin, short && styles.sealShort, className)}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}
+      style={{ width: size, height: size, fontSize: Math.round(size * valueScale) }}
       role="img"
       aria-label={`${value} ${label ?? t.labels.seals}`}
     >
@@ -443,4 +446,80 @@ export function CombatClock({ seconds, end }: { seconds: number; end: number }) 
 
 function cx(...names: (string | false | undefined)[]): string {
   return names.filter(Boolean).join(' ')
+}
+
+/**
+ * Plaque gravée de la campagne (écran de construction) : médaillon de manche, vies, piste de
+ * victoires. Un seul nom accessible (`label`) ; cœurs et losanges sont décoratifs. `fresh`
+ * rejoue le dernier changement à l'arrivée : losange gagné qui se remplit, cœur perdu qui se vide.
+ */
+export function CampaignPlate({
+  round,
+  roundLabel,
+  lives,
+  maxLives,
+  wins,
+  goal,
+  winsLabel,
+  label,
+  fresh,
+  className,
+}: {
+  round: number
+  roundLabel: string
+  lives: number
+  maxLives: number
+  wins: number
+  goal: number
+  winsLabel: string
+  label: string
+  fresh?: 'win' | 'loss'
+  className?: string
+}) {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: groupe nommé voulu par la spécification du HUD
+    <div role="group" aria-label={label} className={cx(styles.campaign, className)}>
+      <span aria-hidden="true" className={styles.campaignMedal}>
+        <span className={styles.campaignMedalLabel}>{roundLabel}</span>
+        <span className={styles.campaignMedalValue}>{round}</span>
+      </span>
+      <span aria-hidden="true" className={styles.campaignLives}>
+        {Array.from({ length: maxLives }, (_, i) => {
+          const lost = fresh === 'loss' && i === lives
+          return (
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: cœurs fixes
+              key={i}
+              className={cx(styles.campaignHeart, lost && styles.campaignHeartLost)}
+            >
+              <SpriteSymbol id={i < lives ? 'c-heart' : 'c-heart-empty'} width={22} />
+              {lost && <SpriteSymbol id="c-heart" width={22} className={styles.campaignFading} />}
+            </span>
+          )
+        })}
+      </span>
+      <span aria-hidden="true" className={styles.campaignRule} />
+      <span aria-hidden="true" className={styles.campaignWins}>
+        <span className={styles.campaignWinsLine}>
+          <span className={styles.campaignWinsLabel}>{winsLabel}</span>
+          <span className={styles.campaignWinsValue}>
+            {wins} / {goal}
+          </span>
+        </span>
+        <span className={styles.campaignTrack}>
+          {Array.from({ length: goal }, (_, i) => (
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: losanges fixes
+              key={i}
+              className={cx(
+                styles.campaignPip,
+                i < wins && styles.campaignPipWon,
+                fresh === 'win' && i === wins - 1 && styles.campaignPipFresh,
+              )}
+            />
+          ))}
+        </span>
+      </span>
+    </div>
+  )
 }

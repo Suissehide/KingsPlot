@@ -1,93 +1,149 @@
-/* Stats de la ville (écran de construction) : parchemin à double filet, posé à droite du domaine. */
+/* Registre du royaume (écran de construction) : un parchemin tenu en lignes simples, sans
+   tuiles. Trois colonnes de chiffres, la place occupée, les ressources, puis les pénuries. */
 
-.panel {
+.ledger {
   position: relative;
   width: 100%;
-  padding: 26px 12px 12px;
-  border: var(--kp-border-frame) solid var(--kp-color-ui-ink);
+  padding: 12px 14px 10px;
+  border: 2px solid var(--kp-color-ui-ink);
   border-radius: var(--kp-radius-panel);
   background: var(--kp-color-ui-parchment);
   color: var(--kp-color-ui-ink);
+  font-variant-numeric: lining-nums tabular-nums;
   box-shadow:
-    inset 0 0 0 3px var(--kp-color-ui-parchment),
-    inset 0 0 0 4px var(--kp-color-ui-brass),
+    inset 0 0 0 4px var(--kp-color-ui-parchment),
+    inset 0 0 0 5px rgb(43 33 24 / 0.5),
     var(--kp-shadow-panel);
 }
 
-.title {
+/* Ornements de coin : un losange de laiton posé sur le double filet */
+.corner {
   position: absolute;
-  top: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  background: var(--kp-color-ui-brass);
+  border: 1.5px solid var(--kp-color-ui-ink);
+}
+
+.cornerTl {
+  top: -5px;
+  left: -5px;
+}
+
+.cornerTr {
+  top: -5px;
+  right: -5px;
+}
+
+.cornerBl {
+  bottom: -5px;
+  left: -5px;
+}
+
+.cornerBr {
+  bottom: -5px;
+  right: -5px;
+}
+
+.title {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0;
-  padding: 3px 12px;
-  border: 1.5px solid var(--kp-color-ui-ink-soft);
-  border-radius: var(--kp-radius-chip);
-  background: var(--kp-color-ui-panel-header);
-  color: var(--kp-color-ui-text-on-dark);
+  gap: 7px;
+  margin: 0 0 10px;
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
-  font-size: 14px;
-  letter-spacing: var(--kp-font-display-tracking);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: var(--kp-shadow-plate);
 }
 
-.tiles {
+/* Filet qui court jusqu'au bord et finit sur un losange */
+.titleRule {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  margin-right: 5px;
+  background: rgb(43 33 24 / 0.5);
+}
+
+.titleRule::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: var(--kp-color-ui-brass);
+  border: 1px solid var(--kp-color-ui-ink);
+}
+
+/* Trois colonnes : icône, valeur, légende ; un trait vertical les sépare, aucun cadre */
+.stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
   margin: 0;
 }
 
-.tile {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
+.stat {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  column-gap: 6px;
-  padding: 5px 8px;
-  border: 1px solid rgb(62 44 28 / 0.35);
-  border-radius: 4px;
-  background: rgb(255 255 255 / 0.35);
+  padding: 0 4px;
+  text-align: center;
 }
 
-.tile dt {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  color: var(--kp-color-ui-ink-soft);
+.stat + .stat {
+  border-left: 1px solid rgb(43 33 24 / 0.3);
 }
 
-.tile dd {
+/* dt porte l'icône et la légende : la valeur (dd) se glisse entre les deux */
+.stat dt {
+  display: contents;
+}
+
+.stat dt svg {
+  order: 0;
+}
+
+.stat dd {
+  order: 1;
   margin: 0;
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
-  font-size: 20px;
-  line-height: 1;
-  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 24px;
+  line-height: 1.15;
 }
 
-.tile span {
+.stat dt span {
+  order: 2;
   font-size: 11px;
   line-height: 1.1;
   color: var(--kp-color-ui-ink-muted);
 }
 
-.wide {
-  grid-column: span 2;
+.hp dt svg {
+  color: var(--kp-color-ledger-hp);
+}
+
+.armor dt svg {
+  color: var(--kp-color-ledger-armor);
+}
+
+.dps dt svg {
+  color: var(--kp-color-ledger-dps);
 }
 
 .room {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 8px 0 0;
-  font-size: 13px;
+  margin: 10px 0 0;
+  font-size: 12.5px;
   font-weight: 700;
+  color: var(--kp-color-ui-ink-muted);
 }
 
 .resources {
@@ -95,59 +151,105 @@
   margin-top: 8px;
   border-collapse: collapse;
   font-size: 13px;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.resources caption {
-  padding-bottom: 3px;
-  border-bottom: 1px solid var(--kp-color-ui-brass);
-  text-align: left;
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .resources thead th {
-  padding: 3px 0 1px;
+  padding: 0 0 3px;
   font-size: 11px;
   font-weight: 700;
   text-align: right;
   color: var(--kp-color-ui-ink-muted);
+  white-space: nowrap;
 }
 
-.resources td,
-.resources tbody th {
-  padding: 2px 0;
-  border-top: 1px solid rgb(62 44 28 / 0.12);
+.resources thead .headName {
+  text-align: left;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kp-color-ui-ink);
+}
+
+.resources tbody tr {
+  height: 28px;
+  border-top: 1px solid rgb(43 33 24 / 0.22);
 }
 
 .resources td {
+  padding: 0 0 0 8px;
   text-align: right;
   font-weight: 700;
 }
 
-.resources tbody th {
+.resources td:nth-last-child(2) {
+  width: 44px;
+}
+
+.resources td:last-child {
+  width: 50px;
+}
+
+.resources .tokenCell {
+  width: 24px;
+  padding: 0;
   text-align: left;
+}
+
+.name {
+  padding-left: 8px;
+  text-align: left;
+  font-weight: 700;
 }
 
 .token {
   display: inline-grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
   border-radius: 50%;
   border: 1px solid var(--kp-color-ui-ink-soft);
   color: var(--kp-color-ui-ink-soft);
 }
 
-.deficit {
-  color: #a8321f;
+.gain {
+  color: var(--kp-color-ledger-gain);
 }
 
-.surplus {
-  color: var(--kp-color-trigger-production);
+.loss {
+  color: var(--kp-color-ledger-loss);
+}
+
+.nil {
+  color: var(--kp-color-ledger-nil);
+}
+
+/* Pénurie prévisible : une ligne par ressource, barre rouge à gauche */
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerts li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--kp-color-ledger-loss);
+  background: rgb(163 48 31 / 0.12);
+  color: var(--kp-color-ledger-alert-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.alerts li svg {
+  flex: none;
 }
 
 .sr {
@@ -156,4 +258,53 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* Écran moyen : les jetons seuls, sans nom */
+@media (max-width: 1240px) {
+  .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Bouton de repli : seulement en portrait */
+.toggle {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .ledger {
+    padding: 8px 12px;
+  }
+
+  .title {
+    margin-bottom: 6px;
+  }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1.5px solid var(--kp-color-ui-ink);
+    border-radius: var(--kp-radius-chip);
+    background: var(--kp-color-ui-parchment-inset);
+    color: var(--kp-color-ui-ink);
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  .stat dd {
+    font-size: 20px;
+  }
+
+  .ledger:not(.open) .detail {
+    display: none;
+  }
 }
