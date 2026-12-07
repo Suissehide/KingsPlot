@@ -6,6 +6,7 @@ import {
   canPlace,
   canPlacePlot,
   type Destination,
+  EFFECTS,
   footprint,
   isEliteRound,
   nextRerollCost,
@@ -13,13 +14,15 @@ import {
   type Rotation,
   RUN_RULES,
   type RunState,
+  reachMatches,
+  reachOf,
   roundIncome,
   sellValue,
 } from '@kingsplot/engine'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { nextRotation } from '@/game/board'
 import { BuildingModel } from '@/game/building-model'
-import { BuildingPreview, PlotPreview } from '@/game/building-preview'
+import { BuildingPreview, PlotPreview, type PriceTag } from '@/game/building-preview'
 import {
   caravanLeaving,
   caravanStill,
@@ -32,7 +35,7 @@ import {
 import { buildingById, plotColor, plotDef, relicDef } from '@/game/catalog'
 import { CityStats } from '@/game/city-stats'
 import { MiniKingdom } from '@/game/mini-kingdom'
-import { type BoardPreview, boardIndex, RunBoard } from '@/game/run-board'
+import { type BoardPreview, type BoardReach, boardIndex, cellKey, RunBoard } from '@/game/run-board'
 import { useContent, useT } from '@/i18n'
 import { ctxOf, useGame } from '@/state/store'
 import {
@@ -86,6 +89,8 @@ interface Hovered {
   kind: 'building' | 'plot'
   id: string
   level?: number
+  /** Prix du chariot, ou valeur de revente d'une pièce possédée ; rien pour un sol posé. */
+  price?: PriceTag
   anchor: { left: number; top: number; right: number; bottom: number }
 }
 
@@ -285,6 +290,11 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         key: raw,
         kind: offer.kind,
         id: offer.id,
+        price: {
+          value: offer.price,
+          kind: 'buy',
+          base: (offer.kind === 'building' ? buildingById(offer.id) : plotDef(offer.id)).price,
+        },
         anchor: box(wagon.getBoundingClientRect()),
       }
     }
@@ -296,6 +306,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         kind: 'building',
         id: b.buildingId,
         level: b.level,
+        price: { value: sellValue(ctx, b), kind: 'sell' },
         anchor: box(el.getBoundingClientRect()),
       }
     }
@@ -325,6 +336,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           kind: 'building',
           id: b.buildingId,
           level: b.level,
+          price: { value: sellValue(ctx, b), kind: 'sell' },
           anchor,
         }
       }
@@ -441,6 +453,38 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
     return { cells, valid: canPlace(run, ctx, piece.id, hover, rotation, ignore) === null }
   }
   const preview = computePreview()
+
+  /** Portée : le bâtiment en main là où il serait posé, sinon le bâtiment posé survolé. */
+  const computeReach = (): BoardReach | undefined => {
+    let id: string | undefined
+    let own: Cell[] | undefined
+    let self: string | undefined
+    if (piece?.kind === 'building') {
+      if (!hover) return undefined
+      id = piece.id
+      own = footprint(buildingById(piece.id).shape, hover, rotation)
+      self = held?.kind === 'building' ? held.uid : undefined
+    } else if (!piece && hovered?.kind === 'building' && hovered.key.startsWith('building:')) {
+      const b = run.buildings.find((x) => `building:${x.uid}` === hovered.key)
+      if (!b) return undefined
+      id = b.buildingId
+      own = buildingCells(ctx, b)
+      self = b.uid
+    }
+    if (!id || !own) return undefined
+    const { cells, selectors } = reachOf(id, own, EFFECTS)
+    if (cells.length === 0) return undefined
+    const hits = new Set<string>()
+    for (const c of cells) {
+      const uid = index.buildingAt(c)
+      const other = uid && uid !== self ? owned(uid) : undefined
+      if (other && reachMatches(selectors, own, c, buildingById(other.buildingId))) {
+        hits.add(cellKey(c))
+      }
+    }
+    return { cells, hits }
+  }
+  const reach = computeReach()
 
   const reroll = nextRerollCost(run, ctx)
 
@@ -638,6 +682,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
             run={run}
             ctx={ctx}
             preview={preview}
+            reach={reach}
             held={held && held.kind !== 'offer' ? held.uid : undefined}
           />
           <p className={styles.hint}>
@@ -751,9 +796,13 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       {hovered && !held && (
         <HoverCard hovered={hovered}>
           {hovered.kind === 'building' ? (
-            <BuildingPreview building={buildingById(hovered.id)} level={hovered.level} />
+            <BuildingPreview
+              building={buildingById(hovered.id)}
+              level={hovered.level}
+              price={hovered.price}
+            />
           ) : (
-            <PlotPreview plot={plotDef(hovered.id)} />
+            <PlotPreview plot={plotDef(hovered.id)} price={hovered.price} />
           )}
         </HoverCard>
       )}

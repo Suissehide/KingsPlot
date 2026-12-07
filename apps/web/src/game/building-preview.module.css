@@ -88,6 +88,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: #fff;
   text-shadow: none;
 }
@@ -102,15 +103,20 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
-  padding: 4px 6px 3px;
-  border-radius: 10px;
-  background: rgb(26 13 8 / 0.35);
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 18px;
+  gap: 2px;
+}
+
+.price small {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 800;
   line-height: 1;
   text-shadow: var(--kp-shadow-on-map-text);
+}
+
+.price s {
+  opacity: 0.75;
 }
 
 /* ── Corps ───────────────────────────────────────────────── */
@@ -260,6 +266,70 @@
   border-radius: 6px;
   background: var(--kp-color-ui-parchment-inset);
   line-height: 1.4;
+}
+
+/* ── Effet et bonus de position ──────────────────────────── */
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.35;
+}
+
+/* Effet sans condition : un losange d'encre en guise de puce. */
+.line:not(:has(.area))::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 6px 4px 0 5px;
+  background: var(--kp-color-ui-ink-soft);
+  transform: rotate(45deg);
+}
+
+.when {
+  font-weight: 800;
+}
+
+/* Glyphe 3×3 : le bâtiment au centre, la zone que vise le bonus en vert. */
+.area {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 5px);
+  grid-auto-rows: 5px;
+  gap: 1px;
+  margin-top: 2px;
+  padding: 1px;
+  border-radius: 3px;
+  background: var(--kp-color-ui-parchment-rule);
+}
+
+.area > span {
+  border-radius: 1px;
+  background: var(--kp-color-ui-parchment);
+}
+
+.area > .areaLit {
+  background: var(--kp-color-feedback-valid);
+}
+
+.area > .areaSelf {
+  background: var(--kp-color-ui-ink);
+}
+
+/* Toute la grille : zone en vert pâle, ce n'est pas un voisinage. */
+.area[data-area="grid"] > .areaLit {
+  background: color-mix(in srgb, var(--kp-color-feedback-valid) 45%, var(--kp-color-ui-parchment));
 }
 
 .note {

@@ -69,3 +69,42 @@
 .seamW.seamW {
   --seam-w: 1px;
 }
+
+/* Portée d'un bonus : étoiles par-dessus les bâtiments, sans capter le pointeur. */
+.star {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.star svg {
+  width: 38%;
+  max-width: 22px;
+  fill: rgb(255 248 220 / 0.55);
+  stroke: var(--kp-color-ui-ink-soft);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.starHit svg {
+  width: 52%;
+  max-width: 30px;
+  fill: var(--kp-color-ui-brass-light);
+  stroke: var(--kp-color-ui-ink);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 1px 0 rgb(30 18 8 / 0.5));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .starHit svg {
+    animation: star-pop 180ms ease-out;
+  }
+}
+
+@keyframes star-pop {
+  from {
+    transform: scale(0.6);
+  }
+}

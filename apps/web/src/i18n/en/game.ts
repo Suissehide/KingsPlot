@@ -93,7 +93,20 @@ export const errors: typeof fr.errors = {
 }
 
 export const preview: typeof fr.preview = {
-  price: 'Price in Seals',
+  buyPrice: 'Price',
+  sellPrice: 'Resale',
+  effect: 'Effect',
+  bonuses: 'Position bonuses',
+  areas: {
+    adjacent: 'Neighbouring cells',
+    radius: 'Within a radius',
+    row: 'Same row',
+    column: 'Same column',
+    above: 'Directly above',
+    grid: 'Whole grid',
+    edge: 'Edge of the domain',
+    bottomRow: 'Bottom row',
+  },
   damage: 'Damage',
   cooldown: 'Cooldown',
   accuracy: 'Accuracy',

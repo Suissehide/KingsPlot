@@ -43,6 +43,30 @@ export interface BoardPreview {
   valid: boolean
 }
 
+/** Portée du bâtiment survolé ou en main : cases visées, et celles où un bâtiment profite. */
+export interface BoardReach {
+  cells: Cell[]
+  /** Clés `x,y` des cases dont le bâtiment remplit le filtre de l'effet. */
+  hits: ReadonlySet<string>
+}
+
+export const cellKey = k
+
+/** Étoile de portée : petite et pâle sur une case vide, dorée sur un bâtiment qui en profite. */
+function ReachStar({ c, hit }: { c: Cell; hit: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(styles.star, hit && styles.starHit)}
+      style={{ gridColumn: c.x + 1, gridRow: c.y + 1 }}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 2.5l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7l-5.8 3.4 1.5-6.5-5-4.4 6.6-.6z" />
+      </svg>
+    </span>
+  )
+}
+
 /**
  * Domaine 9×6 de la construction (maquette boutique.html), en 2D en attendant le plateau 3D :
  * terre nue hors parcelle, sol de la parcelle, bâtiments en blocs teintés de leur faction.
@@ -52,11 +76,13 @@ export function RunBoard({
   run,
   ctx,
   preview,
+  reach,
   held,
 }: {
   run: RunState
   ctx: RunContext
   preview?: BoardPreview
+  reach?: BoardReach
   /** uid du bâtiment ou de la parcelle en main, affiché en transparence. */
   held?: string
 }) {
@@ -123,6 +149,9 @@ export function RunBoard({
             rotation={b.rotation}
             state={b.uid === held ? styles.lifted : undefined}
           />
+        ))}
+        {reach?.cells.map((c) => (
+          <ReachStar key={`reach-${k(c)}`} c={c} hit={reach.hits.has(k(c))} />
         ))}
       </fieldset>
     </div>
