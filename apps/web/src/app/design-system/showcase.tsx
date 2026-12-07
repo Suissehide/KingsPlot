@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import {
   ArmorShield,
+  CombatClock,
   HpBar,
   HudCounter,
   KingdomStandard,
@@ -13,7 +14,6 @@ import {
   RoundButton,
   Segmented,
   StatusPennant,
-  SunTimer,
 } from '@/ui/components'
 import { Icon } from '@/ui/icon'
 import { ScreenBar } from '@/ui/kit'
@@ -83,7 +83,7 @@ export function Showcase() {
           <StatusPennant status="morale" charges={2} label="Moral" />
         </KingdomStandard>
         <div className={styles.column}>
-          <SunTimer seconds={seconds} suddenDeath={30} end={60} />
+          <CombatClock seconds={seconds} end={60} />
           <input
             type="range"
             aria-label="Temps"
