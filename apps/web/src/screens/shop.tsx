@@ -266,7 +266,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
     if (drop(h, t)) release()
   }
 
-  /** Fiche de la pièce sous cet élément (chariot, réserve, bâtiment du domaine), ou rien. */
+  /** Fiche de la pièce sous cet élément (chariot, réserve, bâtiment ou sol du domaine), ou rien. */
   const hoverFor = (el: HTMLElement | null | undefined): Hovered | undefined => {
     const raw = el?.dataset.target
     const t = parseTarget(raw)
@@ -295,27 +295,40 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       }
     }
     if (t.type === 'cell') {
-      const uid = index.buildingAt(t.cell)
-      const b = uid ? run.buildings.find((x) => x.uid === uid) : undefined
-      if (!b) return undefined
-      // Ancre : l'emprise entière du bâtiment, pour que la fiche ne saute pas de case en case
-      const rects = buildingCells(ctx, b)
-        .map((c) => document.querySelector(`[data-target="cell:${c.x}:${c.y}"]`))
-        .filter((x): x is Element => x !== null)
-        .map((x) => x.getBoundingClientRect())
-      if (rects.length === 0) return undefined
-      return {
-        key: `building:${b.uid}`,
-        kind: 'building',
-        id: b.buildingId,
-        level: b.level,
-        anchor: {
+      // Ancre : l'emprise entière de la pièce, pour que la fiche ne saute pas de case en case
+      const anchorOf = (cells: Cell[]) => {
+        const rects = cells
+          .map((c) => document.querySelector(`[data-target="cell:${c.x}:${c.y}"]`))
+          .filter((x): x is Element => x !== null)
+          .map((x) => x.getBoundingClientRect())
+        if (rects.length === 0) return undefined
+        return {
           left: Math.min(...rects.map((r) => r.left)),
           top: Math.min(...rects.map((r) => r.top)),
           right: Math.max(...rects.map((r) => r.right)),
           bottom: Math.max(...rects.map((r) => r.bottom)),
-        },
+        }
       }
+      // Un bâtiment passe devant le sol qui le porte
+      const uid = index.buildingAt(t.cell)
+      const b = uid ? run.buildings.find((x) => x.uid === uid) : undefined
+      if (b) {
+        const anchor = anchorOf(buildingCells(ctx, b))
+        if (!anchor) return undefined
+        return {
+          key: `building:${b.uid}`,
+          kind: 'building',
+          id: b.buildingId,
+          level: b.level,
+          anchor,
+        }
+      }
+      const plotUid = index.plotAt(t.cell)
+      const p = plotUid ? run.plots.find((x) => x.uid === plotUid) : undefined
+      if (!p) return undefined
+      const anchor = anchorOf(footprint(plotDef(p.plotId).shape, p.origin, p.rotation))
+      if (!anchor) return undefined
+      return { key: `plot:${p.uid}`, kind: 'plot', id: p.plotId, anchor }
     }
     return undefined
   }
