@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Cinzel, Spectral } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { LocaleSync } from '@/i18n/locale-sync'
+import { StandardPass } from '@/ui/standard-pass'
 import '../styles/tokens.css'
 import './globals.css'
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <LocaleSync />
         {children}
+        <StandardPass />
       </body>
     </html>
   )

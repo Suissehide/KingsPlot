@@ -10,6 +10,7 @@ import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, RibbonButton } from '@/ui/components'
 import { Icon } from '@/ui/icon'
 import { RewardPlate, RibbonTitle } from '@/ui/kit'
+import { useStandardRouter } from '@/ui/standard-pass'
 import { World } from '@/ui/world'
 import styles from './run-end.module.css'
 import common from './screens.module.css'
@@ -18,6 +19,7 @@ import common from './screens.module.css'
 export function RunEndScreen() {
   const hydrated = useHydrated()
   const router = useRouter()
+  const go = useStandardRouter()
   const summary = useGame((s) => s.summary)
   const t = useT()
   const e = t.runEnd
@@ -128,10 +130,10 @@ export function RunEndScreen() {
         </div>
 
         <footer className={styles.footer}>
-          <PlateButton icon="back" onClick={() => router.push('/')}>
+          <PlateButton icon="back" onClick={() => go('/')}>
             {t.kingdom.menu}
           </PlateButton>
-          <RibbonButton icon="reroll" onClick={() => router.push('/run/new')}>
+          <RibbonButton icon="reroll" onClick={() => go('/run/new')}>
             {e.playAgain}
           </RibbonButton>
         </footer>

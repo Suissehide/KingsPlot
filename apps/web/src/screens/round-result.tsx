@@ -7,6 +7,7 @@ import { useContent, useT } from '@/i18n'
 import { type LastCombat, useGame } from '@/state/store'
 import { PlateButton, RibbonButton } from '@/ui/components'
 import { RelicNiche, RewardPlate, RibbonTitle } from '@/ui/kit'
+import { passStandard, useStandardRouter } from '@/ui/standard-pass'
 import styles from './round-result.module.css'
 
 /**
@@ -20,6 +21,7 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
   const maxLives = RUN_RULES.lives + (meta.bonuses.lives ?? 0)
   const last = run.history[run.history.length - 1]
   const t = useT()
+  const go = useStandardRouter()
   const r_ = t.roundResult
   const content = useContent()
 
@@ -34,10 +36,20 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
             ? r_.victory
             : r_.defeat
 
+  // La manche suivante sous l'étendard ; après la dernière, le bilan de la run
+  const nextRoundTitle = t.run.round(run.phase === 'reward' ? run.round + 1 : run.round)
   const next = () => {
-    if (run.phase === 'reward') chooseRelic(chosen)
-    if (run.phase === 'over') finishRun()
-    else dismissCombat()
+    if (run.phase === 'over') {
+      void go('/run/end', { before: finishRun, replace: true, back: false })
+      return
+    }
+    void passStandard(
+      () => {
+        if (run.phase === 'reward') chooseRelic(chosen)
+        dismissCombat()
+      },
+      { title: nextRoundTitle },
+    )
   }
 
   return (
@@ -87,10 +99,15 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
       <footer className={styles.footer}>
         {run.phase === 'reward' && (
           <PlateButton
-            onClick={() => {
-              chooseRelic(null)
-              dismissCombat()
-            }}
+            onClick={() =>
+              void passStandard(
+                () => {
+                  chooseRelic(null)
+                  dismissCombat()
+                },
+                { title: nextRoundTitle },
+              )
+            }
           >
             {r_.skip}
           </PlateButton>

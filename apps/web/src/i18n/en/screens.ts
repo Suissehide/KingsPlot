@@ -106,6 +106,7 @@ export const codex: typeof fr.codex = {
 export const run: typeof fr.run = {
   pause: 'Pause',
   ending: 'Ending the run…',
+  toBattle: 'To battle',
   round: (round) => `Round ${round}`,
   resume: 'Resume',
   quit: 'Quit to menu',

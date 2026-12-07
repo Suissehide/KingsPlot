@@ -45,6 +45,7 @@ import {
 } from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
 import { cx, RelicNiche } from '@/ui/kit'
+import { passStandard } from '@/ui/standard-pass'
 import { WorldBackdrop } from '@/ui/world'
 import styles from './shop.module.css'
 
@@ -136,6 +137,10 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   const options = useGame((s) => s.options)
   const store = useGame.getState
   const t = useT()
+  const fight = useCallback(
+    () => void passStandard(() => store().fight(), { title: t.run.toBattle }),
+    [t],
+  )
   const s_ = t.shop
   const content = useContent()
   const ctx = useMemo(() => ctxOf(meta), [meta])
@@ -405,11 +410,11 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       else if (e.key === 'Escape') {
         if (heldRef.current) release()
         else onPause()
-      } else if ((e.key === 'c' || e.key === 'C') && !heldRef.current) store().fight()
+      } else if ((e.key === 'c' || e.key === 'C') && !heldRef.current) fight()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [release, onPause])
+  }, [release, onPause, fight])
 
   /** Activation au clavier (Entrée, Espace) : le pointeur passe par onPointerDown. */
   const onKeyActivate = (e: React.MouseEvent) => {
@@ -738,7 +743,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         >
           {s_.reroll}
         </PlateButton>
-        <RibbonButton icon="sword" onClick={() => store().fight()}>
+        <RibbonButton icon="sword" onClick={fight}>
           {t.sandbox.fight}
         </RibbonButton>
       </footer>

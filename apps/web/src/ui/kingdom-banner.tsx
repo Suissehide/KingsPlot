@@ -18,7 +18,7 @@ import { cx } from './kit'
 export type KingdomBannerState = 'idle' | 'selected' | 'locked' | 'locked-selected'
 
 /** Glyphes provisoires des emblèmes (cadre de 100 × 100), repris de la maquette. */
-const GLYPHS: Record<PlayableFaction, ReactNode> = {
+export const FACTION_GLYPHS: Record<PlayableFaction, ReactNode> = {
   crown: (
     <>
       <path d="M22 66l-8-38 22 18 14-30 14 30 22-18-8 38z" />
@@ -54,7 +54,7 @@ const LOZENGES = [50, 80, 110, 140, 170]
  * L'emblème peint (`icons/factions/<faction>.png`) n'est affiché qu'une fois chargé : tant
  * qu'il manque ou ne charge pas, le glyphe provisoire reste en place.
  */
-function useEmblem(faction: PlayableFaction): string | null {
+export function useFactionEmblem(faction: PlayableFaction): string | null {
   const [src, setSrc] = useState<string | null>(null)
   useEffect(() => {
     const url = factionEmblemUrl(faction)
@@ -118,7 +118,7 @@ export function KingdomBanner({
 }) {
   const locked = state === 'locked' || state === 'locked-selected'
   const selected = state === 'selected' || state === 'locked-selected'
-  const emblem = useEmblem(faction)
+  const emblem = useFactionEmblem(faction)
   const nameRef = useFittedName(name)
   const t = useT()
 
@@ -183,7 +183,7 @@ export function KingdomBanner({
               strokeWidth="1.6"
               strokeLinejoin="round"
             >
-              {GLYPHS[faction]}
+              {FACTION_GLYPHS[faction]}
             </g>
           )}
         </g>

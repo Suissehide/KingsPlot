@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { MiniKingdom } from '@/game/mini-kingdom'
 import { useT } from '@/i18n'
 import { useGame } from '@/state/store'
@@ -9,13 +8,14 @@ import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton, RibbonButton } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
 import { RenownCounter } from '@/ui/kit'
+import { useStandardRouter } from '@/ui/standard-pass'
 import { World } from '@/ui/world'
 import styles from './menu.module.css'
 
 /** Menu principal (maquette menu.html). */
 export function MenuScreen() {
   const hydrated = useHydrated()
-  const router = useRouter()
+  const go = useStandardRouter()
   const run = useGame((s) => s.run)
   const meta = useGame((s) => s.meta)
   const summary = useGame((s) => s.summary)
@@ -36,23 +36,19 @@ export function MenuScreen() {
           </div>
           <p className={styles.tagline}>{m.tagline}</p>
           <nav className={styles.nav} aria-label={m.mainMenu}>
-            <RibbonButton icon="hammer" onClick={() => router.push('/run/new')}>
+            <RibbonButton icon="hammer" onClick={() => go('/run/new')}>
               {m.newRun}
             </RibbonButton>
-            <PlateButton
-              icon="play"
-              disabled={!hydrated || !run}
-              onClick={() => router.push('/run')}
-            >
+            <PlateButton icon="play" disabled={!hydrated || !run} onClick={() => go('/run')}>
               {m.continue}
             </PlateButton>
-            <PlateButton icon="crown" onClick={() => router.push('/kingdom')}>
+            <PlateButton icon="crown" onClick={() => go('/kingdom')}>
               {m.kingdom}
             </PlateButton>
-            <PlateButton icon="book" onClick={() => router.push('/kingdom?tab=codex')}>
+            <PlateButton icon="book" onClick={() => go('/kingdom?tab=codex')}>
               {m.codex}
             </PlateButton>
-            <PlateButton icon="gear" onClick={() => router.push('/options')}>
+            <PlateButton icon="gear" onClick={() => go('/options')}>
               {m.options}
             </PlateButton>
           </nav>

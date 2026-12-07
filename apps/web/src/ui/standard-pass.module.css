@@ -1,0 +1,290 @@
+/* Passage de l'étendard entre deux écrans (standard-pass.tsx). */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  /* Bloque les clics pendant le passage */
+  pointer-events: auto;
+}
+
+.standard {
+  --pole: 22px;
+  --tail: clamp(90px, 22vmin, 220px);
+  --gold: var(--kp-color-ui-brass-light);
+  --cloth-dark: color-mix(in srgb, var(--cloth) 72%, black);
+  /* Départ hors écran à droite, tissu calé sur l'écran, sortie à gauche */
+  --from: 100vw;
+  --hold: calc(-1 * var(--pole));
+  --to: -100%;
+  /* Le bas du tissu traîne derrière la hampe */
+  --lean: 3deg;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: calc(100vw + var(--pole) + var(--tail));
+  height: 100%;
+  transform: translateX(var(--hold));
+  will-change: transform;
+}
+
+.back {
+  --from: -100%;
+  --hold: calc(-1 * var(--tail));
+  --to: 100vw;
+  --lean: -3deg;
+  flex-direction: row-reverse;
+}
+
+/* Hampe : bois sombre filé de laiton, fer de lance en haut */
+.pole {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: var(--pole);
+  background: var(--kp-color-ui-ink-soft);
+  border-inline: 2px solid var(--kp-color-ui-ink);
+  box-shadow: inset 4px 0 0 rgb(255 255 255 / 0.12);
+}
+
+.finial {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 34px;
+  transform: translateX(-50%);
+  fill: var(--gold);
+  stroke: var(--kp-color-ui-ink);
+  stroke-width: 2;
+}
+
+.cloth {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  background: var(--cloth);
+  transform-origin: top;
+  box-shadow: 0 0 48px rgb(26 13 8 / 0.5);
+}
+
+/* Plis du tissu : bandes plus sombres qui ondulent sous le vent */
+.folds {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 5vw,
+      rgb(0 0 0 / 0.06) 5vw 7.5vw,
+      transparent 7.5vw 9vw
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 9vw,
+      rgb(0 0 0 / 0.05) 9vw 10vw,
+      transparent 10vw 14vw
+    );
+  animation: ripple 1.6s linear infinite;
+  pointer-events: none;
+}
+
+.hold .folds {
+  animation-duration: 3.2s;
+}
+
+@keyframes ripple {
+  to {
+    background-position:
+      -9vw 0,
+      -14vw 0;
+  }
+}
+
+.band {
+  position: relative;
+  flex: none;
+  height: clamp(44px, 8vh, 76px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  overflow: hidden;
+  background: var(--kp-color-ui-panel-header);
+  border-bottom: 2px solid var(--gold);
+}
+
+.lozenge {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  rotate: 45deg;
+  background: var(--gold);
+  border: 1px solid var(--kp-color-ui-ink);
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vh, 20px);
+  margin: clamp(10px, 2vmin, 22px);
+  border: 2px solid var(--gold);
+  outline: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  outline-offset: -8px;
+}
+
+.medallion {
+  width: clamp(110px, 22vmin, 210px);
+  filter: drop-shadow(0 4px 0 rgb(26 13 8 / 0.35));
+}
+
+.disc {
+  fill: var(--cloth-dark);
+  stroke: var(--gold);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--gold);
+}
+
+.glyph {
+  fill: var(--gold);
+}
+
+.title {
+  margin: 0;
+  padding-inline: 1rem;
+  max-width: 18ch;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight, 700);
+  font-size: clamp(1.75rem, 5.2vw, 4.25rem);
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-align: center;
+  color: var(--kp-color-ui-text-on-dark);
+  text-shadow: 0 2px 0 rgb(26 13 8 / 0.55);
+  text-wrap: balance;
+}
+
+.flourish {
+  width: clamp(100px, 16vmin, 160px);
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+
+/* Queue fendue : le bout du tissu, en arrière de la hampe */
+.tail {
+  flex: none;
+  width: var(--tail);
+  height: 100%;
+  margin-inline-start: -1px;
+  fill: var(--cloth);
+  transform-origin: top;
+}
+
+.back .tail {
+  scale: -1 1;
+  margin-inline: 0 -1px;
+}
+
+/* Le miroir de la queue inverse aussi son inclinaison : on la remet dans le sens du tissu */
+.back .tail {
+  --lean: 3deg;
+}
+
+/* Animations du passage */
+
+.cover {
+  animation: carry-in 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.reveal {
+  animation: carry-out 560ms cubic-bezier(0.6, 0, 0.85, 0.35) both;
+}
+
+.cover .cloth,
+.cover .tail {
+  animation: lean-in 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.reveal .cloth,
+.reveal .tail {
+  animation: lean-out 560ms cubic-bezier(0.6, 0, 0.85, 0.35) both;
+}
+
+@keyframes carry-in {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--hold));
+  }
+}
+
+@keyframes carry-out {
+  from {
+    transform: translateX(var(--hold));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+@keyframes lean-in {
+  from {
+    transform: skewX(var(--lean));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes lean-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: skewX(var(--lean));
+  }
+}
+
+/* Mouvement réduit : le tissu apparaît et s'efface sur place */
+.reduced.cover,
+.reduced.reveal {
+  transform: translateX(var(--hold));
+}
+
+.reduced.cover {
+  animation: fade-in 180ms ease-out both;
+}
+
+.reduced.reveal {
+  animation: fade-in 220ms ease-in reverse both;
+}
+
+.reduced .cloth,
+.reduced .tail,
+.reduced .folds,
+.reduced.cover .cloth,
+.reduced.cover .tail,
+.reduced.reveal .cloth,
+.reduced.reveal .tail {
+  animation: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
