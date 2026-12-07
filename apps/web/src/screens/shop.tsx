@@ -60,7 +60,12 @@ type Held =
 
 /** Où un clic ou un lâcher peut tomber (attribut `data-target`). */
 type Target =
-  | { type: 'cell'; cell: Cell }
+  | {
+      type: 'cell'
+      cell: Cell
+      /** Point visé dans la case, de 0 à 1 (gauche → droite, haut → bas), si connu. */
+      at?: { fx: number; fy: number }
+    }
   | { type: 'offer'; index: number }
   | { type: 'reserve' }
   | { type: 'reserveItem'; uid: string }
@@ -76,10 +81,28 @@ function parseTarget(raw: string | undefined): Target | undefined {
   return undefined
 }
 
-function targetAt(x: number, y: number): Target | undefined {
-  const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-target]')
-  return parseTarget(el?.dataset.target)
+/** La cible sous cet élément ; une case retient aussi le point visé (bord pour le sol). */
+function targetOf(el: HTMLElement | null | undefined, x?: number, y?: number): Target | undefined {
+  const t = parseTarget(el?.dataset.target)
+  if (el && t?.type === 'cell' && x !== undefined && y !== undefined) {
+    const r = el.getBoundingClientRect()
+    if (r.width > 0 && r.height > 0) {
+      t.at = { fx: (x - r.left) / r.width, fy: (y - r.top) / r.height }
+    }
+  }
+  return t
 }
+
+function targetAt(x: number, y: number): Target | undefined {
+  return targetOf(document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-target]'), x, y)
+}
+
+/**
+ * Bande au bord d'une case, en fraction de case, où le clic prend le sol plutôt que le
+ * bâtiment posé dessus : seulement sur les côtés extérieurs du bâtiment (le bloc et le
+ * modèle laissent voir le sol sur cette bande).
+ */
+const PLOT_RIM = 0.2
 
 const DRAG_THRESHOLD = 6
 
@@ -195,6 +218,20 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
     setGhost(undefined)
   }, [])
 
+  /** Vrai si le point visé tombe sur le bord extérieur d'un bâtiment posé sur un sol. */
+  const onPlotRim = (t: Extract<Target, { type: 'cell' }>): boolean => {
+    const b = index.buildingAt(t.cell)
+    if (!b || !t.at || !index.plotAt(t.cell)) return false
+    const { x, y } = t.cell
+    const outer = (dx: number, dy: number) => index.buildingAt({ x: x + dx, y: y + dy }) !== b
+    return (
+      (t.at.fy < PLOT_RIM && outer(0, -1)) ||
+      (t.at.fx > 1 - PLOT_RIM && outer(1, 0)) ||
+      (t.at.fy > 1 - PLOT_RIM && outer(0, 1)) ||
+      (t.at.fx < PLOT_RIM && outer(-1, 0))
+    )
+  }
+
   /** Ce qu'on prend en cliquant sur une cible, main vide. */
   const pickable = (t: Target): Held | undefined => {
     switch (t.type) {
@@ -203,7 +240,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       case 'reserveItem':
         return { kind: 'building', uid: t.uid }
       case 'cell': {
-        const b = index.buildingAt(t.cell)
+        const b = onPlotRim(t) ? undefined : index.buildingAt(t.cell)
         if (b) return { kind: 'building', uid: b }
         const p = index.plotAt(t.cell)
         return p ? { kind: 'plot', uid: p } : undefined
@@ -277,9 +314,13 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   }
 
   /** Fiche de la pièce sous cet élément (chariot, réserve, bâtiment ou sol du domaine), ou rien. */
-  const hoverFor = (el: HTMLElement | null | undefined): Hovered | undefined => {
+  const hoverFor = (
+    el: HTMLElement | null | undefined,
+    x?: number,
+    y?: number,
+  ): Hovered | undefined => {
     const raw = el?.dataset.target
-    const t = parseTarget(raw)
+    const t = targetOf(el, x, y)
     if (!el || !raw || !t) return undefined
     const box = (r: DOMRect) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })
     if (t.type === 'offer') {
@@ -325,8 +366,8 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           bottom: Math.max(...rects.map((r) => r.bottom)),
         }
       }
-      // Un bâtiment passe devant le sol qui le porte
-      const uid = index.buildingAt(t.cell)
+      // Un bâtiment passe devant le sol qui le porte, sauf sur son bord extérieur
+      const uid = onPlotRim(t) ? undefined : index.buildingAt(t.cell)
       const b = uid ? run.buildings.find((x) => x.uid === uid) : undefined
       if (b) {
         const anchor = anchorOf(buildingCells(ctx, b))
@@ -350,16 +391,18 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
     return undefined
   }
 
-  const showHover = (el: HTMLElement | null | undefined) => {
-    const next = heldRef.current ? undefined : hoverFor(el)
+  const showHover = (el: HTMLElement | null | undefined, x?: number, y?: number) => {
+    const next = heldRef.current ? undefined : hoverFor(el, x, y)
     setHovered((prev) => (prev?.key === next?.key ? prev : next))
   }
 
   // Glisser-déposer à la souris ou au doigt ; un appui sans mouvement vaut un clic.
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
-    const t = parseTarget(
-      (e.target as HTMLElement).closest<HTMLElement>('[data-target]')?.dataset.target,
+    const t = targetOf(
+      (e.target as HTMLElement).closest<HTMLElement>('[data-target]'),
+      e.clientX,
+      e.clientY,
     )
     if (!t) return
     let picked = false
@@ -383,6 +426,8 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       if (!heldRef.current && !p && e.pointerType === 'mouse') {
         showHover(
           document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-target]'),
+          e.clientX,
+          e.clientY,
         )
       }
       if (heldRef.current) {
