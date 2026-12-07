@@ -188,5 +188,45 @@
     "cells": 4,
     "rarity": "common",
     "faction": "any"
+  },
+  {
+    "id": "P19",
+    "name": "Pasture",
+    "effectText": "Aucun bonus : de la place, pas chère.",
+    "price": 1,
+    "shape": "2x1",
+    "cells": 2,
+    "rarity": "common",
+    "faction": "any"
+  },
+  {
+    "id": "P20",
+    "name": "Lane",
+    "effectText": "Aucun bonus : de la place, pas chère.",
+    "price": 2,
+    "shape": "3x1",
+    "cells": 3,
+    "rarity": "common",
+    "faction": "any"
+  },
+  {
+    "id": "P21",
+    "name": "Croft",
+    "effectText": "Aucun bonus : de la place, pas chère.",
+    "price": 2,
+    "shape": "L",
+    "cells": 3,
+    "rarity": "common",
+    "faction": "any"
+  },
+  {
+    "id": "P22",
+    "name": "Commons",
+    "effectText": "Aucun bonus : de la place, pas chère.",
+    "price": 3,
+    "shape": "3x2",
+    "cells": 6,
+    "rarity": "common",
+    "faction": "any"
   }
 ]

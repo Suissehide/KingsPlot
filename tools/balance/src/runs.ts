@@ -38,6 +38,7 @@ import {
   type PlayableFaction,
   pickByRarity,
   plotCells,
+  plotPool,
   Rng,
   type Rotation,
   RUN_RULES,
@@ -76,6 +77,12 @@ export interface Config {
   starters?: string[]
   /** Chaque caravane contient au moins un producteur. */
   guaranteeProducer?: boolean
+  /**
+   * Offres de parcelles de la caravane : une chance par emplacement (1 = toujours). `neutralFirst` :
+   * le premier emplacement ne propose qu'une parcelle sans bonus. `noNeutral` : retire les
+   * parcelles sans bonus ajoutées le 07/12 (P19–P22).
+   */
+  plotOffers?: { chances: number[]; neutralFirst?: boolean; noNeutral?: boolean }
   opponents: OpponentMode
 }
 
@@ -207,8 +214,40 @@ function guarantee(state: RunState): RunState {
   return { ...state, shop }
 }
 
+export const NEUTRAL_PLOTS = new Set(['P01', 'P19', 'P20', 'P21', 'P22'])
+const NEW_NEUTRAL_PLOTS = new Set(['P19', 'P20', 'P21', 'P22'])
+/** Compteurs globaux des mesures de place (remis à zéro par `evaluate`). */
+export const space = { phases: 0, blocked: 0, plotSeals: 0, cellsAt6: 0, runsAt6: 0 }
+
+/** Remplace les parcelles de la caravane selon `plotOffers` (les parcelles épinglées restent). */
+function rollPlots(state: RunState, spec: NonNullable<Config['plotOffers']>): RunState {
+  const keep = state.shop.filter((o) => o.kind !== 'plot' || (o.pinned && !o.sold))
+  const rng = new Rng(deriveSeed(state.seed, state.round, 'plots', state.shopRolls))
+  const weights = rarityWeights(RUN_RULES, {
+    round: state.round,
+    lucky: false,
+    earlyLegendaries: false,
+  })
+  let pool = plotPool(catalog, state.faction)
+  if (spec.noNeutral) pool = pool.filter((p) => !NEW_NEUTRAL_PLOTS.has(p.id))
+  const offers = [...keep]
+  spec.chances.forEach((chance, i) => {
+    if (!rng.chance(chance)) return
+    const from = spec.neutralFirst && i === 0 ? pool.filter((p) => NEUTRAL_PLOTS.has(p.id)) : pool
+    const plot = pickByRarity(rng, from, weights)
+    if (plot)
+      offers.push({ kind: 'plot', id: plot.id, price: plot.price, pinned: false, sold: false })
+  })
+  return { ...state, shop: offers }
+}
+
 export function shopPhase(state: RunState, config: Config): RunState {
-  const fix = (s: RunState) => (config.guaranteeProducer ? guarantee(s) : s)
+  const fix = (s: RunState) => {
+    const g = config.guaranteeProducer ? guarantee(s) : s
+    return config.plotOffers ? rollPlots(g, config.plotOffers) : g
+  }
+  let blocked = false
+  space.phases++
   let s = fix(state)
   let rerolls = 0
   const skipped = new Set<number>()
@@ -242,12 +281,14 @@ export function shopPhase(state: RunState, config: Config): RunState {
         if (plot && where) {
           const r = buy(s, ctx, plotIndex, { to: 'board', ...where })
           if (r.ok) {
+            space.plotSeals += plot.price
             s = r.state
             spot = bestSpot(s, o.id)
           }
         }
       }
       if (!spot) {
+        blocked = true
         skipped.add(i)
         continue
       }
@@ -270,6 +311,7 @@ export function shopPhase(state: RunState, config: Config): RunState {
     }
     break
   }
+  if (blocked) space.blocked++
   return s
 }
 
@@ -493,6 +535,10 @@ function playRun(seed: number, faction: PlayableFaction, config: Config, st: Sta
     }
     s = shopPhase(s, config)
     const round = s.round
+    if (round === 6) {
+      space.cellsAt6 += plotCells(s, ctx).size
+      space.runsAt6++
+    }
     const result = fight(s, ctx, def, undefined, opponentOf(s, config.opponents))
     for (const e of result.combat.events) {
       if (e.type === 'trigger' && e.side === 'A') st.triggers++
@@ -518,6 +564,7 @@ function playRun(seed: number, faction: PlayableFaction, config: Config, st: Sta
 const pct = (a: number, b: number) => `${((100 * a) / Math.max(1, b)).toFixed(0)} %`
 function evaluate(config: Config): Stats {
   setOpponentPool(config.opponents === 'pool' ? opponents : [])
+  Object.assign(space, { phases: 0, blocked: 0, plotSeals: 0, cellsAt6: 0, runsAt6: 0 })
   if (config.opponents === 'ghosts') buildGhosts(RUNS, config)
   const st = emptyStats()
   for (const faction of PLAYABLE_FACTIONS) {
@@ -555,7 +602,32 @@ function main(): void {
   const opp = argStr('opp', 'generated') as OpponentMode
 
   console.log(HEADER)
-  if (exp === 'opponents') {
+  if (exp === 'plots') {
+    console.log(
+      '(colonnes en plus : manches bloquées faute de place, Sceaux en parcelles par run, cases à la manche 6)',
+    )
+    const PLOTS: [string, NonNullable<Config['plotOffers']>][] = [
+      ['1 parcelle, sans les neutres P19–P22 (avant)', { chances: [1], noNeutral: true }],
+      ['1 parcelle (actuel)', { chances: [1] }],
+      ['0 ou 1 (60 %)', { chances: [0.6] }],
+      ['0 à 2 (50 % chacune)', { chances: [0.5, 0.5] }],
+      ['0 à 3 (35 % chacune)', { chances: [0.35, 0.35, 0.35] }],
+      ['2 parcelles', { chances: [1, 1] }],
+      ['1 neutre + 50 % d’une autre', { chances: [1, 0.5], neutralFirst: true }],
+      ['0 à 2, la première neutre (60 % / 40 %)', { chances: [0.6, 0.4], neutralFirst: true }],
+    ]
+    for (const [name, plotOffers] of PLOTS) {
+      const st = evaluate({ name, plotOffers, opponents: opp })
+      console.log(
+        [
+          row(name, st),
+          pct(space.blocked, space.phases),
+          (space.plotSeals / st.runs).toFixed(1),
+          (space.cellsAt6 / Math.max(1, space.runsAt6)).toFixed(1),
+        ].join('\t'),
+      )
+    }
+  } else if (exp === 'opponents') {
     for (const mode of Object.keys(OPPONENT_LABELS) as OpponentMode[]) {
       console.log(row(OPPONENT_LABELS[mode], evaluate({ name: mode, opponents: mode })))
     }

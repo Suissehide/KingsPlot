@@ -1635,6 +1635,46 @@
       "en": "+0.1 Wood/s per cell left empty on the plot."
     }
   },
+  "P19": {
+    "name": {
+      "en": "Pasture",
+      "fr": "Pâture"
+    },
+    "effect": {
+      "fr": "Aucun bonus : de la place, pas chère.",
+      "en": "No bonus: room to build, and cheap."
+    }
+  },
+  "P20": {
+    "name": {
+      "en": "Lane",
+      "fr": "Chemin"
+    },
+    "effect": {
+      "fr": "Aucun bonus : de la place, pas chère.",
+      "en": "No bonus: room to build, and cheap."
+    }
+  },
+  "P21": {
+    "name": {
+      "en": "Croft",
+      "fr": "Clos"
+    },
+    "effect": {
+      "fr": "Aucun bonus : de la place, pas chère.",
+      "en": "No bonus: room to build, and cheap."
+    }
+  },
+  "P22": {
+    "name": {
+      "en": "Commons",
+      "fr": "Communaux"
+    },
+    "effect": {
+      "fr": "Aucun bonus : de la place, pas chère.",
+      "en": "No bonus: room to build, and cheap."
+    }
+  },
   "R01": {
     "name": {
       "en": "Leather Purse",
