@@ -417,6 +417,31 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+.hpTrail {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 4px;
+  background: #ffe7a8;
+}
+
+.hpLow .hpFill {
+  animation: hp-low 700ms ease-in-out infinite alternate;
+}
+
+@keyframes hp-low {
+  to {
+    filter: brightness(1.45) saturate(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hpLow .hpFill {
+    animation: none;
+  }
+}
+
 .shield {
   position: relative;
   display: inline-flex;
@@ -426,7 +451,9 @@
 
 .shield .onMap {
   position: absolute;
-  font-size: 14px;
+  /* Taille relative à celle du bouclier (font-size posé par ArmorShield) */
+  font-size: 1em;
+  padding-bottom: 0.15em;
 }
 
 .pennant {
@@ -501,6 +528,7 @@
 }
 
 .standardPole {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -516,7 +544,7 @@
 
 .standardBanner {
   width: 150px;
-  padding: 10px 0 34px;
+  padding: 10px 0 26px;
   border: var(--kp-border-line) solid var(--kp-color-ui-ink-soft);
   border-top: 0;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
@@ -524,6 +552,32 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
+}
+
+/* Bouclier d'Armure posé sur la pointe de la bannière */
+.standardShield {
+  margin-top: -22px;
+  filter: drop-shadow(0 3px 0 rgb(30 18 8 / 0.45));
+}
+
+.shieldHit {
+  animation: shield-hit 260ms ease-out;
+}
+
+@keyframes shield-hit {
+  0% {
+    transform: scale(1.25) rotate(-8deg);
+    filter: brightness(1.6) drop-shadow(0 0 6px #cfe8ff);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shieldHit {
+    animation: none;
+  }
 }
 
 .standardName {

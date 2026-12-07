@@ -80,29 +80,174 @@
   white-space: nowrap;
 }
 
-.impact,
-.impactCrit {
-  position: absolute;
-  z-index: 4;
+/* Calque d'effets d'un bâtiment en combat : anneau de recharge et chiffres flottants */
+.fx {
+  position: relative;
+  z-index: 30;
   pointer-events: none;
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: 26px;
-  color: var(--kp-color-ui-text-on-map);
-  text-shadow: var(--kp-shadow-on-map-text);
-  font-variant-numeric: lining-nums tabular-nums;
-  transform: translateY(calc(var(--age) * -30px));
-  opacity: calc(1 - var(--age) * 0.8);
 }
 
-.impactCrit {
-  font-size: 34px;
-  color: var(--kp-color-feedback-drop-glow);
+/* Anneau de recharge (DESIGN.md §5) : disque sombre, arc doré qui se remplit jusqu'à l'action */
+.ring {
+  --size: clamp(16px, calc(var(--cell, 48px) * 0.46), 24px);
+  position: absolute;
+  top: calc(var(--size) * -0.35);
+  right: calc(var(--size) * -0.35);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 1.5px solid var(--kp-color-ui-ink-soft);
+  background:
+    radial-gradient(circle, #33281a 0 46%, transparent 48%),
+    conic-gradient(#f4c55c calc(var(--p) * 1turn), rgb(44 30 14 / 0.6) 0);
+  box-shadow: 0 2px 0 rgb(30 18 8 / 0.4);
+}
+
+/* Presque prêt : l'anneau chauffe */
+.ringHot {
+  box-shadow:
+    0 2px 0 rgb(30 18 8 / 0.4),
+    0 0 8px 1px rgb(255 190 80 / 0.55);
+}
+
+.ringFired {
+  animation: ring-pop 320ms ease-out;
+  box-shadow:
+    0 0 0 2px #ffd47a,
+    0 0 14px 4px rgb(255 160 50 / 0.8);
+}
+
+@keyframes ring-pop {
+  0% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.groundFx {
+  position: absolute;
+  z-index: 30;
+  width: var(--cell);
+  height: var(--cell);
+  pointer-events: none;
+}
+
+.popup {
+  position: absolute;
+  inset: 0;
+}
+
+.popupText {
+  position: absolute;
+  left: 50%;
+  bottom: 70%;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: clamp(22px, calc(var(--cell, 48px) * 0.62), 30px);
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  -webkit-text-stroke: 1px rgb(40 22 10 / 0.9);
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 0 rgb(30 16 6 / 0.85),
+    0 0 6px rgb(30 16 6 / 0.5);
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, calc(var(--life) * -34px));
+  opacity: clamp(0, calc((1 - var(--life)) * 3.3), 1);
+  animation: popup-in 200ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes popup-in {
+  0% {
+    scale: 0.4;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+.popupCrit .popupText {
+  font-size: clamp(30px, calc(var(--cell, 48px) * 0.85), 42px);
+  color: #ffd66b;
+  -webkit-text-stroke: 1.5px #6b1d0c;
+}
+
+.popup_heal .popupText {
+  color: #c4f08a;
+}
+
+.popup_armor .popupText {
+  color: #b5dcff;
+}
+
+.popup_burn .popupText {
+  color: #ffb066;
+}
+
+.popup_miss .popupText {
+  font-family: var(--kp-font-body);
+  font-size: 13px;
+  font-style: italic;
+  color: rgb(255 248 235 / 0.9);
+  -webkit-text-stroke: 0;
+}
+
+/* Coups reçus par ton royaume : chiffres rouges, pour lire d'un coup d'œil qui saigne */
+.selfBoard .popup_damage .popupText {
+  color: #ff9a86;
+}
+
+.selfBoard .popupCrit .popupText {
+  color: #ff6a4f;
+  -webkit-text-stroke-color: #3a0c04;
+}
+
+/* Nuage d'impact sur le bâtiment touché (maquette combat) */
+.puff {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(28px, calc(var(--cell, 48px) * 1.1), 60px);
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 30% 40%, #fff6e2 0 22%, transparent 23%),
+    radial-gradient(circle at 68% 34%, #fff6e2 0 20%, transparent 21%),
+    radial-gradient(circle at 50% 62%, #fff1d6 0 26%, transparent 27%),
+    radial-gradient(circle at 24% 70%, #f6e6c4 0 16%, transparent 17%),
+    radial-gradient(circle at 76% 68%, #f6e6c4 0 17%, transparent 18%);
+  filter: drop-shadow(0 0 1.5px rgb(60 40 20 / 0.9));
+  transform: translate(-50%, -50%) scale(calc(0.45 + var(--life) * 0.9));
+  opacity: clamp(0, calc(1 - var(--life) * 1.5), 1);
+}
+
+.popupCrit .puff {
+  width: clamp(36px, calc(var(--cell, 48px) * 1.5), 80px);
+  background:
+    radial-gradient(circle at 30% 40%, #ffe3a6 0 22%, transparent 23%),
+    radial-gradient(circle at 68% 34%, #ffd27a 0 20%, transparent 21%),
+    radial-gradient(circle at 50% 62%, #fff1d6 0 26%, transparent 27%),
+    radial-gradient(circle at 24% 70%, #ffb86a 0 16%, transparent 17%),
+    radial-gradient(circle at 76% 68%, #ffcf8a 0 17%, transparent 18%);
+}
+
+.popup_burn .puff {
+  filter: drop-shadow(0 0 2px rgb(220 90 20 / 0.9)) sepia(0.6) saturate(2);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .impact,
-  .impactCrit {
-    transform: none;
+  .popupText {
+    transform: translate(-50%, 0);
+    animation: none;
+  }
+
+  .puff {
+    display: none;
+  }
+
+  .ringFired {
+    animation: none;
   }
 }

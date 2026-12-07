@@ -8,7 +8,7 @@ import {
   type Side,
   STATUSES,
 } from '@kingsplot/engine'
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useContent, useT } from '@/i18n'
 import {
   type FactionId,
@@ -19,6 +19,8 @@ import {
   StatusPennant,
   SunTimer,
 } from '@/ui/components'
+import { SpriteSymbol } from '@/ui/icon'
+import { cx } from '@/ui/kit'
 import { River, WorldBackdrop } from '@/ui/world'
 import { BoardView } from './board-view'
 import { describeEvent } from './labels'
@@ -26,6 +28,8 @@ import { Playback } from './playback'
 import styles from './sandbox.module.css'
 
 const TICK_MS = 100
+/** Temps laissé au verdict (Victoire, Défaite) avant l'écran de résultat, en ms. */
+const VERDICT_MS = 1400
 export const COMBAT_SPEEDS = [1, 2, 4] as const
 export type CombatSpeed = (typeof COMBAT_SPEEDS)[number]
 
@@ -50,6 +54,7 @@ export function CombatView({
   speed,
   onSpeed,
   damageNumbers = true,
+  reducedMotion = false,
   paused = false,
   onFinished,
   aside,
@@ -59,6 +64,8 @@ export function CombatView({
   speed: CombatSpeed
   onSpeed: (speed: CombatSpeed) => void
   damageNumbers?: boolean
+  /** Pas de secousses (option ou réglage du système). */
+  reducedMotion?: boolean
   /** Pause imposée de l'extérieur (menu pause ouvert). */
   paused?: boolean
   onFinished?: () => void
@@ -87,12 +94,14 @@ export function CombatView({
   const frame = playback.frame(tick)
   const finished = frame.finished
 
+  const calm = useCalm(reducedMotion)
   useEffect(() => {
-    if (finished) {
-      setPlaying(false)
-      onFinished?.()
-    }
-  }, [finished, onFinished])
+    if (!finished) return
+    setPlaying(false)
+    // Le verdict s'affiche un instant sur le champ de bataille avant l'écran de résultat
+    const timer = window.setTimeout(() => onFinished?.(), calm ? 0 : VERDICT_MS)
+    return () => window.clearTimeout(timer)
+  }, [finished, onFinished, calm])
 
   // Espace : pause ; F : vitesse suivante ; S : passer
   useEffect(() => {
@@ -123,6 +132,8 @@ export function CombatView({
   const nameOf = (uid: string) =>
     uid === '__kingdom__' ? t.combat.relics : (names.get(uid) ?? uid)
   const endSeconds = DEFAULT_RULES.maxDurationSeconds
+  const cooldowns = playback.cooldowns(tick)
+  const winner = finished ? result.winner : undefined
 
   return (
     <div className={styles.screen}>
@@ -134,19 +145,29 @@ export function CombatView({
       <main className={styles.field}>
         {(['B', 'A'] as const).map((side) => {
           const snapshot = frame.kingdoms[side]
+          const hit = frame.hits[side]
+          const fresh = hit.age !== undefined && hit.age < 3
           return (
             <section
               key={side}
-              className={side === 'A' ? styles.self : styles.opponent}
+              className={cx(
+                side === 'A' ? styles.self : styles.opponent,
+                winner && winner !== 'draw' && (winner === side ? styles.won : styles.fallen),
+              )}
               aria-label={sides[side].name}
             >
-              <div className={styles.standardSlot}>
+              <div
+                className={styles.standardSlot}
+                style={calm || !fresh ? undefined : shake(hit.age ?? 0, hit.crit ? 7 : 4)}
+              >
                 <KingdomStandard
                   faction={sides[side].faction}
                   name={sides[side].name}
                   hp={snapshot.hp}
                   maxHp={snapshot.maxHp}
                   armor={snapshot.armor}
+                  trailHp={hit.trailHp}
+                  armorHit={fresh && hit.absorbed}
                 >
                   {STATUSES.filter((s) => snapshot.statuses[s] > 0).map((s) => (
                     <StatusPennant
@@ -165,13 +186,19 @@ export function CombatView({
                   )}
                 </KingdomStandard>
               </div>
-              <div className={styles.domain}>
+              <div
+                className={styles.domain}
+                style={calm || !fresh || !hit.crit ? undefined : shake(hit.age ?? 0, 3)}
+              >
                 <BoardView
                   placements={sides[side].placements}
                   rotation={0}
                   flashes={frame.flashes}
                   shortages={frame.shortages}
-                  impacts={damageNumbers ? frame.impacts.filter((i) => i.target === side) : []}
+                  impacts={
+                    damageNumbers && !finished ? frame.impacts.filter((i) => i.target === side) : []
+                  }
+                  cooldowns={cooldowns}
                   onPlace={noop}
                   onRemove={noop}
                   size={side === 'A' ? 'self' : 'opponent'}
@@ -192,7 +219,15 @@ export function CombatView({
             </section>
           )
         })}
-        <River className={styles.river} />
+        <div className={styles.front}>
+          <River className={styles.river} />
+          <BalanceGauge
+            self={frame.kingdoms.A}
+            foe={frame.kingdoms.B}
+            factions={{ self: sides.A.faction, foe: sides.B.faction }}
+            winner={winner}
+          />
+        </div>
       </main>
 
       <aside className={styles.side}>
@@ -232,6 +267,101 @@ export function CombatView({
           onClick={() => setTick(playback.totalTicks)}
         />
       </footer>
+    </div>
+  )
+}
+
+/** Respecte l'option « Réduire les animations » et le réglage du système. */
+function useCalm(option: boolean): boolean {
+  const [system, setSystem] = useState(false)
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setSystem(query.matches)
+    const onChange = () => setSystem(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  return option || system
+}
+
+/** Secousse amortie après un coup, calculée depuis le temps de lecture (pause et vitesse comprises). */
+function shake(age: number, amplitude: number): CSSProperties {
+  const k = Math.max(0, 1 - age / 3)
+  return {
+    transform: `translate(${(Math.sin(age * 9) * amplitude * k).toFixed(1)}px, ${(Math.cos(age * 13) * amplitude * 0.4 * k).toFixed(1)}px)`,
+  }
+}
+
+/**
+ * Rapport de force posé sur la rivière : la part de PV restante de chaque royaume, en tir à la
+ * corde. Le nœud penche vers celui qui perd ; à la fin, le verdict remplace la phrase.
+ */
+function BalanceGauge({
+  self,
+  foe,
+  factions,
+  winner,
+}: {
+  self: { hp: number; maxHp: number }
+  foe: { hp: number; maxHp: number }
+  factions: { self: FactionId; foe: FactionId }
+  winner?: Side | 'draw'
+}) {
+  const t = useT()
+  const pct = (k: { hp: number; maxHp: number }) =>
+    Math.max(0, Math.round((100 * k.hp) / Math.max(1, k.maxHp)))
+  const a = pct(self)
+  const b = pct(foe)
+  const split = Math.max(4, Math.min(96, 50 + (a - b) / 2))
+  const lead = a - b
+  const mood = winner
+    ? winner === 'A'
+      ? 'won'
+      : winner === 'B'
+        ? 'lost'
+        : 'even'
+    : lead >= 5
+      ? 'ahead'
+      : lead <= -5
+        ? 'behind'
+        : 'even'
+  const text = winner
+    ? winner === 'A'
+      ? t.combat.won
+      : winner === 'B'
+        ? t.combat.lost
+        : t.combat.draw
+    : t.combat[mood as 'ahead' | 'behind' | 'even']
+  return (
+    <div
+      role="img"
+      aria-label={`${text}. ${t.combat.balance(a, b)}`}
+      className={cx(styles.balance, styles[`balance_${mood}`], winner && styles.verdict)}
+    >
+      <span className={styles.balanceText}>{text}</span>
+      <span className={styles.balanceRow}>
+        <span className={styles.balanceEnd}>
+          <SpriteSymbol id={`banner-${factions.self}`} width={18} />
+          {a}&nbsp;%
+        </span>
+        <span
+          className={styles.balanceBar}
+          style={
+            {
+              '--split': `${split}%`,
+              '--self': `var(--kp-color-faction-${factions.self})`,
+              // Même faction des deux côtés : l'adversaire passe en neutre pour rester lisible
+              '--foe': `var(--kp-color-faction-${factions.foe === factions.self ? 'neutral' : factions.foe})`,
+            } as CSSProperties
+          }
+        >
+          <span className={styles.balanceKnot} />
+        </span>
+        <span className={styles.balanceEnd}>
+          {b}&nbsp;%
+          <SpriteSymbol id={`banner-${factions.foe}`} width={18} />
+        </span>
+      </span>
     </div>
   )
 }

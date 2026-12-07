@@ -81,6 +81,7 @@ export function RunScreen() {
           speed={options.combatSpeed}
           onSpeed={(combatSpeed) => setOptions({ combatSpeed })}
           damageNumbers={options.damageNumbers && !options.reducedMotion}
+          reducedMotion={options.reducedMotion}
           paused={paused || passing}
           onFinished={onFinished}
           aside={

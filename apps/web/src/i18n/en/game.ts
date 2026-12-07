@@ -46,6 +46,14 @@ export const combat: typeof fr.combat = {
   play: 'Play',
   speed: (s) => `Speed ×${s}`,
   skip: 'Skip',
+  miss: 'Miss',
+  ahead: 'You take the lead',
+  behind: 'Your opponent takes the lead',
+  even: 'Evenly matched',
+  won: 'Victory',
+  lost: 'Defeat',
+  draw: 'Draw',
+  balance: (self, foe) => `Balance of power: your kingdom at ${self}% HP, opponent at ${foe}%`,
 }
 
 export const sandbox: typeof fr.sandbox = {
