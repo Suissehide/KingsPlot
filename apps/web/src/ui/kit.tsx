@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { formatNumber, useLocale, useT } from '@/i18n'
 import { assetSlug } from '@/lib/assets'
 import { Icon, SpriteSymbol } from './icon'
@@ -206,12 +206,108 @@ export const relicSlug = (name: string) =>
     .replace(/[^a-z]+/g, '-')
     .replace(/^-|-$/g, '')
 
-/** Niche en arc d'une relique (normal, choisie, mini). */
+type Rarity = 'common' | 'rare' | 'epic' | 'legendary'
+
+/**
+ * Clef de voûte d'une niche : la rareté se lit à sa forme avant même la couleur. Pierre nue
+ * (commun), cabochon (rare), gemme taillée (épique), couronne (légendaire).
+ */
+function Keystone({ rarity }: { rarity: Rarity }) {
+  return (
+    <svg viewBox="0 0 40 36" className={styles.keystone} aria-hidden="true">
+      <path
+        d="M6 2h28l-5 30H11z"
+        fill="var(--frame)"
+        stroke="var(--kp-color-ui-ink)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M10 5h20l-1 3H11z" fill="var(--frame-light)" opacity=".55" />
+      {rarity === 'common' && (
+        <path
+          d="M14 14h12M15 21h10"
+          stroke="var(--kp-color-ui-ink)"
+          strokeWidth="1.5"
+          opacity=".35"
+        />
+      )}
+      {rarity === 'rare' && (
+        <>
+          <ellipse
+            cx="20"
+            cy="17"
+            rx="7"
+            ry="8"
+            fill="var(--seal)"
+            stroke="var(--kp-color-ui-ink)"
+            strokeWidth="1.8"
+          />
+          <ellipse cx="20" cy="15.5" rx="4.6" ry="5" fill="var(--frame-light)" />
+          <ellipse cx="18.2" cy="13.4" rx="1.6" ry="2" fill="#fff" opacity=".85" />
+        </>
+      )}
+      {rarity === 'epic' && (
+        <>
+          <path
+            d="M20 7l9 10-9 11-9-11z"
+            fill="var(--seal)"
+            stroke="var(--kp-color-ui-ink)"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path d="M20 7l-4 10h8z" fill="var(--frame-light)" />
+          <path d="M20 8l-3.2 8H20z" fill="#fff" opacity=".6" />
+          <path
+            d="M11 17h18M16 17l4 11 4-11"
+            stroke="var(--kp-color-ui-ink)"
+            strokeWidth="1"
+            opacity=".5"
+            fill="none"
+          />
+        </>
+      )}
+      {rarity === 'legendary' && (
+        <>
+          <path
+            d="M11 23l-1-12 5 5 5-8 5 8 5-5-1 12z"
+            fill="var(--frame-light)"
+            stroke="var(--kp-color-ui-ink)"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="20"
+            cy="18.5"
+            r="2.6"
+            fill="var(--seal)"
+            stroke="var(--kp-color-ui-ink)"
+            strokeWidth="1.2"
+          />
+        </>
+      )}
+    </svg>
+  )
+}
+
+/** Couleurs de rareté d'une niche, en variables pour le cadre, la clef et l'alcôve. */
+const rarityVars = (rarity: Rarity) =>
+  ({
+    '--frame': `var(--kp-color-rarity-${rarity}-frame)`,
+    '--frame-light': `var(--kp-color-rarity-${rarity}-frame-light)`,
+    '--seal': `var(--kp-color-rarity-${rarity}-seal)`,
+    '--cloth': `var(--kp-color-rarity-${rarity}-cloth)`,
+  }) as CSSProperties
+
+/**
+ * Niche en arc d'une relique (normal, choisie, mini). La rareté tient le cadre de l'arc, la
+ * clef de voûte, la lumière de l'alcôve et la première ligne ; la catégorie et la provenance
+ * passent en pied de niche.
+ */
 export function RelicNiche({
   name,
   assetName = name,
   category,
-  rarityLabel,
+  rarity,
   source,
   effect,
   chosen,
@@ -222,7 +318,7 @@ export function RelicNiche({
   /** Nom anglais du tableur, qui donne le slug des images ; `name` peut être traduit. */
   assetName?: string
   category: string
-  rarityLabel: string
+  rarity: Rarity
   source?: string
   effect: string
   chosen?: boolean
@@ -230,6 +326,7 @@ export function RelicNiche({
   onClick?: () => void
 }) {
   const t = useT()
+  const rarityLabel = t.labels.rarities[rarity]
   const slug = relicSlug(assetName)
   const provisional = RELIC_ART.has(slug) ? (
     <SpriteSymbol id={`relic-${slug}`} width={mini ? 34 : 72} label={name} />
@@ -244,10 +341,19 @@ export function RelicNiche({
       fallback={provisional}
     />
   )
+  const tier = cx(
+    rarity === 'epic' && styles.nicheEpic,
+    rarity === 'legendary' && styles.nicheLegendary,
+  )
   if (mini) {
     return (
-      <span className={styles.relicMini} title={`${name} : ${effect}`}>
+      <span
+        className={cx(styles.relicMini, tier)}
+        style={rarityVars(rarity)}
+        title={`${name} (${rarityLabel}) : ${effect}`}
+      >
         {art}
+        <span className={styles.relicMiniGem} aria-hidden="true" />
       </span>
     )
   }
@@ -257,19 +363,22 @@ export function RelicNiche({
       type={onClick ? 'button' : undefined}
       aria-pressed={onClick ? Boolean(chosen) : undefined}
       onClick={onClick}
-      className={cx(styles.niche, chosen && styles.nicheChosen)}
+      className={cx(styles.niche, tier, chosen && styles.nicheChosen)}
+      style={rarityVars(rarity)}
+      data-rarity={rarity}
     >
-      <span className={styles.nicheCategory}>
-        <Icon name={CATEGORY_ICON[category] ?? 'relic'} size={14} />
-        {t.ui.relicCategories[category as keyof typeof t.ui.relicCategories] ?? category}
-      </span>
+      <Keystone rarity={rarity} />
+      <span className={styles.nicheRarity}>{rarityLabel}</span>
       <span className={styles.nicheArt}>{art}</span>
       <span className={styles.nicheName}>{name}</span>
-      <span className={styles.nicheRarity}>
-        {rarityLabel}
-        {source ? ` · ${source}` : ''}
-      </span>
       <span className={styles.nicheEffect}>{effect}</span>
+      <span className={styles.nicheMeta}>
+        <span>
+          <Icon name={CATEGORY_ICON[category] ?? 'relic'} size={14} />
+          {t.ui.relicCategories[category as keyof typeof t.ui.relicCategories] ?? category}
+        </span>
+        {source && <span>{t.ui.relicSource(source)}</span>}
+      </span>
       {chosen && <span className={styles.nicheRibbon}>{t.ui.chosen}</span>}
     </Tag>
   )

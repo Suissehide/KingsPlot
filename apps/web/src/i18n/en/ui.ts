@@ -13,6 +13,7 @@ export const ui: typeof fr = {
     meta: 'Meta',
   },
   chosen: 'Chosen',
+  relicSource: (source) => `From: ${source}`,
   locked: 'locked',
   level: (level) => `level ${level}`,
   kingdomLocked: 'Kingdom locked',

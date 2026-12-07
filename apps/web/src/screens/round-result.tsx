@@ -6,7 +6,7 @@ import { relicDef } from '@/game/catalog'
 import { useContent, useT } from '@/i18n'
 import { type LastCombat, useGame } from '@/state/store'
 import { PlateButton, RibbonButton } from '@/ui/components'
-import { RelicNiche, RewardPlate, RibbonTitle } from '@/ui/kit'
+import { cx, RelicNiche, RewardPlate, RibbonTitle } from '@/ui/kit'
 import { passStandard, useStandardRouter } from '@/ui/standard-pass'
 import styles from './round-result.module.css'
 
@@ -75,7 +75,7 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
       {run.phase === 'reward' && (
         <section className={styles.relics} aria-label={r_.relicChoice}>
           <h2>{r_.chooseRelic}</h2>
-          <div className={styles.niches}>
+          <div className={cx(styles.niches, chosen && styles.picking)}>
             {run.relicChoices.map((id) => {
               const r = relicDef(id)
               return (
@@ -84,7 +84,7 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
                   name={content.name(r.id)}
                   assetName={r.name}
                   category={r.category}
-                  rarityLabel={t.labels.rarities[r.rarity]}
+                  rarity={r.rarity}
                   source={t.labels.relicSources[r.source]}
                   effect={content.effect(r.id)}
                   chosen={chosen === id}
@@ -93,6 +93,29 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
               )
             })}
           </div>
+        </section>
+      )}
+
+      {run.relics.length > 0 && (
+        <section className={styles.owned} aria-label={r_.ownedRelics}>
+          <h3>{r_.ownedRelics}</h3>
+          <ul>
+            {run.relics.map((id) => {
+              const r = relicDef(id)
+              return (
+                <li key={id}>
+                  <RelicNiche
+                    mini
+                    name={content.name(r.id)}
+                    assetName={r.name}
+                    category={r.category}
+                    rarity={r.rarity}
+                    effect={content.effect(r.id)}
+                  />
+                </li>
+              )
+            })}
+          </ul>
         </section>
       )}
 

@@ -213,79 +213,194 @@
   color: var(--kp-color-ui-ink-muted);
 }
 
+/*
+ * Niche de relique : un arc de pierre dont le cadre, la clef de voûte et la lumière de
+ * l'alcôve portent la rareté (--frame, --frame-light, --seal, --cloth posés par le composant).
+ */
 .niche {
+  --frame: var(--kp-color-rarity-common-frame);
+  --frame-light: var(--kp-color-rarity-common-frame-light);
+  --seal: var(--kp-color-rarity-common-seal);
+  --cloth: var(--kp-color-rarity-common-cloth);
   position: relative;
-  width: 220px;
-  min-height: 300px;
+  width: 232px;
+  min-height: 330px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 18px 16px 22px;
-  border: var(--kp-border-frame) solid var(--kp-color-ui-ink);
-  border-radius: 110px 110px var(--kp-radius-panel) var(--kp-radius-panel);
+  gap: 6px;
+  margin-top: 14px;
+  padding: 26px 18px 14px;
+  border: 5px solid var(--frame);
+  border-radius: 116px 116px var(--kp-radius-panel) var(--kp-radius-panel);
   background: var(--kp-color-ui-parchment);
   color: var(--kp-color-ui-ink);
   box-shadow:
-    inset 0 0 0 3px var(--kp-color-ui-parchment),
-    inset 0 0 0 4px var(--kp-color-ui-brass),
+    0 0 0 1.5px var(--kp-color-ui-ink),
+    inset 0 0 0 1.5px var(--kp-color-ui-ink),
+    inset 0 0 0 4px var(--frame-light),
     var(--kp-shadow-panel);
   font: inherit;
   text-align: center;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease,
+    filter 180ms ease;
 }
 
 button.niche {
   cursor: pointer;
 }
 
-.nicheChosen {
-  box-shadow:
-    inset 0 0 0 3px var(--kp-color-ui-parchment),
-    inset 0 0 0 6px var(--kp-color-ui-brass-light),
-    0 0 0 4px var(--kp-color-ui-brass),
-    var(--kp-shadow-panel);
-  transform: translateY(-6px);
+button.niche:hover {
+  transform: translateY(-3px);
 }
 
-.nicheCategory {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--kp-font-size-small);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--kp-color-ui-ink-muted);
+button.niche:focus-visible {
+  outline: 3px solid var(--kp-color-ui-brass-light);
+  outline-offset: 5px;
+}
+
+/* Épique et légendaire rayonnent un peu autour de l'arc */
+.nicheEpic {
+  box-shadow:
+    0 0 0 1.5px var(--kp-color-ui-ink),
+    0 0 22px 2px color-mix(in srgb, var(--seal) 45%, transparent),
+    inset 0 0 0 1.5px var(--kp-color-ui-ink),
+    inset 0 0 0 4px var(--frame-light),
+    var(--kp-shadow-panel);
+}
+
+.nicheLegendary {
+  background:
+    radial-gradient(
+      120% 60% at 50% 0%,
+      color-mix(in srgb, var(--frame-light) 35%, transparent),
+      transparent 70%
+    ),
+    var(--kp-color-ui-parchment);
+  box-shadow:
+    0 0 0 1.5px var(--kp-color-ui-ink),
+    0 0 30px 6px color-mix(in srgb, var(--cloth) 55%, transparent),
+    inset 0 0 0 1.5px var(--kp-color-ui-ink),
+    inset 0 0 0 4px var(--frame-light),
+    var(--kp-shadow-panel);
+}
+
+.nicheChosen,
+button.nicheChosen:hover {
+  transform: translateY(-8px);
+  box-shadow:
+    0 0 0 1.5px var(--kp-color-ui-ink),
+    0 0 0 6px var(--kp-color-ui-brass-light),
+    0 0 0 7.5px var(--kp-color-ui-ink),
+    inset 0 0 0 1.5px var(--kp-color-ui-ink),
+    inset 0 0 0 4px var(--frame-light),
+    var(--kp-shadow-panel);
+}
+
+.keystone {
+  position: absolute;
+  top: -27px;
+  left: 50%;
+  width: 48px;
+  height: 43px;
+  translate: -50% 0;
+  filter: drop-shadow(0 2px 0 rgb(30 18 8 / 0.25));
+}
+
+.nicheRarity {
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: color-mix(in oklab, var(--frame) 70%, var(--kp-color-ui-ink));
 }
 
 .nicheArt {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 110px;
-  height: 92px;
-  border-radius: var(--kp-radius-cell);
-  background: var(--kp-color-ui-parchment-inset);
+  width: 124px;
+  height: 104px;
+  margin: 2px 0 6px;
+  overflow: hidden;
+  border-radius: 62px 62px var(--kp-radius-cell) var(--kp-radius-cell);
+  border: 1.5px solid color-mix(in oklab, var(--frame) 60%, var(--kp-color-ui-ink));
+  background:
+    radial-gradient(
+      90% 75% at 50% 18%,
+      color-mix(in srgb, var(--cloth) 70%, white) 0%,
+      transparent 72%
+    ),
+    color-mix(in oklab, var(--cloth) 30%, var(--kp-color-ui-parchment-inset));
+  box-shadow: inset 0 6px 10px rgb(30 18 8 / 0.18);
   color: var(--kp-color-ui-ink-soft);
+}
+
+/* Reflet unique qui traverse l'alcôve légendaire à l'arrivée */
+.nicheLegendary .nicheArt::after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgb(255 246 214 / 0.75) 50%,
+    transparent 60%
+  );
+  translate: -100% 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nicheLegendary .nicheArt::after {
+    animation: niche-sheen 1400ms ease-out 700ms 1 both;
+  }
+}
+
+@keyframes niche-sheen {
+  to {
+    translate: 100% 0;
+  }
 }
 
 .nicheName {
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
-  font-size: 20px;
-}
-
-.nicheRarity {
-  font-size: var(--kp-font-size-small);
-  color: var(--kp-color-ui-ink-muted);
+  font-size: 19px;
+  line-height: 1.15;
 }
 
 .nicheEffect {
   font-size: 15px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.nicheMeta {
+  margin-top: auto;
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 12px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--kp-color-ui-ink) 18%, transparent);
+  font-size: var(--kp-font-size-small);
+  color: var(--kp-color-ui-ink-muted);
+}
+
+.nicheMeta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .nicheRibbon {
   position: absolute;
-  bottom: -12px;
+  bottom: -13px;
   padding: 2px 14px;
   background: var(--kp-color-action-buy);
   color: var(--kp-color-action-on-dark);
@@ -297,14 +412,43 @@ button.niche {
 }
 
 .relicMini {
+  --frame: var(--kp-color-rarity-common-frame);
+  --seal: var(--kp-color-rarity-common-seal);
+  --cloth: var(--kp-color-rarity-common-cloth);
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 46px;
   height: 46px;
   border-radius: 23px 23px 6px 6px;
-  border: 1.5px solid var(--kp-color-ui-ink);
-  background: var(--kp-color-ui-parchment);
+  border: 2.5px solid var(--frame);
+  outline: 1.5px solid var(--kp-color-ui-ink);
+  background:
+    radial-gradient(
+      80% 70% at 50% 20%,
+      color-mix(in srgb, var(--cloth) 55%, white),
+      transparent 75%
+    ),
+    var(--kp-color-ui-parchment);
   color: var(--kp-color-ui-ink-soft);
+}
+
+.relicMini.nicheEpic,
+.relicMini.nicheLegendary {
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--seal) 50%, transparent);
+}
+
+/* Petite gemme de clef de voûte, à la couleur du sceau de rareté */
+.relicMiniGem {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: var(--seal);
+  border: 1.5px solid var(--kp-color-ui-ink);
 }
 
 .token {

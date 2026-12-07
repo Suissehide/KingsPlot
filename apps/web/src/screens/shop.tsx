@@ -712,7 +712,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
                       name={content.name(r.id)}
                       assetName={r.name}
                       category={r.category}
-                      rarityLabel={t.labels.rarities[r.rarity]}
+                      rarity={r.rarity}
                       effect={content.effect(r.id)}
                     />
                   )

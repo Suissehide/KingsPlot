@@ -133,7 +133,7 @@ export const roundResult = {
   victory: 'Victoire',
   defeat: 'Défaite',
   subtitle: (round: number, elite: boolean, opponent: string) =>
-    `Manche ${round}${elite ? " · combat d'élite" : ''} · contre ${opponent}`,
+    `Manche ${round}, ${elite ? "combat d'élite contre" : 'contre'} ${opponent}`,
   seals: (n: number) => `+${n} Sceaux`,
   income: 'revenu de fin de manche',
   wins: (wins: number, of: number) => `${wins} victoire${wins > 1 ? 's' : ''} sur ${of}`,
@@ -142,6 +142,7 @@ export const roundResult = {
   noLifeLost: 'aucune vie perdue',
   relicChoice: 'Choix de relique',
   chooseRelic: 'Choisis une relique',
+  ownedRelics: 'Tes reliques',
   skip: 'Ne rien prendre',
   summary: 'Voir le bilan',
   next: 'Manche suivante',

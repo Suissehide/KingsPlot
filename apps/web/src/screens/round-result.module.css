@@ -9,6 +9,7 @@
 }
 
 .subtitle {
+  text-align: center;
   margin: -8px 0 0;
   color: var(--kp-color-ui-text-on-map);
   text-shadow: var(--kp-shadow-on-map-text);
@@ -36,7 +37,66 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--kp-space-lg);
+  align-items: stretch;
+  gap: var(--kp-space-lg) calc(var(--kp-space-lg) + 8px);
+}
+
+/* Une relique choisie : les autres reculent sans disparaître */
+.picking > [aria-pressed="false"] {
+  opacity: 0.7;
+  filter: saturate(0.6);
+}
+
+/* Les niches sortent de terre l'une après l'autre, une seule fois à l'arrivée */
+@media (prefers-reduced-motion: no-preference) {
+  .niches > * {
+    animation: niche-rise 520ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  }
+
+  .niches > :nth-child(2) {
+    animation-delay: 110ms;
+  }
+
+  .niches > :nth-child(3) {
+    animation-delay: 220ms;
+  }
+}
+
+@keyframes niche-rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+.owned {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--kp-space-sm) var(--kp-space-md);
+  padding: 10px 18px 10px 22px;
+  border-radius: var(--kp-radius-panel);
+  background: rgb(30 18 8 / 0.32);
+}
+
+.owned h3 {
+  margin: 0;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 15px;
+  color: var(--kp-color-ui-text-on-map);
+  text-shadow: var(--kp-shadow-on-map-text);
+}
+
+.owned ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
 }
 
 .footer {
@@ -46,4 +106,40 @@
   justify-content: flex-end;
   align-items: center;
   gap: var(--kp-space-md);
+}
+
+/* Sur téléphone, les trois niches défilent côte à côte au lieu de s'empiler */
+@media (max-width: 640px) {
+  .result {
+    padding-inline: var(--kp-space-sm);
+  }
+
+  .relics {
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .niches {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: calc(50% - 116px);
+    padding: 16px calc(50% - 116px) 22px;
+    gap: var(--kp-space-md);
+    scrollbar-width: none;
+  }
+
+  .niches > * {
+    flex: none;
+    scroll-snap-align: center;
+  }
+
+  .footer {
+    justify-content: center;
+  }
+
+  .footer > * {
+    max-width: 100%;
+  }
 }

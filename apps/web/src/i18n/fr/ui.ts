@@ -12,6 +12,7 @@ export const ui = {
     meta: 'Méta',
   },
   chosen: 'Choisie',
+  relicSource: (source: string) => `Provenance : ${source}`,
   locked: 'verrouillé',
   level: (level: number) => `niveau ${level}`,
   kingdomLocked: 'Royaume verrouillé',

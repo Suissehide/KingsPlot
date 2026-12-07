@@ -65,7 +65,7 @@ Référence visuelle : `ds-composants-ui.html`, `ds-fondations.html`.
 | `PinButton` | Épingle sur un chariot. | libre, épinglé |
 | `BuildingPreview` | Aperçu au survol, voir §4.1. | boutique, posé, combat |
 | `CollectionToken` | Jeton rond d'un bâtiment de la collection : niveau permanent, sceau de rareté, barre de fragments. | possédé, sélectionné, prêt à améliorer, verrouillé |
-| `RelicNiche` | Niche en arc d'une relique : catégorie, illustration sur une tablette, nom, rareté et provenance, effet. | normal, choisie (double cadre de laiton, ruban « Choisie »), mini (rappel des reliques possédées) |
+| `RelicNiche` | Niche en arc d'une relique. La rareté tient le cadre de l'arc (`rarity.<r>.frame`, liseré `frameLight`), la clef de voûte (pierre nue, cabochon, gemme taillée, couronne), la lumière de l'alcôve (`cloth`) et la première ligne ; épique et légendaire rayonnent, le légendaire reçoit un reflet unique à l'arrivée. Puis illustration, nom, effet, et en pied catégorie et provenance. | normal, choisie (cadre de laiton, ruban « Choisie », les autres niches reculent), mini (rappel des reliques possédées : arc au cadre de rareté, gemme au sceau) |
 | `RewardPlate` | Plaque de récompense : icône, valeur, détail. | — |
 
 ### 4.1 `BuildingPreview`
