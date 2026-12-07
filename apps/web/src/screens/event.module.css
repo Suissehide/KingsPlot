@@ -1,36 +1,114 @@
+/* Écran Événement (docs/DESIGN.md §8) : titre, ce que tu as, situation, propositions. */
+
+.event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kp-space-lg);
+  width: min(100%, 1000px);
+  margin: 0 auto;
+  padding: var(--kp-space-xl) var(--kp-space-lg);
+}
+
+/* Sous le ruban : la manche à gauche, Sceaux et vies à droite, posés sur la carte. */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kp-space-sm) var(--kp-space-lg);
+  margin-top: -8px;
+  color: var(--kp-color-ui-text-on-map);
+  text-shadow: var(--kp-shadow-on-map-text);
+  font-weight: 700;
+}
+
+.purse {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kp-space-md);
+}
+
+.hearts {
+  display: inline-flex;
+  gap: 2px;
+}
+
 .panel {
-  width: min(100%, 560px);
+  width: 100%;
 }
 
 .situation {
-  margin: 0 0 var(--kp-space-md);
-  font-size: 17px;
-  line-height: 1.45;
+  max-width: 60ch;
+  margin: 4px 0 var(--kp-space-lg);
+  font-size: 20px;
+  font-style: italic;
+  line-height: 1.5;
 }
 
 .choices {
-  display: flex;
-  flex-direction: column;
-  gap: var(--kp-space-sm);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: stretch;
+  gap: var(--kp-space-md);
+  margin: 0;
+  padding: 6px 0 0;
+  border: 0;
+  min-width: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.targetQuestion {
   margin: 0 0 var(--kp-space-md);
+  font-weight: 700;
+}
+
+.targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--kp-space-sm);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.choices li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.choice {
+.targetButton {
   width: 100%;
-  justify-content: center;
 }
 
-.reason {
-  color: var(--kp-color-ui-ink);
-  opacity: 0.75;
-  font-style: italic;
-  text-align: center;
+.footer {
+  align-self: stretch;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .event {
+    padding: var(--kp-space-lg) var(--kp-space-md);
+  }
+
+  .footer {
+    justify-content: center;
+  }
+
+  .footer > button {
+    width: 100%;
+    padding: 0 28px;
+  }
+
+  .footer > button > span {
+    font-size: 21px;
+  }
+
+  .situation {
+    font-size: 18px;
+  }
 }

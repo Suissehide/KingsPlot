@@ -27,6 +27,16 @@ export const labels: typeof fr = {
     fervor: 'Fervor',
     stun: 'Stun',
   },
+  statusHints: {
+    burn: 'Damage every second',
+    plague: 'Less healing received',
+    siege: 'Slower enemy cooldowns',
+    morale: 'More damage',
+    vigilance: 'More accuracy',
+    smoke: 'Less accuracy',
+    fervor: 'Faster triggers',
+    stun: 'Cooldowns paused',
+  },
   tags: {
     military: 'Military',
     defense: 'Defense',

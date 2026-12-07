@@ -67,6 +67,7 @@ Référence visuelle : `ds-composants-ui.html`, `ds-fondations.html`.
 | `CollectionToken` | Jeton rond d'un bâtiment de la collection : niveau permanent, sceau de rareté, barre de fragments. | possédé, sélectionné, prêt à améliorer, verrouillé |
 | `RelicNiche` | Niche en arc d'une relique : catégorie, illustration sur une tablette, nom, rareté et provenance, effet. | normal, choisie (double cadre de laiton, ruban « Choisie »), mini (rappel des reliques possédées) |
 | `RewardPlate` | Plaque de récompense : icône, valeur, détail. | — |
+| `EventChoiceCard` | Proposition d'un événement : carte-radio avec ses termes (« Tu paies », « Tu reçois », « Tu risques », tirage), voir §4.2. | normale, choisie (double cadre de laiton, losange coché), impossible (filet en tirets, cadenas et raison) |
 
 ### 4.1 `BuildingPreview`
 
@@ -83,6 +84,22 @@ Référence : `apercu-survol.html`. Structure fixe, de haut en bas ; une section
 9. **Pied** : prix, état épinglé, rappel des gestes.
 
 Ouverture : survol 300 ms sur desktop, appui long sur mobile. Jamais pendant un glisser.
+
+### 4.2 `EventChoiceCard`
+
+Référence : `evenement.html`. Une proposition d'événement ne se résume jamais à son libellé : la carte dit, en clair, ce qui se passe si on la choisit. Les termes sont lus dans les codes d'effet de l'onglet Événements (`apps/web/src/game/event-terms.ts`) et l'état de la run (réserve pleine, bâtiment qui serait cédé) ; aucun texte d'effet n'est écrit à la main dans le tableur.
+
+1. **Libellé** en Cinzel 18, sans le coût entre parenthèses quand il est listé plus bas (« Acheter une babiole (3 Sceaux) » → « Acheter une babiole »). À droite, un losange : vide, puis en laiton coché quand la carte est choisie.
+2. **Registre**, une section par camp, chacune avec une marge verticale de 3 px et son intitulé en italique de la même encre :
+   - « Tu paies » : marge `feedback.alert` (Sceaux, vie, bâtiment cédé, malus de combat) ;
+   - « Tu reçois » : marge `feedback.bonusActive` (bâtiment, parcelle, relique, niveau, bonus de combat, rabais, relances) ;
+   - « Tu risques » : marge `ui.inkSoft` (élite forcée).
+   Une ligne = un jeton rond de 28 px (cire `currency.seal` pour les Sceaux, cœur pour les vies, `resource.<id>` ou `status.<id>` avec son icône, sinon icône d'action sur parchemin), le texte en Spectral 600, puis en petit la précision (où arrive le cadeau, ce que fait le statut) et en italique la durée (« Au prochain combat », « Pendant les 3 prochains combats »).
+3. **Tirage** (`chance`) : une pièce de 22 px coupée à la probabilité (part verte = réussite), l'intitulé (« Une chance sur deux »), puis deux branches « Si ça réussit » (marge verte) et « Sinon » (marge rouge) ; les montants y gardent leur signe (+4, −3).
+4. **Sans effet** : « Rien ne change. » en italique.
+5. **Impossible** : filet en tirets, contenu à 55 %, cadenas et raison du moteur (`eventChoiceBlocked`) en `feedback.alert` en bas de la carte.
+
+Interaction : les cartes sont des boutons radio (flèches au clavier, focus sur la carte) ; on choisit, puis le `RibbonButton` « Valider ce choix » applique. Un niveau au choix (`levelUp:choose`) ouvre ensuite la liste des bâtiments.
 
 ## 5. Composants de jeu
 
@@ -149,6 +166,7 @@ Desktop 1440×900 de référence, mise en page fluide. Mobile en portrait 390×8
 | Choix du royaume | `choix-royaume` | quatre étendards (choisi, disponible, verrouillé avec coût en Renommée), conditions de départ |
 | Boutique | `boutique` | domaine au centre, caravane sur la route en bas, Réserve royale à gauche, marchand à droite ; HUD : manche, vies, victoires, Sceaux |
 | Combat | `combat` | refonte 2026-12-07, la maquette `combat.html` est dépassée : les deux domaines face à face (joueur à gauche, adversaire à droite, même taille de case, enclos 9×6 en pointillés), plus de rivière ; bandeau de cuir en haut avec blason, nom, PV (barres en miroir), Armure et statuts de chaque royaume, `CombatClock` au centre ; ressources sous chaque domaine ; journal flottant repliable en bas à droite (sans horodatage, noms en gras à la couleur du royaume, chiffres colorés, statuts en italique) ; lecture en bas à gauche, menu en haut à droite. Écran étroit : domaines empilés, adversaire en haut. Pas de traits de tir : impact et chiffre de dégâts sur la cible |
+| Événement | `evenement` | `RibbonTitle` au nom de l'événement ; sous le ruban, sur la carte : manche, Sceaux (`SealCoin`) et vies ; un `Panel` avec la situation en italique 20 px puis 2 ou 3 `EventChoiceCard` côte à côte (empilées sur écran étroit) ; « Valider ce choix » en bas à droite (pleine largeur sur mobile). Une relique gagnée s'y choisit ensuite comme après une victoire |
 | Victoire et reliques | `victoire-reliques` | `RibbonTitle`, trois `RewardPlate`, trois `RelicNiche`, rappel des reliques possédées |
 | Fin de run | `fin-de-run` | bilan, dégâts par bâtiment, royaume final ; coffre, déblocage, fragments ; Renommée gagnée |
 | Royaume : collection | `royaume-collection` | onglets ; filtres par faction ; grille de `CollectionToken` ; fiche du bâtiment choisi (`BuildingPreview` + niveau permanent) |
@@ -193,3 +211,4 @@ Ces choix ont été faits pendant la session de design. Ils ne sont pas reporté
 | Sceau de cire chiffré (prix, trésor, coûts en Sceaux ; terni quand on ne peut pas payer) | `src/ui/components.tsx` (`SealCoin`) |
 | Stats de la ville à la construction (PV, Armure de départ, dégâts/s, cases, bilan des ressources ; moteur : `summarizeKingdom`) | `src/game/city-stats.tsx` |
 | Passage de l'étendard entre deux écrans : l'étendard du royaume de la run traverse l'écran sur sa hampe (droite → gauche en avant, gauche → droite vers le menu), le nom de l'écran d'arrivée brodé sous le médaillon ; le changement de page ou de phase (combat, manche suivante) se fait sous le tissu, le combat attend la fin du passage. Fondu sur place en mouvement réduit | `src/ui/standard-pass.tsx` (`StandardPass`, `useStandardRouter`, `passStandard`) |
+| Écran Événement ; proposition d'événement (`EventChoiceCard`) ; termes lus dans les codes d'effet (`choiceTerms`) | `src/screens/event.tsx` ; `src/game/event-choice.tsx` ; `src/game/event-terms.ts` |
