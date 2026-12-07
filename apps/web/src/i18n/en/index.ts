@@ -5,6 +5,7 @@ import {
   chooseKingdom,
   codex,
   common,
+  event,
   kingdom,
   menu,
   options,
@@ -35,4 +36,5 @@ export const en: Messages = {
   runEnd,
   options,
   shop,
+  event,
 }

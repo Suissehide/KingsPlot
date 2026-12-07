@@ -8,12 +8,23 @@ import { Rng } from '../rng/rng.js'
 import type { CombatRules } from '../rules.js'
 import type { DefLookup } from '../stats/stats.js'
 import { RESOURCES } from '../types.js'
+import { buffEffects, drawEvent, type EventSimpleEffect, flatEffects } from './events.js'
 import { META_RULES } from './meta.js'
 import { income, RUN_RULES, type RunRules } from './rules.js'
-import { deriveSeed, pickByRarity, rarityWeights, rerollCost, rollOffers } from './shop.js'
+import {
+  buildingPool,
+  deriveSeed,
+  pickByRarity,
+  plotPool,
+  rarityWeights,
+  rerollCost,
+  rollOffers,
+} from './shop.js'
 import type {
   CatalogBuilding,
   CatalogPlot,
+  EventResult,
+  Offer,
   OwnedBuilding,
   PlacedBuilding,
   PlacedPlot,
@@ -43,6 +54,9 @@ export type RunError =
   | 'plotNotEmpty'
   | 'plotLocked'
   | 'wrongPhase'
+  | 'notEnoughLives'
+  | 'nothingToLose'
+  | 'cannotLevelUp'
 
 /** Où va un bâtiment acheté ou déplacé. */
 export type Destination =
@@ -138,21 +152,69 @@ function rng(state: RunState, ...tag: (string | number)[]): Rng {
  * épingle (nouvelle manche : une réservation vaut pour une manche).
  */
 function roll(state: RunState, ctx: RunContext, keep: boolean, unpin = false): RunState {
-  const shop = rollOffers({
+  // Les cadeaux d'événements restent jusqu'à ce qu'on les prenne.
+  const gifts = state.shop.filter((o) => o.gift && !o.sold)
+  const rolled = rollOffers({
     rules: rulesOf(ctx),
     catalog: ctx.catalog,
     meta: ctx.meta,
     faction: state.faction,
     round: state.round,
     relics: state.relics,
-    kept: keep ? state.shop : [],
+    kept: keep ? state.shop.filter((o) => !o.gift) : [],
     rng: rng(state, 'shop', state.shopRolls),
   })
+  const shop = unpin ? rolled.map((o) => ({ ...o, pinned: false })) : rolled
   return {
     ...state,
-    shop: unpin ? shop.map((o) => ({ ...o, pinned: false })) : shop,
+    shop: [...applyDiscount(state, ctx, shop), ...gifts],
     shopRolls: state.shopRolls + 1,
   }
+}
+
+/** Réduction d'événement de la manche sur les bâtiments de sa faction (offres non vendues). */
+function applyDiscount(state: RunState, ctx: RunContext, shop: Offer[]): Offer[] {
+  const d = state.discount
+  if (!d || d.round !== state.round) return shop
+  return shop.map((o) =>
+    o.kind === 'building' &&
+    !o.sold &&
+    !o.gift &&
+    !o.pinned &&
+    buildingOf(ctx, o.id).faction === d.faction
+      ? { ...o, price: Math.max(0, o.price - d.amount) }
+      : o,
+  )
+}
+
+/** Valeurs de départ des champs d'événements (G-18). */
+const EVENT_DEFAULTS = {
+  event: null,
+  lastEventRound: 0,
+  seenEvents: [],
+  eventResult: null,
+  afterReward: 'nextRound',
+  combatBuffs: [],
+  freeRerolls: 0,
+  discount: null,
+  eliteRound: null,
+  revealRound: null,
+} as const satisfies Partial<RunState>
+
+/**
+ * Met à niveau une run sauvegardée par une version précédente (version 1 : sans événements).
+ */
+export function upgradeRun(
+  saved: RunState | (Omit<RunState, 'version'> & { version: number }),
+): RunState {
+  if (saved.version === 2) return saved as RunState
+  return {
+    ...EVENT_DEFAULTS,
+    seenEvents: [],
+    combatBuffs: [],
+    ...(saved as Partial<RunState>),
+    version: 2,
+  } as RunState
 }
 
 export interface NewRunInput {
@@ -178,7 +240,7 @@ export function createRun(input: NewRunInput, ctx: RunContext): RunState {
     rotation: b.rotation,
   }))
   const state: RunState = {
-    version: 1,
+    version: 2,
     seed: input.seed >>> 0,
     faction: input.faction,
     phase: 'shop',
@@ -208,12 +270,22 @@ export function createRun(input: NewRunInput, ctx: RunContext): RunState {
     history: [],
     damageByBuilding: {},
     outcome: null,
+    ...EVENT_DEFAULTS,
   }
   return roll(state, ctx, false)
 }
 
+/** Coût de la prochaine relance, relances gratuites d'événement comprises. */
+export function nextRerollCost(state: RunState, ctx: RunContext): number {
+  return state.freeRerolls > 0 ? 0 : rerollCost(rulesOf(ctx), state.rerolls, state.relics)
+}
+
 export function reroll(state: RunState, ctx: RunContext): RunOutcome {
   if (state.phase !== 'shop') return fail('wrongPhase')
+  // Une relance gratuite d'événement ne fait pas monter le prix des suivantes.
+  if (state.freeRerolls > 0) {
+    return done(roll({ ...state, freeRerolls: state.freeRerolls - 1 }, ctx, true))
+  }
   const cost = rerollCost(rulesOf(ctx), state.rerolls, state.relics)
   if (state.seals < cost) return fail('notEnoughSeals')
   return done(roll({ ...state, seals: state.seals - cost, rerolls: state.rerolls + 1 }, ctx, true))
@@ -223,6 +295,7 @@ export function reroll(state: RunState, ctx: RunContext): RunOutcome {
 export function togglePin(state: RunState, ctx: RunContext, index: number): RunOutcome {
   const offer = state.shop[index]
   if (!offer || offer.sold) return fail('soldOut')
+  if (offer.gift) return fail('unknown')
   const cost = rulesOf(ctx).pinCost
   if (!offer.pinned && state.seals < cost) return fail('notEnoughSeals')
   const shop = state.shop.map((o, i) => (i === index ? { ...o, pinned: !o.pinned } : o))
@@ -405,6 +478,11 @@ export function isElite(rules: RunRules, round: number): boolean {
   return round % rules.eliteEvery === 0
 }
 
+/** Le combat de la manche courante est-il une élite (toutes les 3 manches ou par événement) ? */
+export function isEliteRound(state: RunState, ctx: RunContext): boolean {
+  return isElite(rulesOf(ctx), state.round) || state.eliteRound === state.round
+}
+
 /** Ce que le joueur envoie au combat : placements, niveaux, reliques, bonus de départ. */
 export function playerKingdom(
   state: RunState,
@@ -421,7 +499,10 @@ export function playerKingdom(
     level: b.level,
     permanentLevel: ctx.meta.levels[b.buildingId] ?? 1,
   }))
-  const effects: GlobalEffect[] = relicCombatEffects(state.relics)
+  const effects: GlobalEffect[] = [
+    ...relicCombatEffects(state.relics),
+    ...buffEffects(state.combatBuffs),
+  ]
   for (const r of RESOURCES) {
     const amount = (ctx.meta.bonuses[r] ?? 0) * META_RULES.bonuses[r].perRank
     if (amount > 0) {
@@ -442,7 +523,7 @@ export interface FightResult {
 /** Adversaire de la manche courante (le même tant que la manche ne change pas). */
 export function opponentFor(state: RunState, ctx: RunContext): Opponent {
   const rules = rulesOf(ctx)
-  const elite = isElite(rules, state.round)
+  const elite = isEliteRound(state, ctx)
   return (
     pickOpponent(ctx.catalog.opponents ?? [], state.seed, state.round, elite) ??
     generateOpponent(ctx.catalog, rules, state.seed, state.round, elite)
@@ -506,6 +587,9 @@ export function fight(
     seals: state.seals + sealsGained,
     rebirthUsed: state.rebirthUsed || rebirth,
     damageByBuilding: damage,
+    combatBuffs: state.combatBuffs
+      .map((b) => ({ ...b, combats: b.combats - 1 }))
+      .filter((b) => b.combats > 0),
     history: [
       ...state.history,
       {
@@ -522,7 +606,12 @@ export function fight(
   if (next.wins >= rules.winsToWin) next = { ...next, phase: 'over', outcome: 'victory' }
   else if (next.lives <= 0) next = { ...next, phase: 'over', outcome: 'defeat' }
   else if (won && opponent.elite) {
-    next = { ...next, phase: 'reward', relicChoices: relicOffer(next, ctx) }
+    next = {
+      ...next,
+      phase: 'reward',
+      relicChoices: relicOffer(next, ctx),
+      afterReward: 'nextRound',
+    }
   } else next = startRound(next, ctx)
 
   return { state: next, combat, opponent, sealsGained, lifeLost }
@@ -555,16 +644,270 @@ export function chooseRelic(state: RunState, ctx: RunContext, id: string | null)
   if (state.phase !== 'reward') return fail('wrongPhase')
   if (id !== null && !state.relicChoices.includes(id)) return fail('unknown')
   const relics = id === null ? state.relics : [...state.relics, id]
-  return done(startRound({ ...state, relics, relicChoices: [] }, ctx))
+  const next: RunState = { ...state, relics, relicChoices: [] }
+  // Relique d'un événement : retour à la boutique de la même manche.
+  if (state.afterReward === 'shop') {
+    return done({ ...next, phase: 'shop', afterReward: 'nextRound' })
+  }
+  return done(startRound(next, ctx))
 }
 
 function startRound(state: RunState, ctx: RunContext): RunState {
-  return roll(
-    { ...state, phase: 'shop', round: state.round + 1, rerolls: 0, shopRolls: 0 },
+  const rolled = roll(
+    {
+      ...state,
+      phase: 'shop',
+      round: state.round + 1,
+      rerolls: 0,
+      shopRolls: 0,
+      eventResult: null,
+    },
     ctx,
     true,
     true,
   )
+  const event = drawEvent({
+    rules: rulesOf(ctx),
+    events: ctx.catalog.events ?? [],
+    faction: rolled.faction,
+    round: rolled.round,
+    elite: isElite(rulesOf(ctx), rolled.round),
+    lastEventRound: rolled.lastEventRound,
+    seen: rolled.seenEvents,
+    rng: rng(rolled, 'event'),
+  })
+  if (!event) return rolled
+  return {
+    ...rolled,
+    phase: 'event',
+    event: event.id,
+    lastEventRound: rolled.round,
+    seenEvents: [...rolled.seenEvents, event.id],
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Événements aléatoires (G-18)                                             */
+/* ------------------------------------------------------------------------ */
+
+function eventOf(ctx: RunContext, id: string) {
+  const e = ctx.catalog.events?.find((x) => x.id === id)
+  if (!e) throw new Error(`Événement inconnu : ${id}`)
+  return e
+}
+
+/** Bâtiments possédés qui peuvent encore monter de niveau. */
+export function levelUpCandidates(state: RunState, ctx: RunContext): OwnedBuilding[] {
+  const max = rulesOf(ctx).maxLevel
+  return [...state.buildings, ...state.reserve].filter((b) => b.level < max)
+}
+
+/** Bâtiments de départ (Ferme et Lumber Camp de la Village Square), protégés des pertes. */
+function isStarter(ctx: RunContext, uid: string): boolean {
+  return rulesOf(ctx).startingBuildings.some((_, i) => uid === `A-${i + 1}`)
+}
+
+/** Le bâtiment le moins cher (prix × niveau), hors bâtiments de départ ; la réserve d'abord. */
+export function cheapestBuilding(state: RunState, ctx: RunContext): OwnedBuilding | undefined {
+  const value = (b: OwnedBuilding) => buildingOf(ctx, b.buildingId).price * b.level
+  let best: OwnedBuilding | undefined
+  for (const b of [...state.reserve, ...state.buildings]) {
+    if (isStarter(ctx, b.uid)) continue
+    if (!best || value(b) < value(best)) best = b
+  }
+  return best
+}
+
+/**
+ * Pourquoi ce choix est impossible, ou `null`. Le pire cas compte : un tirage qui peut coûter
+ * des Sceaux ou une vie demande de les avoir, et une vie ne se risque pas s'il n'en reste qu'une.
+ */
+export function eventChoiceBlocked(
+  state: RunState,
+  ctx: RunContext,
+  index: number,
+  targetUid?: string,
+): RunError | null {
+  if (state.phase !== 'event' || !state.event) return 'wrongPhase'
+  const choice = eventOf(ctx, state.event).choices[index]
+  if (!choice) return 'unknown'
+  let seals = 0
+  let lives = 0
+  const worst = (effects: readonly EventSimpleEffect[]) => ({
+    seals: effects.reduce((n, e) => n + (e.type === 'seals' ? e.amount : 0), 0),
+    lives: effects.reduce((n, e) => n + (e.type === 'lives' ? e.amount : 0), 0),
+  })
+  for (const e of choice.effects) {
+    if (e.type === 'chance') {
+      const a = worst(e.success)
+      const b = worst(e.failure)
+      seals += Math.min(a.seals, b.seals)
+      lives += Math.min(a.lives, b.lives)
+    } else {
+      const w = worst([e])
+      seals += w.seals
+      lives += w.lives
+    }
+  }
+  if (state.seals + Math.min(0, seals) < 0) return 'notEnoughSeals'
+  if (lives < 0 && state.lives + lives <= 0) return 'notEnoughLives'
+  const all = flatEffects(choice.effects)
+  if (all.some((e) => e.type === 'loseBuilding') && !cheapestBuilding(state, ctx)) {
+    return 'nothingToLose'
+  }
+  const candidates = levelUpCandidates(state, ctx)
+  if (all.some((e) => e.type === 'levelUp') && candidates.length === 0) return 'cannotLevelUp'
+  const choose = all.some((e) => e.type === 'levelUp' && e.mode === 'choose')
+  if (choose && targetUid !== undefined && !candidates.some((b) => b.uid === targetUid)) {
+    return 'cannotLevelUp'
+  }
+  return null
+}
+
+/** Le choix demande-t-il de désigner un bâtiment (`levelUp:choose`) ? */
+export function eventChoiceNeedsTarget(state: RunState, ctx: RunContext, index: number): boolean {
+  if (!state.event) return false
+  const choice = eventOf(ctx, state.event).choices[index]
+  return (
+    !!choice && flatEffects(choice.effects).some((e) => e.type === 'levelUp' && e.mode === 'choose')
+  )
+}
+
+/**
+ * Applique le choix `index` de l'événement en attente. `targetUid` : bâtiment à faire monter
+ * de niveau pour `levelUp:choose`. Une relique au choix passe par la phase `reward`, puis la
+ * boutique de la même manche reprend.
+ */
+export function resolveEvent(
+  state: RunState,
+  ctx: RunContext,
+  index: number,
+  targetUid?: string,
+): RunOutcome {
+  const blocked = eventChoiceBlocked(state, ctx, index, targetUid)
+  if (blocked) return fail(blocked)
+  const eventId = state.event as string
+  const choice = eventOf(ctx, eventId).choices[index]
+  if (!choice) return fail('unknown')
+  if (eventChoiceNeedsTarget(state, ctx, index) && targetUid === undefined) return fail('unknown')
+
+  const r = rng(state, 'event', eventId, index)
+  const result: EventResult = {
+    eventId,
+    choice: index,
+    lucky: null,
+    gained: [],
+    lost: [],
+    levelled: [],
+  }
+  let relic = false
+  let s: RunState = { ...state, event: null }
+
+  const apply = (e: EventSimpleEffect) => {
+    switch (e.type) {
+      case 'seals':
+        s = { ...s, seals: Math.max(0, s.seals + e.amount) }
+        return
+      case 'lives':
+        s = { ...s, lives: Math.max(1, s.lives + e.amount) }
+        return
+      case 'building': {
+        const id = 'buildingId' in e ? e.buildingId : giftBuilding(s, ctx, e.rarity, r)
+        if (!id) return
+        result.gained.push(id)
+        const [uid, next] = nextUid(s, 'A')
+        s = next
+        if (s.reserve.length < s.reserveSlots) {
+          s = { ...s, reserve: [...s.reserve, { uid, buildingId: id, level: 1 }] }
+        } else {
+          // Réserve pleine : le cadeau attend dans la caravane.
+          s = { ...s, shop: [...s.shop, gift('building', id)] }
+        }
+        return
+      }
+      case 'plot': {
+        const pool = plotPool(ctx.catalog, s.faction).filter((p) => p.rarity === e.rarity)
+        const plot = pool[r.int(0, pool.length - 1)]
+        if (!plot) return
+        result.gained.push(plot.id)
+        s = { ...s, shop: [...s.shop, gift('plot', plot.id)] }
+        return
+      }
+      case 'relic':
+        relic = true
+        return
+      case 'levelUp': {
+        const candidates = levelUpCandidates(s, ctx)
+        const target =
+          e.mode === 'choose'
+            ? candidates.find((b) => b.uid === targetUid)
+            : candidates[r.int(0, candidates.length - 1)]
+        if (!target) return
+        result.levelled.push(target.buildingId)
+        s = levelUp(s, target.uid)
+        return
+      }
+      case 'loseBuilding': {
+        const lost = cheapestBuilding(s, ctx)
+        if (!lost) return
+        result.lost.push(lost.buildingId)
+        s = withoutBuilding(s, lost.uid)
+        return
+      }
+      case 'combat':
+        s = { ...s, combatBuffs: [...s.combatBuffs, { effect: e.effect, combats: e.combats }] }
+        return
+      case 'reveal':
+        s = { ...s, revealRound: s.round }
+        return
+      case 'discount':
+        s = { ...s, discount: { faction: e.faction, amount: e.amount, round: s.round } }
+        s = { ...s, shop: applyDiscount(s, ctx, s.shop) }
+        return
+      case 'freeRerolls':
+        s = { ...s, freeRerolls: s.freeRerolls + e.count }
+        return
+      case 'elite':
+        s = { ...s, eliteRound: s.round }
+        return
+      case 'modifier':
+      case 'grove':
+        // Pas encore pris en charge : ces événements ne sont pas tirés (`eventSupported`).
+        return
+    }
+  }
+
+  for (const e of choice.effects) {
+    if (e.type === 'chance') {
+      const lucky = r.chance(e.p)
+      result.lucky = lucky
+      for (const x of lucky ? e.success : e.failure) apply(x)
+    } else apply(e)
+  }
+
+  s = { ...s, eventResult: result }
+  if (relic) {
+    const choices = relicOffer(s, ctx)
+    if (choices.length > 0) {
+      return done({ ...s, phase: 'reward', relicChoices: choices, afterReward: 'shop' })
+    }
+  }
+  return done({ ...s, phase: 'shop' })
+}
+
+function gift(kind: Offer['kind'], id: string): Offer {
+  return { kind, id, price: 0, pinned: false, sold: false, gift: true }
+}
+
+/** Bâtiment offert d'une rareté, parmi ceux que la boutique peut proposer. */
+function giftBuilding(
+  state: RunState,
+  ctx: RunContext,
+  rarity: CatalogBuilding['rarity'],
+  r: Rng,
+): string | undefined {
+  const pool = buildingPool(ctx.catalog, state.faction, ctx.meta).filter((b) => b.rarity === rarity)
+  return pool[r.int(0, pool.length - 1)]?.id
 }
 
 /** Abandon : la run s'arrête comme une défaite. */

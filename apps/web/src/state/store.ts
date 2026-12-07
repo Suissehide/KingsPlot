@@ -1,5 +1,6 @@
 'use client'
 
+import { contentName } from '@kingsplot/data'
 import {
   abandon,
   applyRewards,
@@ -28,11 +29,13 @@ import {
   type RunRewards,
   type RunState,
   reroll,
+  resolveEvent,
   runRewards,
   sell,
   sellPlot,
   togglePin,
   upgradeLevel,
+  upgradeRun,
 } from '@kingsplot/engine'
 import { create } from 'zustand'
 import { buildingById, runCatalog } from '@/game/catalog'
@@ -102,6 +105,8 @@ interface GameState {
   fight: () => void
   dismissCombat: () => void
   chooseRelic: (id: string | null) => void
+  /** Choix `index` de l'événement en attente ; `targetUid` pour un niveau au choix. */
+  resolveEvent: (index: number, targetUid?: string) => boolean
   abandon: () => void
   finishRun: () => void
   meta_: (fn: (meta: MetaState) => MetaOutcome) => boolean
@@ -120,6 +125,18 @@ type MetaError = Extract<MetaOutcome, { ok: false }>['reason']
 
 function errorText(locale: Locale, reason: RunError | MetaError): string {
   return messagesFor(locale).errors[reason]
+}
+
+/** Ce qu'un événement a donné, en une phrase (toast après le choix). */
+function eventNotice(locale: Locale, result: NonNullable<RunState['eventResult']>): string {
+  const e = messagesFor(locale).event
+  const names = (ids: string[]) => ids.map((id) => contentName(id, locale)).join(', ')
+  const parts: string[] = []
+  if (result.lucky !== null) parts.push(result.lucky ? e.lucky : e.unlucky)
+  if (result.gained.length > 0) parts.push(e.gained(names(result.gained)))
+  if (result.levelled.length > 0) parts.push(e.levelled(names(result.levelled)))
+  if (result.lost.length > 0) parts.push(e.lost(names(result.lost)))
+  return parts.length > 0 ? parts.join(' ') : e.done
 }
 
 export const ctxOf = (meta: MetaState): RunContext => ({ catalog: runCatalog, meta })
@@ -157,7 +174,7 @@ export const useGame = create<GameState>((set, get) => {
       set({
         hydrated: true,
         meta: meta ?? initialMeta(),
-        run: run ?? null,
+        run: run ? upgradeRun(run) : null,
         options: { ...DEFAULT_OPTIONS, locale: detectLocale(), ...options },
         summary: summary ?? null,
       })
@@ -217,6 +234,13 @@ export const useGame = create<GameState>((set, get) => {
 
     chooseRelic: (id) => get().act((r, c) => chooseRelic(r, c, id)) && undefined,
 
+    resolveEvent: (index, targetUid) => {
+      if (!get().act((r, c) => resolveEvent(r, c, index, targetUid))) return false
+      const result = get().run?.eventResult
+      if (result) set({ notice: eventNotice(get().options.locale, result) })
+      return true
+    },
+
     abandon: () => {
       const { run } = get()
       if (!run) return
@@ -263,7 +287,7 @@ export const useGame = create<GameState>((set, get) => {
         if (data.kingsplot !== 1 || !data.meta) throw new Error('format')
         commit({
           meta: data.meta,
-          run: data.run ?? null,
+          run: data.run ? upgradeRun(data.run) : null,
           options: { ...DEFAULT_OPTIONS, ...data.options },
           summary: data.summary ?? null,
           notice: null,

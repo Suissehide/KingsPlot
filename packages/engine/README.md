@@ -64,3 +64,17 @@ Mécaniques disponibles pour la bibliothèque, en plus des auras, modificateurs 
 - **Moral, Vigilance, Fumée, Peste, Siège et Ferveur sont des statuts du royaume.** Seuls la Brûlure et le Moral décroissent (le GDD ne donne pas de décroissance pour les autres).
 - **Les réductions de cooldown s'additionnent**, avec un plancher à 20 % du cooldown de base.
 - Les constantes de `DEFAULT_RULES` (stocks de départ, stock max, régénération, coefficients des statuts) viennent du texte du GDD et de l'onglet Légende ; elles ne sont pas encore compilées par `@kingsplot/data`.
+
+## Événements aléatoires (G-18)
+
+`run/events.ts` tire l'événement (35 % au début de la boutique d'une manche non élite, dès la manche 2, jamais deux manches de suite, `RUN_RULES.eventChance` / `eventFromRound`) ; `resolveEvent` applique le choix. Les effets arrivent déjà lus par `@kingsplot/data` (codes de la Légende). Une run sans `catalog.events` n'a pas d'événement : c'est le cas des simulateurs de `tools/balance` et de la réserve d'adversaires.
+
+Choix provisoires :
+- **Un événement ne revient pas** pendant la même run.
+- **V13 (Atelier abandonné) et V18 (Bosquet sacré) ne sont pas tirés** : les modificateurs et la croissance des Bosquets ne sont pas encore codés.
+- **Un choix impossible reste affiché, grisé** : pas assez de Sceaux (le pire cas d'un tirage compte), dernière vie en jeu, rien à céder, aucun bâtiment à faire monter.
+- **`building:` va en réserve** ; réserve pleine, il attend gratuitement dans la caravane (gardé aux relances). **`plot:`** est offert dans la caravane, à poser.
+- **`loseBuilding:cheapest`** : prix × niveau le plus bas, la réserve d'abord, jamais la Ferme ni le Lumber Camp de départ.
+- **`rerolls:free:N`** reste acquis jusqu'à usage et ne fait pas monter le prix des relances suivantes. **`discount:`** vaut pour les bâtiments de la faction proposés pendant la manche.
+- **`elite`** rend élite le combat de la manche en cours (relique en cas de victoire). **`relic`** propose 3 reliques, puis la boutique de la même manche reprend.
+- **`next:drain:`** vide la ressource au début du combat, après les gains de début de combat des bâtiments.

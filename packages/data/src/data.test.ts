@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildings,
   decor,
+  events,
   evolutions,
   GameData,
   modifiers,
@@ -14,7 +15,7 @@ import {
 describe('données générées', () => {
   it('respectent les schémas zod', () => {
     expect(() =>
-      GameData.parse({ buildings, decor, plots, relics, modifiers, evolutions, texts }),
+      GameData.parse({ buildings, decor, plots, relics, modifiers, evolutions, events, texts }),
     ).not.toThrow()
   })
 
@@ -24,7 +25,9 @@ describe('données générées', () => {
   })
 
   it('ont un texte dans chaque langue pour chaque contenu', () => {
-    const ids = [buildings, decor, plots, relics, modifiers, evolutions].flat().map((c) => c.id)
+    const ids = [buildings, decor, plots, relics, modifiers, evolutions, events]
+      .flat()
+      .map((c) => c.id)
     expect(Object.keys(texts).sort()).toEqual([...ids].sort())
     for (const b of buildings)
       expect(texts[b.id]?.production !== undefined).toBe(b.productionText !== null)

@@ -100,6 +100,21 @@ function workbook(buildings: BuildingRow[], overrides: Partial<Record<string, Ce
       ['ID', 'Recette', 'Résultat', 'Forme', 'Effet'],
       ['E01', 'Farm + Windmill', 'Farming Estate', '2x2', '+1 Nourriture/s.'],
     ],
+    Événements: [
+      [
+        'ID',
+        'Nom',
+        'Nom (FR)',
+        'Faction',
+        'Manches',
+        'Poids',
+        'Situation',
+        'Choix A',
+        'Effet A',
+        'Choix B',
+        'Effet B',
+      ],
+    ],
     Légende: [
       ['Catégorie', 'Terme', 'Définition'],
       ['Rareté', 'Prix', 'En Sceaux : Commun 2–4 · Rare 4–7 · Épique 7–10 · Légendaire 11–14.'],
@@ -284,5 +299,63 @@ describe('parseFixedProduction', () => {
     expect(parseFixedProduction("jusqu'à +0,4 Or/s")).toBeNull()
     expect(parseFixedProduction('+0,2 Nourriture/s par Ferme adjacente')).toBeNull()
     expect(parseFixedProduction('+3 Or par déclenchement')).toBeNull()
+  })
+})
+
+describe('onglet Événements', () => {
+  const header = [
+    'ID',
+    'Nom',
+    'Nom (FR)',
+    'Faction',
+    'Manches',
+    'Poids',
+    'Situation',
+    'Choix A',
+    'Effet A',
+    'Choix B',
+    'Effet B',
+  ]
+  const row = (effectA: string) => [
+    'V01',
+    'Storm',
+    'Orage',
+    'Toutes',
+    '2–14',
+    2,
+    'Un orage menace.',
+    'Renforcer (2 Sceaux)',
+    effectA,
+    'Laisser passer',
+    'next:maxHp:-15',
+  ]
+
+  it('lit la fenêtre de manches, les choix et le nom français', () => {
+    const result = compileWorkbook(
+      workbook([farm, windmill, barracks], { Événements: [header, row('seals:-2')] }),
+    )
+    expect(messages(result, 'error')).toEqual([])
+    expect(result.data?.events[0]).toMatchObject({
+      id: 'V01',
+      faction: 'any',
+      minRound: 2,
+      maxRound: 14,
+      choices: [
+        { label: 'Renforcer (2 Sceaux)', effects: [{ type: 'seals', amount: -2 }] },
+        {
+          label: 'Laisser passer',
+          effects: [{ type: 'combat', combats: 1, effect: { kind: 'maxHp', amount: -15 } }],
+        },
+      ],
+    })
+    expect(result.data?.texts.V01?.name).toEqual({ en: 'Storm', fr: 'Orage' })
+  })
+
+  it('bloque sur un code d’effet illisible', () => {
+    const result = compileWorkbook(
+      workbook([farm, windmill, barracks], { Événements: [header, row('seals:beaucoup')] }),
+    )
+    expect(messages(result, 'error')).toContain('V01 effet A : seals:±N attendu')
+    expect(result.data).toBeNull()
   })
 })

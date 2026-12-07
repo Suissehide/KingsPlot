@@ -11,6 +11,7 @@ import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
 import { World } from '@/ui/world'
+import { EventScreen } from './event'
 import { RoundResult } from './round-result'
 import styles from './run.module.css'
 import common from './screens.module.css'
@@ -92,6 +93,12 @@ export function RunScreen() {
           </div>
         )}
       </>
+    )
+  } else if (run.phase === 'event' || (run.phase === 'reward' && run.afterReward === 'shop')) {
+    content = (
+      <World scene="dusk">
+        <EventScreen run={run} />
+      </World>
     )
   } else if (run.phase === 'reward') {
     content = (

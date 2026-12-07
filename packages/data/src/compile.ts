@@ -13,12 +13,14 @@ import {
   triggerFromSheet,
   unlockFromSheet,
 } from './enums.js'
+import { parseEventEffects } from './event-effects.js'
 import {
   Building,
   type ContentText,
   Decor,
   Evolution,
   type GameData,
+  GameEvent,
   Modifier,
   Plot,
   Relic,
@@ -61,6 +63,7 @@ export const SHEETS = {
   relics: 'Reliques',
   modifiers: 'Modificateurs',
   evolutions: 'Évolutions',
+  events: 'Événements',
   legend: 'Légende',
   translations: 'Traductions',
 } as const
@@ -501,6 +504,92 @@ function compileEvolutions(workbook: Workbook, buildings: readonly Building[], i
   return evolutions
 }
 
+const CHOICE_COLUMNS = ['A', 'B', 'C'] as const
+
+/**
+ * Onglet « Événements » (G-18) : fenêtre de manches « 2–14 », poids, situation et 2 ou 3 choix
+ * dont les codes d'effet sont lus selon la Légende. Un code illisible est une erreur.
+ */
+function compileEvents(workbook: Workbook, buildings: readonly Building[], issues: Issues) {
+  const sheet = SHEETS.events
+  const rows = readSheet(
+    workbook,
+    sheet,
+    ['ID', 'Nom', 'Nom (FR)', 'Faction', 'Manches', 'Poids', 'Situation', 'Choix A', 'Effet A'],
+    issues,
+  )
+  const known = new Set(buildings.map((b) => b.id))
+  const events: GameEvent[] = []
+  const frenchNames = new Map<string, string>()
+  for (const row of rows) {
+    const window = /^(\d+)\s*[–-]\s*(\d+)$/.exec(row.str('Manches'))
+    if (window === null) {
+      issues.add('error', sheet, row.ref, 'colonne « Manches » : « min–max » attendu')
+    }
+    const choices = []
+    for (const letter of CHOICE_COLUMNS) {
+      const label = row.optStr(`Choix ${letter}`)
+      const code = row.optStr(`Effet ${letter}`)
+      if (label === null) {
+        if (code !== null) {
+          issues.add('error', sheet, row.ref, `effet ${letter} sans libellé de choix`)
+        }
+        continue
+      }
+      const parsed = parseEventEffects(code)
+      if (!parsed.ok) {
+        issues.add('error', sheet, row.ref, `effet ${letter} : ${parsed.error}`)
+        continue
+      }
+      const flat = parsed.effects.flatMap((e) =>
+        e.type === 'chance' ? [...e.success, ...e.failure] : [e],
+      )
+      for (const e of flat) {
+        if (e.type === 'building' && 'buildingId' in e && !known.has(e.buildingId)) {
+          issues.add('error', sheet, row.ref, `effet ${letter} : bâtiment ${e.buildingId} inconnu`)
+        }
+      }
+      choices.push({ label, effects: parsed.effects, code: code ?? '—' })
+    }
+    const candidate = {
+      id: row.str('ID'),
+      name: row.str('Nom'),
+      faction: row.enumOf('Faction', plotFactionFromSheet),
+      minRound: window ? Number(window[1]) : Number.NaN,
+      maxRound: window ? Number(window[2]) : Number.NaN,
+      weight: row.num('Poids'),
+      situation: row.str('Situation'),
+      choices,
+      valueText: row.optStr('Valeur estimée (Sceaux)'),
+    }
+    const event = validate(GameEvent, candidate, row, issues)
+    if (event === null) continue
+    events.push(event)
+    frenchNames.set(event.id, row.str('Nom (FR)'))
+  }
+  checkUnique(events, (e) => e.id, 'ID', sheet, issues)
+  checkUnique(events, (e) => e.name, 'nom', sheet, issues)
+  for (const e of events) {
+    if (!e.choices.some((c) => c.effects.length === 0 || c.effects.every(isSafeEffect))) {
+      issues.add('warning', sheet, e.id, 'aucun choix sûr (Légende : un choix sûr existe toujours)')
+    }
+  }
+  if (events.length > 0) {
+    issues.add(
+      'note',
+      sheet,
+      undefined,
+      'situations et libellés des choix en français seulement : la version anglaise les reprend tels quels',
+    )
+  }
+  return { events, frenchNames }
+}
+
+/** Effet sans risque ni perte de bâtiment ou de vie (Sceaux et bonus acceptés). */
+function isSafeEffect(e: { type: string }): boolean {
+  return !['lives', 'loseBuilding', 'chance', 'elite'].includes(e.type)
+}
+
 /** Textes d'origine d'un contenu, tels que les onglets de contenu les donnent. */
 interface SourceText {
   id: string
@@ -802,6 +891,7 @@ export function compileWorkbook(workbook: Workbook): CompileResult {
   const relics = compileRelics(workbook, issues)
   const modifiers = compileModifiers(workbook, issues)
   const evolutions = compileEvolutions(workbook, buildings, issues)
+  const { events, frenchNames } = compileEvents(workbook, buildings, issues)
 
   checkBuildings(buildings, priceRanges, issues)
   checkEvolutionLinks(buildings, evolutionColumn, evolutions, issues)
@@ -827,11 +917,18 @@ export function compileWorkbook(workbook: Workbook): CompileResult {
     })),
   ]
   const texts = compileTexts(workbook, sources, issues)
+  // Événements : nom français dans leur propre onglet ; la situation sert de texte d'effet.
+  for (const e of events) {
+    texts[e.id] = {
+      name: { en: e.name, fr: frenchNames.get(e.id) ?? e.name },
+      effect: { fr: e.situation, en: e.situation },
+    }
+  }
 
   return {
     data: issues.hasErrors
       ? null
-      : { buildings, decor, plots, relics, modifiers, evolutions, texts },
+      : { buildings, decor, plots, relics, modifiers, evolutions, events, texts },
     issues: issues.list,
   }
 }

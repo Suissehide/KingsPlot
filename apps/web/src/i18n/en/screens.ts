@@ -222,3 +222,26 @@ export const shop: typeof fr.shop = {
   buyback: (pct) => `Buyback · ${pct}%`,
   reroll: 'New caravan',
 }
+
+/** Random event at the start of the shop (G-18). */
+export const event: typeof fr.event = {
+  title: 'Event',
+  round: (round: number) => `Round ${round} · before the caravan`,
+  choices: 'Choices',
+  pickTarget: 'Which building should level up?',
+  level: (level: number) => `level ${level}`,
+  back: 'Back',
+  relicTitle: 'Choose a relic',
+  continue: 'To the caravan',
+  lucky: 'Luck is on your side.',
+  unlucky: 'Luck turns against you.',
+  gained: (names: string) => `Gained: ${names}.`,
+  lost: (names: string) => `Lost: ${names}.`,
+  levelled: (names: string) => `Levelled up: ${names}.`,
+  done: 'Settled.',
+  gift: 'Gift',
+  freeRerolls: (n: number) => `${n} free reroll${n > 1 ? 's' : ''}`,
+  scout: "Scout's report",
+  scoutDetail: (name: string, count: number) => `${name}: ${count} building${count > 1 ? 's' : ''}`,
+  forcedElite: 'This round’s fight is an elite.',
+}
