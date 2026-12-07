@@ -2003,7 +2003,7 @@
   {
     "id": "B71",
     "name": "Lumber Camp",
-    "effectText": "+0,1 Bois/s de plus par Bosquet ou parcelle Woodland adjacente.",
+    "effectText": "+0,1 Bois/s de plus par Bosquet ou parcelle Sous-bois adjacente.",
     "price": 4,
     "costs": [],
     "shape": "1x1",
@@ -2764,7 +2764,7 @@
   {
     "id": "B96",
     "name": "Runesmith",
-    "effectText": "+3 Armure ; Rune Battery et Thunder Cannon adjacents : +20 % de critique.",
+    "effectText": "+3 Armure ; Batterie runique et Canon tonnerre adjacents : +20 % de critique.",
     "price": 5,
     "costs": [],
     "shape": "1x1",
