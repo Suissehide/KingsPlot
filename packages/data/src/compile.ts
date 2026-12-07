@@ -688,7 +688,41 @@ function compileTexts(
   if (missing.length > 0 && workbook[sheet] !== undefined) {
     issues.add('warning', sheet, undefined, `pas de traduction pour ${missing.join(', ')}`)
   }
+  checkForeignNames(texts, issues)
   return texts
+}
+
+/**
+ * Un texte français qui cite un contenu par son nom anglais (ou l'inverse) reste
+ * dans l'autre langue à l'écran : on le signale.
+ */
+function checkForeignNames(texts: Record<string, ContentText>, issues: Issues) {
+  const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const names = Object.values(texts)
+    .map((t) => t.name)
+    .filter((n) => n.en !== n.fr)
+  const pattern = (name: string) => new RegExp(`(?<!\\p{L})${escapeRegex(name)}s?(?!\\p{L})`, 'u')
+  const enNames = names.map((n) => ({ name: n.en, re: pattern(n.en) }))
+  const frNames = names.map((n) => ({ name: n.fr, re: pattern(n.fr) }))
+  for (const [id, text] of Object.entries(texts)) {
+    const check = (locale: string, value: string | undefined, foreign: typeof enNames) => {
+      if (value === undefined) return
+      for (const { name, re } of foreign) {
+        if (re.test(value)) {
+          issues.add(
+            'warning',
+            SHEETS.translations,
+            id,
+            `texte ${locale} qui cite « ${name} » dans l'autre langue`,
+          )
+        }
+      }
+    }
+    for (const field of [text.effect, text.production]) {
+      check('français', field?.fr, enNames)
+      check('anglais', field?.en, frNames)
+    }
+  }
 }
 
 /* ------------------------------------------------------------------------ */

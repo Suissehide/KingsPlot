@@ -140,7 +140,7 @@
     },
     "effect": {
       "fr": "Forge : +2 Armure ; Militaires adjacents : +2 dégâts.",
-      "en": "Forge: +2 Armor; adjacent Military: +2 damage."
+      "en": "Blacksmith: +2 Armor; adjacent Military: +2 damage."
     }
   },
   "B13": {
@@ -761,7 +761,7 @@
       "fr": "Camp de bûcherons"
     },
     "effect": {
-      "fr": "+0,1 Bois/s de plus par Bosquet ou parcelle Woodland adjacente.",
+      "fr": "+0,1 Bois/s de plus par Bosquet ou parcelle Sous-bois adjacente.",
       "en": "+0.1 more Wood/s per adjacent Grove or Woodland plot."
     },
     "production": {
@@ -1047,7 +1047,7 @@
       "fr": "Forgerune"
     },
     "effect": {
-      "fr": "+3 Armure ; Rune Battery et Thunder Cannon adjacents : +20 % de critique.",
+      "fr": "+3 Armure ; Batterie runique et Canon tonnerre adjacents : +20 % de critique.",
       "en": "+3 Armor; adjacent Rune Batteries and Thunder Cannons: +20% crit."
     }
   },
@@ -1451,7 +1451,7 @@
       "fr": "Place du village"
     },
     "effect": {
-      "fr": "Parcelle de départ 3×3, gratuite et invendable, avec une Ferme et un Lumber Camp déjà posés (revendables comme tout bâtiment). Aucun bonus.",
+      "fr": "Parcelle de départ 3×3, gratuite et invendable, avec une Ferme et un Camp de bûcherons déjà posés (revendables comme tout bâtiment). Aucun bonus.",
       "en": "Starting 3×3 plot, free and unsellable, with a Farm and a Lumber Camp already built (sellable like any building). No bonus."
     }
   },
@@ -1628,7 +1628,7 @@
   "P18": {
     "name": {
       "en": "Woodland",
-      "fr": "Bois"
+      "fr": "Sous-bois"
     },
     "effect": {
       "fr": "+0,1 Bois/s par case laissée vide sur la parcelle.",

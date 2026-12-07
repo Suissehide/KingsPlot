@@ -263,6 +263,27 @@ describe('onglet Traductions', () => {
     expect(warnings).toContain('B01 « Production (EN) » vide')
     expect(warnings).toContain('pas de traduction pour B02, P00, E01')
   })
+
+  it('signale un texte français qui cite un contenu par son nom anglais', () => {
+    const windmillRow = ['B02', 'Windmill', 'Moulin à vent', null, null, null, null]
+    const leaky = [
+      'B01',
+      'Farm',
+      'Ferme',
+      'Produit de la nourriture.',
+      'Produces food.',
+      null,
+      null,
+    ]
+    const result = compileWorkbook(
+      workbook([{ ...farm, Effet: 'Bonus près d’un Windmill.' }, windmill], {
+        Traductions: [HEADERS, leaky, windmillRow],
+      }),
+    )
+    expect(messages(result, 'warning').join('\n')).toContain(
+      "B01 texte français qui cite « Windmill » dans l'autre langue",
+    )
+  })
 })
 
 describe('parseFixedProduction', () => {
