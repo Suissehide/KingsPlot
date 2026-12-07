@@ -13,7 +13,7 @@ import { cellIndex, occupancy, place, preview } from './board'
 import styles from './board-view.module.css'
 import { BuildingBlock } from './building-block'
 import { buildingById } from './catalog'
-import type { BuildingFlash, Impact } from './playback'
+import { type BuildingFlash, type Cooldown, IMPACT_TICKS, type Impact } from './playback'
 import terrain from './terrain.module.css'
 
 interface BoardViewProps {
@@ -24,6 +24,8 @@ interface BoardViewProps {
   flashes?: Map<string, BuildingFlash>
   shortages?: Map<string, Resource[]>
   impacts?: Impact[]
+  /** Recharge des bâtiments Actifs (combat) : anneau au-dessus de chacun. */
+  cooldowns?: Map<string, Cooldown>
   onPlace: (cell: Cell) => void
   onRemove: (uid: string) => void
   /** Taille de case du design : domaine du joueur ou de l'adversaire (tokens.json, board). */
@@ -47,6 +49,7 @@ export function BoardView({
   flashes,
   shortages,
   impacts,
+  cooldowns,
   onPlace,
   onRemove,
   size,
@@ -64,6 +67,14 @@ export function BoardView({
       }),
     [placements],
   )
+
+  /** Chiffres au-dessus d'un bâtiment : les siens, plus les dégâts qui tombent sur lui. */
+  const popupsOver = (uid: string) =>
+    (impacts ?? []).filter((impact) => {
+      if (impact.uid) return impact.uid === uid
+      const n = footprints.length
+      return n > 0 && footprints[hash(impact.key) % n]?.placement.uid === uid
+    })
 
   const previewCells = useMemo(() => {
     if (!selected || !hover) return undefined
@@ -83,7 +94,11 @@ export function BoardView({
 
   return (
     <div
-      className={cx(terrain.frame, styles.board, size === 'opponent' && styles.opponentBoard)}
+      className={cx(
+        terrain.frame,
+        styles.board,
+        size === 'opponent' ? styles.opponentBoard : styles.selfBoard,
+      )}
       style={{ '--cell': `var(--cell-${cellVar})` } as CSSProperties}
       onPointerLeave={() => setHover(undefined)}
     >
@@ -151,24 +166,78 @@ export function BoardView({
           )
         })}
 
-        {impacts?.map((impact) => (
-          <span
-            key={impact.key}
-            aria-hidden="true"
-            className={impact.crit ? styles.impactCrit : styles.impact}
-            style={
-              {
+        {(cooldowns || impacts) &&
+          footprints.map(({ placement, cells: covered }) => {
+            const cooldown = cooldowns?.get(placement.uid)
+            const popups = popupsOver(placement.uid)
+            if (!cooldown && popups.length === 0) return null
+            const xs = covered.map((c) => c.x)
+            const ys = covered.map((c) => c.y)
+            const minX = Math.min(...xs)
+            const minY = Math.min(...ys)
+            return (
+              <div
+                key={`fx-${placement.uid}`}
+                aria-hidden="true"
+                className={styles.fx}
+                style={{
+                  gridColumn: `${minX + 1} / span ${Math.max(...xs) - minX + 1}`,
+                  gridRow: `${minY + 1} / span ${Math.max(...ys) - minY + 1}`,
+                }}
+              >
+                {cooldown && (
+                  <span
+                    className={cx(
+                      styles.ring,
+                      cooldown.progress > 0.8 && styles.ringHot,
+                      cooldown.firedAge !== undefined && cooldown.firedAge < 3 && styles.ringFired,
+                    )}
+                    style={{ '--p': cooldown.progress } as CSSProperties}
+                  />
+                )}
+                {popups.map((impact) => (
+                  <Popup key={impact.key} impact={impact} missLabel={t.combat.miss} />
+                ))}
+              </div>
+            )
+          })}
+
+        {/* Domaine vide : les dégâts tombent sur le sol */}
+        {footprints.length === 0 &&
+          impacts?.map((impact) => (
+            <span
+              key={impact.key}
+              aria-hidden="true"
+              className={styles.groundFx}
+              style={{
                 left: `${20 + (hash(impact.key) % 60)}%`,
                 top: `${25 + (hash(`${impact.key}y`) % 40)}%`,
-                '--age': impact.age / 8,
-              } as CSSProperties
-            }
-          >
-            −{impact.amount}
-          </span>
-        ))}
+              }}
+            >
+              <Popup impact={impact} missLabel={t.combat.miss} />
+            </span>
+          ))}
       </div>
     </div>
+  )
+}
+
+/** Chiffre flottant : monte et s'efface ; un nuage d'impact sous les dégâts (maquette combat). */
+function Popup({ impact, missLabel }: { impact: Impact; missLabel: string }) {
+  const life = impact.age / IMPACT_TICKS
+  const hurt = impact.kind === 'damage' || impact.kind === 'burn'
+  return (
+    <span
+      className={cx(styles.popup, styles[`popup_${impact.kind}`], impact.crit && styles.popupCrit)}
+      style={{ '--life': life } as CSSProperties}
+    >
+      {hurt && <span className={styles.puff} />}
+      <span className={styles.popupText}>
+        {impact.kind === 'miss'
+          ? missLabel
+          : `${hurt ? '−' : '+'}${impact.amount}${impact.crit ? '!' : ''}`}
+      </span>
+    </span>
   )
 }
 

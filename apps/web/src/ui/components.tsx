@@ -183,20 +183,26 @@ export function Segmented<T extends string | number>({
   )
 }
 
-/** Barre de PV incrustée, valeur centrée. */
+/**
+ * Barre de PV incrustée, valeur centrée. En combat, `trailHp` (PV un instant plus tôt) laisse une
+ * traînée claire qui rattrape la barre après un coup ; sous un quart des PV, la barre bat.
+ */
 export function HpBar({
   hp,
   maxHp,
   width = 220,
   mirrored = false,
+  trailHp,
 }: {
   hp: number
   maxHp: number
   width?: number | string
   /** La barre se vide vers la gauche (royaume placé à droite). */
   mirrored?: boolean
+  trailHp?: number
 }) {
   const ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)))
+  const trail = Math.max(ratio, Math.min(1, (trailHp ?? hp) / Math.max(1, maxHp)))
   const shown = Math.ceil(Math.max(0, hp))
   const t = useT()
   return (
@@ -206,9 +212,16 @@ export function HpBar({
       aria-valuemin={0}
       aria-valuemax={maxHp}
       aria-valuenow={shown}
-      className={cx(styles.hpBar, mirrored && styles.hpMirrored)}
+      className={cx(
+        styles.hpBar,
+        mirrored && styles.hpMirrored,
+        hp > 0 && ratio <= 0.25 && styles.hpLow,
+      )}
       style={{ width }}
     >
+      {trail > ratio && (
+        <div className={styles.hpTrail} style={{ width: `calc(${trail * 100}% - 4px)` }} />
+      )}
       <div className={styles.hpFill} style={{ width: `calc(${ratio * 100}% - 4px)` }} />
       <span className={styles.hpText}>
         {shown} / {maxHp}
@@ -218,10 +231,23 @@ export function HpBar({
 }
 
 /** Bouclier portant la valeur d'Armure. */
-export function ArmorShield({ value, size = 30 }: { value: number; size?: number }) {
+export function ArmorShield({
+  value,
+  size = 30,
+  className,
+}: {
+  value: number
+  size?: number
+  className?: string
+}) {
   const t = useT()
   return (
-    <div role="img" aria-label={`${t.labels.armor} ${value}`} className={styles.shield}>
+    <div
+      role="img"
+      aria-label={`${t.labels.armor} ${value}`}
+      className={cx(styles.shield, className)}
+      style={{ fontSize: Math.round(size * 0.45) }}
+    >
       <svg aria-hidden="true" width={size} height={size * 1.15} viewBox="0 0 24 28">
         <path
           d="M12 1.5 21.5 5v8c0 6.5-4.2 11-9.5 13.5C6.7 24 2.5 19.5 2.5 13V5z"

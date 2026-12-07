@@ -19,6 +19,7 @@ import {
   RoundButton,
 } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
+import { cx } from '@/ui/kit'
 import { WorldBackdrop } from '@/ui/world'
 import { BoardView } from './board-view'
 import { CombatLog } from './combat-log'
@@ -27,6 +28,8 @@ import { describeEvent } from './labels'
 import { Playback } from './playback'
 
 const TICK_MS = 100
+/** Temps laissé au verdict (Victoire, Défaite) avant l'écran de résultat, en ms. */
+const VERDICT_MS = 1400
 export const COMBAT_SPEEDS = [1, 2, 4] as const
 export type CombatSpeed = (typeof COMBAT_SPEEDS)[number]
 
@@ -52,6 +55,7 @@ export function CombatView({
   speed,
   onSpeed,
   damageNumbers = true,
+  reducedMotion = false,
   paused = false,
   onFinished,
   aside,
@@ -61,6 +65,8 @@ export function CombatView({
   speed: CombatSpeed
   onSpeed: (speed: CombatSpeed) => void
   damageNumbers?: boolean
+  /** Pas de secousses (option ou réglage du système). */
+  reducedMotion?: boolean
   /** Pause imposée de l'extérieur (menu pause ouvert). */
   paused?: boolean
   onFinished?: () => void
@@ -89,12 +95,14 @@ export function CombatView({
   const frame = playback.frame(tick)
   const finished = frame.finished
 
+  const calm = useCalm(reducedMotion)
   useEffect(() => {
-    if (finished) {
-      setPlaying(false)
-      onFinished?.()
-    }
-  }, [finished, onFinished])
+    if (!finished) return
+    setPlaying(false)
+    // Le verdict s'affiche un instant sur le champ de bataille avant l'écran de résultat
+    const timer = window.setTimeout(() => onFinished?.(), calm ? 0 : VERDICT_MS)
+    return () => window.clearTimeout(timer)
+  }, [finished, onFinished, calm])
 
   // Espace : pause ; F : vitesse suivante ; S : passer
   useEffect(() => {
@@ -130,6 +138,10 @@ export function CombatView({
     uid === '__kingdom__' ? t.combat.relics : (names.get(uid) ?? uid)
   const ownerOf = (uid: string) => owners.get(uid)
   const endSeconds = DEFAULT_RULES.maxDurationSeconds
+  const cooldowns = playback.cooldowns(tick)
+  const winner = finished ? result.winner : undefined
+  const outcome = (side: Side) =>
+    winner && winner !== 'draw' ? (winner === side ? 'won' : 'fallen') : undefined
   const lines = frame.log.map((event) => describeEvent(event, nameOf, t, ownerOf))
   const sameFaction = sides.A.faction === sides.B.faction
   const sideColors: Record<Side, string> = {
@@ -144,6 +156,8 @@ export function CombatView({
       <header className={styles.band}>
         {(['A', 'B'] as const).map((side) => {
           const snapshot = frame.kingdoms[side]
+          const hit = frame.hits[side]
+          const fresh = hit.age !== undefined && hit.age < 3
           return (
             <Champion
               key={side}
@@ -152,6 +166,10 @@ export function CombatView({
               hp={snapshot.hp}
               maxHp={snapshot.maxHp}
               armor={snapshot.armor}
+              trailHp={finished ? snapshot.hp : hit.trailHp}
+              armorHit={fresh && hit.absorbed}
+              outcome={outcome(side)}
+              style={calm || !fresh ? undefined : shake(hit.age ?? 0, hit.crit ? 6 : 3)}
             >
               {STATUSES.filter((s) => snapshot.statuses[s] > 0).map((s) => (
                 <StatusChip
@@ -174,24 +192,39 @@ export function CombatView({
         <div className={styles.clockSlot}>
           <CombatClock seconds={frame.tick / 10} end={endSeconds} />
         </div>
+        <BalanceGauge
+          self={frame.kingdoms.A}
+          foe={frame.kingdoms.B}
+          colors={{ self: sides.A.faction, foe: sameFaction ? 'neutral' : sides.B.faction }}
+          winner={winner}
+        />
       </header>
 
       <main className={styles.field}>
         {(['A', 'B'] as const).map((side) => {
           const snapshot = frame.kingdoms[side]
+          const hit = frame.hits[side]
+          const crit = hit.crit && hit.age !== undefined && hit.age < 3
+          const state = outcome(side)
           return (
             <section
               key={side}
-              className={side === 'A' ? styles.self : styles.opponent}
+              className={cx(side === 'A' ? styles.self : styles.opponent, state && styles[state])}
               aria-label={sides[side].name}
             >
-              <div className={styles.domain}>
+              <div
+                className={styles.domain}
+                style={calm || !crit ? undefined : shake(hit.age ?? 0, 3)}
+              >
                 <BoardView
                   placements={sides[side].placements}
                   rotation={0}
                   flashes={frame.flashes}
                   shortages={frame.shortages}
-                  impacts={damageNumbers ? frame.impacts.filter((i) => i.target === side) : []}
+                  impacts={
+                    damageNumbers && !finished ? frame.impacts.filter((i) => i.target === side) : []
+                  }
+                  cooldowns={cooldowns}
                   onPlace={noop}
                   onRemove={noop}
                   size={side === 'A' ? 'self' : 'opponent'}
@@ -262,6 +295,10 @@ function Champion({
   hp,
   maxHp,
   armor,
+  trailHp,
+  armorHit,
+  outcome,
+  style,
   children,
 }: {
   side: Side
@@ -269,22 +306,36 @@ function Champion({
   hp: number
   maxHp: number
   armor: number
+  trailHp: number
+  /** L'Armure vient d'encaisser un coup : le bouclier tressaute. */
+  armorHit: boolean
+  outcome?: 'won' | 'fallen'
+  /** Secousse quand le royaume est touché. */
+  style?: CSSProperties
   children?: ReactNode
 }) {
   return (
     <div
-      className={side === 'A' ? styles.championSelf : styles.championOpponent}
-      style={{ '--faction': `var(--kp-color-faction-${view.faction})` } as CSSProperties}
+      className={cx(
+        side === 'A' ? styles.championSelf : styles.championOpponent,
+        outcome && styles[`champion_${outcome}`],
+      )}
+      style={{ '--faction': `var(--kp-color-faction-${view.faction})`, ...style } as CSSProperties}
     >
       <span className={styles.crest}>
         <SpriteSymbol id={`banner-${view.faction}`} width={40} />
       </span>
       <div className={styles.championBody}>
-        <div className={styles.championLine}>
-          <span className={styles.championName}>{view.name}</span>
-          <ArmorShield value={armor} size={26} />
+        <span className={styles.championName}>{view.name}</span>
+        {/* Bouclier d'Armure au bout de la barre de PV, côté chrono */}
+        <div className={styles.vitals}>
+          <HpBar hp={hp} maxHp={maxHp} width="100%" mirrored={side === 'B'} trailHp={trailHp} />
+          <ArmorShield
+            value={armor}
+            size={40}
+            className={cx(styles.shield, armorHit && styles.shieldHit)}
+          />
         </div>
-        <HpBar hp={hp} maxHp={maxHp} width="100%" mirrored={side === 'B'} />
         <div className={styles.statuses}>{children}</div>
       </div>
     </div>
@@ -308,5 +359,90 @@ function StatusChip({
     >
       {label} <b>{charges}</b>
     </span>
+  )
+}
+
+/** Respecte l'option « Réduire les animations » et le réglage du système. */
+function useCalm(option: boolean): boolean {
+  const [system, setSystem] = useState(false)
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setSystem(query.matches)
+    const onChange = () => setSystem(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  return option || system
+}
+
+/** Secousse amortie après un coup, calculée depuis le temps de lecture (pause et vitesse comprises). */
+function shake(age: number, amplitude: number): CSSProperties {
+  const k = Math.max(0, 1 - age / 3)
+  const x = Math.sin(age * 9) * amplitude * k
+  const y = Math.cos(age * 13) * amplitude * 0.4 * k
+  return { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` }
+}
+
+/**
+ * Rapport de force sous le chrono : la part de PV restante de chaque royaume, en tir à la corde
+ * (joueur à gauche, adversaire à droite, comme le bandeau). Le nœud glisse vers celui qui perd ;
+ * à la fin, le verdict remplace la phrase.
+ */
+function BalanceGauge({
+  self,
+  foe,
+  colors,
+  winner,
+}: {
+  self: { hp: number; maxHp: number }
+  foe: { hp: number; maxHp: number }
+  colors: { self: FactionId; foe: FactionId | 'neutral' }
+  winner?: Side | 'draw'
+}) {
+  const t = useT()
+  const pct = (k: { hp: number; maxHp: number }) =>
+    Math.max(0, Math.round((100 * k.hp) / Math.max(1, k.maxHp)))
+  const a = pct(self)
+  const b = pct(foe)
+  const split = Math.max(4, Math.min(96, 50 + (a - b) / 2))
+  const lead = a - b
+  const mood = winner
+    ? winner === 'A'
+      ? 'won'
+      : winner === 'B'
+        ? 'lost'
+        : 'even'
+    : lead >= 5
+      ? 'ahead'
+      : lead <= -5
+        ? 'behind'
+        : 'even'
+  const text = winner
+    ? winner === 'A'
+      ? t.combat.won
+      : winner === 'B'
+        ? t.combat.lost
+        : t.combat.draw
+    : t.combat[mood as 'ahead' | 'behind' | 'even']
+  return (
+    <div
+      role="img"
+      aria-label={`${text}. ${t.combat.balance(a, b)}`}
+      className={cx(styles.balance, styles[`balance_${mood}`], winner && styles.verdict)}
+    >
+      <span
+        className={styles.balanceBar}
+        style={
+          {
+            '--split': `${split}%`,
+            '--self': `var(--kp-color-faction-${colors.self})`,
+            '--foe': `var(--kp-color-faction-${colors.foe})`,
+          } as CSSProperties
+        }
+      >
+        <span className={styles.balanceKnot} />
+      </span>
+      <span className={styles.balanceText}>{text}</span>
+    </div>
   )
 }

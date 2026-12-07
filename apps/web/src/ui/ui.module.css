@@ -417,6 +417,31 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+.hpTrail {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 4px;
+  background: #ffe7a8;
+}
+
+.hpLow .hpFill {
+  animation: hp-low 700ms ease-in-out infinite alternate;
+}
+
+@keyframes hp-low {
+  to {
+    filter: brightness(1.45) saturate(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hpLow .hpFill {
+    animation: none;
+  }
+}
+
 .shield {
   position: relative;
   display: inline-flex;
@@ -426,7 +451,9 @@
 
 .shield .onMap {
   position: absolute;
-  font-size: 14px;
+  /* Taille relative à celle du bouclier (font-size posé par ArmorShield) */
+  font-size: 1em;
+  padding-bottom: 0.15em;
 }
 
 .pennant {
@@ -542,7 +569,8 @@
   padding-top: 8px;
 }
 
-.hpMirrored .hpFill {
+.hpMirrored .hpFill,
+.hpMirrored .hpTrail {
   left: auto;
   right: 2px;
 }

@@ -51,6 +51,15 @@ export const combat = {
   play: 'Lecture',
   speed: (s: number) => `Vitesse ×${s}`,
   skip: 'Passer',
+  miss: 'Raté',
+  ahead: "Tu prends l'avantage",
+  behind: "L'adversaire prend l'avantage",
+  even: 'Forces égales',
+  won: 'Victoire',
+  lost: 'Défaite',
+  draw: 'Égalité',
+  balance: (self: number, foe: number) =>
+    `Rapport de force : ton royaume à ${self} % de ses PV, l'adversaire à ${foe} %`,
 }
 
 /** Bac à sable de combat (/sandbox). */
