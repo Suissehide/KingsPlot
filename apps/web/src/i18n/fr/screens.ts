@@ -221,7 +221,14 @@ export const shop = {
     `Après le combat : +${win} Sceaux en cas de victoire, +${loss} sinon`,
   sealsInHand: 'Sceaux en caisse',
   treasury: 'Trésor',
-  income: (loss: number, win: number) => `+${loss} à +${win} après le combat`,
+  income: (loss: number, win: number) => `+${loss} défaite · +${win} victoire`,
+  incomeFlat: (n: number) => `+${n} après le combat`,
+  round: 'Manche',
+  campaign: (round: number, lives: number, maxLives: number, wins: number, goal: number) =>
+    `Manche ${round}, ${lives} ${lives > 1 ? 'vies' : 'vie'} sur ${maxLives}, ${wins} ${wins > 1 ? 'victoires' : 'victoire'} sur ${goal}`,
+  opponentLabel: (name: string, faction: string, elite: boolean) =>
+    `Prochain adversaire : ${name}, ${faction}${elite ? ', élite' : ''}`,
+  relicLabel: (name: string, rarity: string, effect: string) => `${name}, ${rarity} : ${effect}`,
   reserve: 'Réserve royale',
   emptySlot: 'Emplacement libre',
   kingdomRelics: 'Reliques du royaume',

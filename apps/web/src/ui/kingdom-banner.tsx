@@ -12,6 +12,7 @@ import {
 } from 'react'
 import { useT } from '@/i18n'
 import { factionEmblemUrl } from '@/lib/assets'
+import { Icon } from './icon'
 import styles from './kingdom-banner.module.css'
 import { cx } from './kit'
 
@@ -237,5 +238,131 @@ export function KingdomBanner({
         )}
       </svg>
     </button>
+  )
+}
+
+/** Plus petite taille du nom de l'étendard avant l'ellipse, en fraction de la taille de base. */
+const NAME_MIN_SCALE = 0.75
+
+/**
+ * Resserre un nom en HTML qui déborde de sa boîte : la taille descend jusqu'à
+ * `NAME_MIN_SCALE`, puis l'ellipse du CSS prend le relais.
+ */
+function useFittedText(text: string) {
+  const ref = useRef<HTMLSpanElement>(null)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: le texte change la largeur à mesurer
+  useLayoutEffect(() => {
+    let alive = true
+    const refit = () => {
+      const el = ref.current
+      if (!alive || !el) return
+      el.style.fontSize = ''
+      const base = Number.parseFloat(getComputedStyle(el).fontSize)
+      if (!base || el.scrollWidth <= el.clientWidth) return
+      const scale = Math.max(NAME_MIN_SCALE, el.clientWidth / el.scrollWidth)
+      el.style.fontSize = `${Math.floor(base * scale * 10) / 10}px`
+    }
+    refit()
+    void document.fonts?.ready.then(refit)
+    return () => {
+      alive = false
+    }
+  }, [text])
+  return ref
+}
+
+/** Bord bas du tissu de l'étendard : dents de 20 de large et 10 de haut, de droite à gauche. */
+const OPPONENT_CLOTH = (() => {
+  let d = 'M20 16H380V82'
+  for (let x = 380; x > 20; x -= 20) d += `L${x - 10} 92L${x - 20} 82`
+  return `${d}Z`
+})()
+
+/**
+ * Étendard du prochain adversaire (écran de construction), suspendu au bord haut de l'écran
+ * à la couleur de sa faction. SVG décoratif de 400 × 100, textes en HTML par-dessus ; le
+ * groupe est nommé par `label`. Il se déroule à chaque nouvelle manche, sauf si `still`.
+ */
+export function OpponentBanner({
+  faction,
+  name,
+  factionName,
+  caption,
+  elite,
+  eliteLabel,
+  label,
+  still,
+  className,
+}: {
+  faction: PlayableFaction
+  name: string
+  factionName: string
+  caption: string
+  elite: boolean
+  eliteLabel: string
+  label: string
+  still?: boolean
+  className?: string
+}) {
+  const emblem = useFactionEmblem(faction)
+  const nameRef = useFittedText(name)
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: groupe nommé voulu par la spécification du HUD
+    <div
+      role="group"
+      aria-label={label}
+      className={cx(styles.opponent, still && styles.opponentStill, className)}
+      style={{ '--cloth': `var(--kp-color-faction-${faction})` } as CSSProperties}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 400 100"
+        preserveAspectRatio="none"
+        className={styles.opponentSvg}
+      >
+        <path d="M44 6v12M356 6v12" className={styles.opponentStraps} strokeWidth="12" />
+        <path d={OPPONENT_CLOTH} className={styles.cloth} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M21 17H379V26H21Z" className={styles.dark} />
+        <path d="M21 26.75H379" className={styles.goldStroke} strokeWidth="1.5" />
+        <path
+          d="M28 76V32H372V76"
+          className={styles.goldLine}
+          strokeWidth="1"
+          opacity=".55"
+          fill="none"
+        />
+        <g className={styles.opponentCrest}>
+          <circle cx="62" cy="54" r="21" className={styles.opponentCrestDisc} strokeWidth="2" />
+          {emblem ? (
+            <image href={emblem} x="45" y="37" width="34" height="34" />
+          ) : (
+            <g
+              transform="translate(47 39) scale(.3)"
+              className={styles.glyph}
+              strokeWidth="4"
+              strokeLinejoin="round"
+            >
+              {FACTION_GLYPHS[faction]}
+            </g>
+          )}
+        </g>
+        <rect x="4" y="2" width="392" height="11" rx="5.5" className={styles.opponentRod} />
+        <circle cx="7" cy="7.5" r="7" className={styles.gold} strokeWidth="2" />
+        <circle cx="393" cy="7.5" r="7" className={styles.gold} strokeWidth="2" />
+      </svg>
+      <span className={styles.opponentText}>
+        <span className={styles.opponentCaption}>{caption}</span>
+        <span ref={nameRef} className={styles.opponentName}>
+          {name}
+        </span>
+        <span className={styles.opponentFaction}>{factionName}</span>
+      </span>
+      {elite && (
+        <span className={styles.opponentElite}>
+          <Icon name="crown" size={13} />
+          {eliteLabel}
+        </span>
+      )}
+    </div>
   )
 }

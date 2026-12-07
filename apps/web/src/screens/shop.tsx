@@ -39,15 +39,16 @@ import { type BoardPreview, type BoardReach, boardIndex, cellKey, RunBoard } fro
 import { useContent, useT } from '@/i18n'
 import { ctxOf, useGame } from '@/state/store'
 import {
-  HudCounter,
+  CampaignPlate,
   Panel,
   PlateButton,
   RibbonButton,
   RoundButton,
   SealCoin,
 } from '@/ui/components'
-import { Icon, SpriteSymbol } from '@/ui/icon'
-import { cx, RelicNiche } from '@/ui/kit'
+import { Icon } from '@/ui/icon'
+import { OpponentBanner } from '@/ui/kingdom-banner'
+import { cx, RelicNiche, RelicRow } from '@/ui/kit'
 import { passStandard } from '@/ui/standard-pass'
 import { WorldBackdrop } from '@/ui/world'
 import styles from './shop.module.css'
@@ -70,6 +71,7 @@ type Target =
   | { type: 'reserve' }
   | { type: 'reserveItem'; uid: string }
   | { type: 'merchant' }
+  | { type: 'relic'; id: string }
 
 function parseTarget(raw: string | undefined): Target | undefined {
   if (!raw) return undefined
@@ -77,6 +79,7 @@ function parseTarget(raw: string | undefined): Target | undefined {
   if (type === 'cell') return { type, cell: { x: Number(a), y: Number(b) } }
   if (type === 'offer') return { type, index: Number(a) }
   if (type === 'reserveItem' && a) return { type, uid: a }
+  if (type === 'relic' && a) return { type, id: a }
   if (type === 'reserve' || type === 'merchant') return { type }
   return undefined
 }
@@ -109,7 +112,7 @@ const DRAG_THRESHOLD = 6
 /** Pièce survolée : sa fiche s'ouvre près d'elle (`anchor`, en coordonnées de la fenêtre). */
 interface Hovered {
   key: string
-  kind: 'building' | 'plot'
+  kind: 'building' | 'plot' | 'relic'
   id: string
   level?: number
   /** Prix du chariot, ou valeur de revente d'une pièce possédée ; rien pour un sol posé. */
@@ -300,6 +303,8 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         }
         sellNow(h)
         return true
+      case 'relic':
+        return false
     }
   }
 
@@ -338,6 +343,9 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         },
         anchor: box(wagon.getBoundingClientRect()),
       }
+    }
+    if (t.type === 'relic') {
+      return { key: raw, kind: 'relic', id: t.id, anchor: box(el.getBoundingClientRect()) }
     }
     if (t.type === 'reserveItem') {
       const b = run.reserve.find((x) => x.uid === t.uid)
@@ -574,6 +582,16 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
 
   const merchantActive = Boolean(piece && held?.kind !== 'offer')
   const elite = isEliteRound(run, ctx)
+  // Arrivée juste après le combat de la manche précédente : la plaque rejoue son issue
+  const last = run.history.at(-1)
+  const fresh =
+    last && last.round === run.round - 1
+      ? last.won
+        ? ('win' as const)
+        : last.draw
+          ? undefined
+          : ('loss' as const)
+      : undefined
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: délégation des pointeurs et du focus des pièces (boutons) de l'écran
@@ -586,45 +604,47 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       <WorldBackdrop scene="shop" />
 
       <header className={styles.hud}>
-        <span className={styles.round}>{t.run.round(run.round)}</span>
-        <span
-          className={styles.hearts}
-          role="img"
-          aria-label={t.roundResult.lives(run.lives, maxLives)}
-        >
-          {Array.from({ length: maxLives }, (_, i) => (
-            <SpriteSymbol
-              // biome-ignore lint/suspicious/noArrayIndexKey: cœurs fixes
-              key={i}
-              id={i < run.lives ? 'c-heart' : 'c-heart-empty'}
-              width={24}
-            />
-          ))}
-        </span>
-        <HudCounter
-          symbol="c-trophy"
-          value={`${run.wins}/${RUN_RULES.winsToWin}`}
-          label={s_.wins}
+        <CampaignPlate
+          className={styles.campaign}
+          round={run.round}
+          roundLabel={s_.round}
+          lives={run.lives}
+          maxLives={maxLives}
+          wins={run.wins}
+          goal={RUN_RULES.winsToWin}
+          winsLabel={s_.wins}
+          label={s_.campaign(run.round, run.lives, maxLives, run.wins, RUN_RULES.winsToWin)}
+          fresh={options.reducedMotion ? undefined : fresh}
         />
-        <span className={styles.opponent}>
-          <span className={styles.opponentLabel}>{s_.nextOpponent}</span>
-          <span
-            className={styles.opponentBanner}
-            style={{ background: `var(--kp-color-faction-${opponent.faction})` }}
-          >
-            <SpriteSymbol id={`banner-${opponent.faction}`} width={18} />
-            {opponent.name}
-            <small>{t.labels.factions[opponent.faction]}</small>
-          </span>
-          {elite && <span className={styles.elite}>{s_.elite}</span>}
-        </span>
+        <OpponentBanner
+          key={run.round}
+          className={styles.opponent}
+          faction={opponent.faction}
+          name={opponent.name}
+          factionName={t.labels.factions[opponent.faction]}
+          caption={s_.nextOpponent}
+          elite={elite}
+          eliteLabel={s_.elite}
+          label={s_.opponentLabel(opponent.name, t.labels.factions[opponent.faction], elite)}
+          still={options.reducedMotion}
+        />
         <span className={styles.hudRight}>
           <span className={styles.treasury} title={s_.incomeTitle(earned.win, earned.loss)}>
-            <SealCoin value={run.seals} size={52} label={s_.sealsInHand} />
             <span className={styles.treasuryText}>
               <span className={styles.treasuryLabel}>{s_.treasury}</span>
-              <span className={styles.treasuryIncome}>{s_.income(earned.loss, earned.win)}</span>
+              <span className={styles.treasuryIncome}>
+                {earned.win === earned.loss
+                  ? s_.incomeFlat(earned.win)
+                  : s_.income(earned.loss, earned.win)}
+              </span>
             </span>
+            <SealCoin
+              value={run.seals}
+              size={60}
+              valueScale={0.45}
+              label={s_.sealsInHand}
+              className={styles.treasurySeal}
+            />
           </span>
           <RoundButton icon="pause" label={t.run.pause} onClick={onPause} />
         </span>
@@ -699,27 +719,24 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               })}
             </div>
           </section>
-          {run.relics.length > 0 && (
-            <section className={styles.relics} aria-label={s_.kingdomRelics}>
-              <h2>{t.combat.relics}</h2>
-              <div>
-                {run.relics.map((id) => {
-                  const r = relicDef(id)
-                  return (
-                    <RelicNiche
-                      key={id}
-                      mini
-                      name={content.name(r.id)}
-                      assetName={r.name}
-                      category={r.category}
-                      rarity={r.rarity}
-                      effect={content.effect(r.id)}
-                    />
-                  )
-                })}
-              </div>
-            </section>
-          )}
+          <RelicRow
+            className={styles.relics}
+            title={t.combat.relics}
+            relics={run.relics.map((id) => {
+              const r = relicDef(id)
+              const name = content.name(r.id)
+              const rarity = t.labels.rarities[r.rarity]
+              return {
+                id,
+                name,
+                assetName: r.name,
+                category: r.category,
+                rarity: r.rarity,
+                label: s_.relicLabel(name, rarity, content.effect(r.id)),
+                target: `relic:${id}`,
+              }
+            })}
+          />
         </aside>
 
         <main className={styles.domain}>
@@ -840,7 +857,20 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
 
       {hovered && !held && (
         <HoverCard hovered={hovered}>
-          {hovered.kind === 'building' ? (
+          {hovered.kind === 'relic' ? (
+            (() => {
+              const r = relicDef(hovered.id)
+              return (
+                <RelicNiche
+                  name={content.name(r.id)}
+                  assetName={r.name}
+                  category={r.category}
+                  rarity={r.rarity}
+                  effect={content.effect(r.id)}
+                />
+              )
+            })()
+          ) : hovered.kind === 'building' ? (
             <BuildingPreview
               building={buildingById(hovered.id)}
               level={hovered.level}

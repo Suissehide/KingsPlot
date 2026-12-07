@@ -21,23 +21,29 @@ export const game = {
 
 /** Panneau « Ta ville » de la construction. */
 export const cityStats = {
-  title: 'Ta ville',
+  title: 'Ton royaume',
   hpHint: 'Points de vie du royaume au début du combat',
   armorHint: 'Armure donnée au début du combat',
   dpsHint:
     'Dégâts moyens par seconde, précision et critiques comprises, sans manque de ressources ni Armure adverse',
   dps: 'Dégâts par seconde',
+  showDetail: 'Détail',
+  hideDetail: 'Replier',
+  dpsShort: 'dégâts / s',
   dpsUnit: (attackers: number) => `dégâts/s · ${attackers} attaquant${attackers > 1 ? 's' : ''}`,
   room: (buildings: number, used: number, room: number) =>
-    `${buildings} bâtiment${buildings > 1 ? 's' : ''} · ${used}/${room} cases`,
-  resources: 'Ressources en combat',
+    `${buildings} bâtiment${buildings > 1 ? 's' : ''} · ${used} cases sur ${room}`,
+  resources: 'Ressources',
   resource: 'Ressource',
-  start: 'Départ',
+  start: 'départ',
   startHint: 'Stock au début du combat',
-  net: 'Bilan/s',
+  net: 'par s',
   netHint: 'Production moins consommation, par seconde',
   resourceHint: (name: string, produced: string, consumed: string) =>
     `${name} : +${produced}/s produits, −${consumed}/s consommés`,
+  shortage: (name: string, seconds: number) => `${name} à sec après ${seconds} s de combat`,
+  shortageHint:
+    'Estimation au débit moyen : la consommation se fait à chaque frappe, l’instant réel peut varier d’une ou deux secondes',
 }
 
 /** Lecture d'un combat. */

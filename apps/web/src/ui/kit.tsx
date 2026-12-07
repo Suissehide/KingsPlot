@@ -461,3 +461,76 @@ export function CollectionToken({
     </button>
   )
 }
+
+export interface RelicRowItem {
+  id: string
+  name: string
+  /** Nom anglais du tableur, qui donne le slug des images. */
+  assetName: string
+  category: string
+  rarity: Rarity
+  /** Nom accessible du médaillon : nom, rareté, effet. */
+  label: string
+  /** Cible de survol de l'écran (`data-target`), pour ouvrir la fiche de la relique. */
+  target?: string
+}
+
+/**
+ * Rangée de médaillons ronds des reliques du royaume (écran de construction). Le liseré du
+ * médaillon prend la couleur de rareté ; la fiche s'ouvre au survol ou au focus, gérée par
+ * l'écran. `slots` montre les emplacements libres quand les règles fixent un plafond.
+ */
+export function RelicRow({
+  title,
+  relics,
+  slots,
+  className,
+}: {
+  title: string
+  relics: RelicRowItem[]
+  slots?: number
+  className?: string
+}) {
+  const empty = Math.max(0, (slots ?? 0) - relics.length)
+  if (relics.length === 0 && empty === 0) return null
+  return (
+    <section className={cx(styles.relicRow, className)} aria-label={title}>
+      <h2 className={styles.relicRowTitle}>{title}</h2>
+      <div className={styles.relicRowItems}>
+        {relics.map((r) => {
+          const slug = relicSlug(r.assetName)
+          return (
+            <button
+              key={r.id}
+              type="button"
+              className={cx(
+                styles.relicMedal,
+                (r.rarity === 'epic' || r.rarity === 'legendary') && styles.relicMedalGlow,
+              )}
+              style={rarityVars(r.rarity)}
+              aria-label={r.label}
+              data-target={r.target}
+            >
+              <RelicArt
+                slug={assetSlug(r.assetName)}
+                size={30}
+                label=""
+                fallback={
+                  RELIC_ART.has(slug) ? (
+                    <SpriteSymbol id={`relic-${slug}`} width={30} />
+                  ) : (
+                    <Icon name={CATEGORY_ICON[r.category] ?? 'relic'} size={20} />
+                  )
+                }
+              />
+            </button>
+          )
+        })}
+        {Array.from({ length: empty }, (_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: emplacements fixes
+          <span key={`empty-${i}`} aria-hidden="true" className={styles.relicMedalEmpty} />
+        ))}
+      </div>
+    </section>
+  )
+}

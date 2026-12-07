@@ -638,3 +638,206 @@
     transition: none;
   }
 }
+
+/* ── Plaque de campagne (HUD de la boutique) ─────────────── */
+
+.campaign {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 54px;
+  padding: 0 18px 0 74px;
+  border: 2px solid var(--kp-color-ui-ink);
+  border-radius: var(--kp-radius-plate);
+  background: var(--kp-color-ui-panel-header);
+  color: var(--kp-color-ui-text-on-dark);
+  box-shadow:
+    inset 0 0 0 2px var(--kp-color-ui-panel-header),
+    inset 0 0 0 3px var(--kp-color-ui-brass),
+    var(--kp-shadow-plate);
+}
+
+/* Médaillon de manche : déborde de la plaque de 6 px en haut et en bas */
+.campaignMedal {
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 66px;
+  height: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--kp-color-ui-ink);
+  border-radius: 50%;
+  background: var(--kp-color-ui-brass-bright);
+  color: var(--kp-color-ui-ink);
+  box-shadow:
+    inset 0 0 0 3px var(--kp-color-ui-brass-bright),
+    inset 0 0 0 4px var(--kp-color-ui-ink),
+    0 3px 6px rgb(20 12 4 / 0.4);
+}
+
+.campaignMedalLabel {
+  margin-top: 2px;
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.campaignMedalValue {
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.campaignLives {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.campaignHeart {
+  position: relative;
+  display: inline-grid;
+}
+
+.campaignHeart > svg {
+  grid-area: 1 / 1;
+}
+
+.campaignRule {
+  width: 1px;
+  height: 26px;
+  background: rgb(232 199 106 / 0.45);
+}
+
+.campaignWins {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campaignWinsLine {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.campaignWinsLabel {
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kp-color-ui-brass-light);
+}
+
+.campaignWinsValue {
+  font-family: var(--kp-font-display);
+  font-weight: var(--kp-font-display-weight);
+  font-size: 17px;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.campaignTrack {
+  display: flex;
+  gap: 6px;
+  padding-left: 1px;
+}
+
+.campaignPip {
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  border: 1.5px solid rgb(232 199 106 / 0.55);
+}
+
+.campaignPipWon {
+  border-color: var(--kp-color-ui-brass-light);
+  background: var(--kp-color-ui-brass-light);
+}
+
+/* Arrivée après une victoire : le losange gagné se remplit */
+.campaignPipFresh {
+  animation: kp-pip-fill 300ms ease-out 250ms both;
+}
+
+@keyframes kp-pip-fill {
+  from {
+    background: transparent;
+    scale: 1.6;
+  }
+}
+
+/* Arrivée après une défaite : le cœur perdu se vide */
+.campaignFading {
+  animation: kp-heart-fade 300ms ease-in 250ms both;
+}
+
+@keyframes kp-heart-fade {
+  to {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaignPipFresh,
+  .campaignFading {
+    animation: none;
+  }
+
+  .campaignFading {
+    display: none;
+  }
+}
+
+@media (max-width: 1240px) {
+  .campaignTrack {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .campaign {
+    gap: 10px;
+    height: 44px;
+    padding: 0 12px 0 52px;
+  }
+
+  .campaignMedal {
+    width: 48px;
+    height: 48px;
+    left: -4px;
+  }
+
+  .campaignMedalLabel {
+    font-size: 7px;
+  }
+
+  .campaignMedalValue {
+    font-size: 22px;
+  }
+
+  .campaignHeart > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .campaignLives {
+    gap: 1px;
+  }
+
+  .campaignWinsLabel {
+    display: none;
+  }
+}
