@@ -148,9 +148,11 @@ export function rollOffers(input: RollInput): Offer[] {
     })
   }
   const plotOffers: Offer[] = [...keptPlots]
-  while (plotOffers.length < rules.plotOffers) {
-    const p = pickByRarity(rng, plots, weights)
-    if (!p) break
+  const neutral = plots.filter((p) => rules.neutralPlots.includes(p.id))
+  for (const slot of rules.plotOffers.slice(keptPlots.length)) {
+    if (slot.chance < 1 && !rng.chance(slot.chance)) continue
+    const p = pickByRarity(rng, slot.neutral && neutral.length > 0 ? neutral : plots, weights)
+    if (!p) continue
     plotOffers.push({ kind: 'plot', id: p.id, price: p.price, pinned: false, sold: false })
   }
   return [...offers, ...plotOffers]

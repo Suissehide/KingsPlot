@@ -16,8 +16,13 @@ export interface RunRules {
   winsToWin: number
   /** Chariots de bâtiments dans la caravane (GDD §7 : 5). */
   shopSize: number
-  /** Un chariot de parcelle en plus des bâtiments (supposition). */
-  plotOffers: number
+  /**
+   * Chariots de parcelles, dans l'ordre : chance d'apparaître et parcelle neutre (sans bonus) ou
+   * non. Une parcelle épinglée occupe le premier emplacement libre.
+   */
+  plotOffers: readonly { chance: number; neutral: boolean }[]
+  /** Parcelles sans bonus, tirées dans les emplacements `neutral`. */
+  neutralPlots: readonly string[]
   rerollBase: number
   /** Coût d'une réservation (GDD §2.2 : 1 Sceau ; le design la montre gratuite, §10). */
   pinCost: number
@@ -49,7 +54,12 @@ export const RUN_RULES: RunRules = {
   lives: 5,
   winsToWin: 10,
   shopSize: 5,
-  plotOffers: 1,
+  // Une parcelle neutre toujours, une autre une fois sur deux (simulation du 07/12, G-19).
+  plotOffers: [
+    { chance: 1, neutral: true },
+    { chance: 0.5, neutral: false },
+  ],
+  neutralPlots: ['P01', 'P19', 'P20', 'P21', 'P22'],
   rerollBase: 1,
   pinCost: 1,
   sellRatio: 0.5,

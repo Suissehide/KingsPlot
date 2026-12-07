@@ -60,12 +60,15 @@ describe('création de run', () => {
     expect(run.phase).toBe('shop')
   })
 
-  it('propose 5 bâtiments de la faction ou neutres, débloqués, et une parcelle', () => {
+  it('propose 5 bâtiments de la faction ou neutres, débloqués, une parcelle neutre et parfois une autre', () => {
     const pool = new Set(buildingPool(catalog, 'crown', ctx.meta).map((b) => b.id))
     const offers = run.shop.filter((o) => o.kind === 'building')
     expect(offers).toHaveLength(RUN_RULES.shopSize)
     for (const o of offers) expect(pool.has(o.id), o.id).toBe(true)
-    expect(run.shop.filter((o) => o.kind === 'plot')).toHaveLength(1)
+    const plotOffers = run.shop.filter((o) => o.kind === 'plot')
+    expect(plotOffers.length).toBeGreaterThanOrEqual(1)
+    expect(plotOffers.length).toBeLessThanOrEqual(RUN_RULES.plotOffers.length)
+    expect(RUN_RULES.neutralPlots).toContain(plotOffers[0]?.id)
   })
 
   it('pose la Ferme et le Lumber Camp de départ sur la Village Square', () => {

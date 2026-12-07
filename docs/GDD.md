@@ -41,7 +41,7 @@ Valeurs à équilibrer (gains par victoire et par défaite, Sceaux de départ, t
 ### 2.3 Plateau, parcelles et placement
 - Plateau de **9×6 cases**. On ne construit que sur des **parcelles** (les « sacs » de Backpack Battles).
 - La run commence sur la **Village Square** (3×3, gratuite, invendable) où une **Ferme** et un **Lumber Camp** sont déjà posés : 6 cases restent libres et la nourriture et le bois sont assurés dès le premier combat (G-16). Ces deux bâtiments se revendent, se déplacent et fusionnent comme les autres. Le kit est réservé au joueur : les royaumes adverses partent d'une Village Square 3×2 vide.
-- On achète les autres parcelles en boutique. On peut les poser, les déplacer et les pivoter. Déplacer une parcelle déplace aussi ses bâtiments.
+- On achète les autres parcelles en boutique : chaque caravane propose toujours une **parcelle neutre** bon marché (sans bonus, environ 0,5 Sceau par case : Meadow, Pasture, Lane, Croft, Commons) et, une fois sur deux, une seconde parcelle tirée selon la rareté, souvent avec un bonus (G-19). On peut les poser, les déplacer et les pivoter. Déplacer une parcelle déplace aussi ses bâtiments.
 - Un bâtiment reçoit le bonus d'une parcelle seulement s'il est **entièrement** posé dessus.
 - On ne revend une parcelle que vide.
 - Formes des bâtiments : `1x1`, `2x1`, `1x2`, `3x1`, `1x3`, `2x2`, `3x2`, `L`. On peut les pivoter de 90°.
