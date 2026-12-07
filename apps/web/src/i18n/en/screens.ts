@@ -138,7 +138,8 @@ export const roundResult: typeof fr.roundResult = {
 }
 
 export const runEnd: typeof fr.runEnd = {
-  subtitle: (faction, round) => `End of run · ${faction} · round ${round}`,
+  fallenLine: (round) => `Your walls gave way in round ${round}.`,
+  triumphLine: (wins) => `${wins} wins: your kingdom stands.`,
   renown: (n) => `+${n} Renown`,
   renownDetail: 'based on the number of wins',
   summary: 'Run summary',
@@ -153,6 +154,8 @@ export const runEnd: typeof fr.runEnd = {
   unlocked: 'New building unlocked',
   noFragments: 'No fragments: you need at least one win.',
   fragmentsOf: (name) => `${name} fragments`,
+  fragmentsGained: (name, n, have, need) =>
+    `${name}: +${n} fragment${n > 1 ? 's' : ''}, ${have} of ${need} for the next level`,
   fragmentsHint: 'Fragments raise the permanent level of buildings, in Kingdom.',
   playAgain: 'Play again',
 }

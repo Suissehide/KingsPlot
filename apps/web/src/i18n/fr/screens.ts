@@ -149,7 +149,8 @@ export const roundResult = {
 
 /** Bilan de fin de run. */
 export const runEnd = {
-  subtitle: (faction: string, round: number) => `Fin de run · ${faction} · manche ${round}`,
+  fallenLine: (round: number) => `Tes murs ont cédé à la manche ${round}.`,
+  triumphLine: (wins: number) => `${wins} victoires : ton royaume tient bon.`,
   renown: (n: number) => `+${n} Renommée`,
   renownDetail: 'selon le nombre de victoires',
   summary: 'Bilan de la run',
@@ -164,6 +165,8 @@ export const runEnd = {
   unlocked: 'Nouveau bâtiment débloqué',
   noFragments: 'Pas de fragments : il faut au moins une victoire.',
   fragmentsOf: (name: string) => `Fragments ${name}`,
+  fragmentsGained: (name: string, n: number, have: number, need: number) =>
+    `${name} : +${n} fragment${n > 1 ? 's' : ''}, ${have} sur ${need} pour le niveau suivant`,
   fragmentsHint: 'Les fragments font monter le niveau permanent des bâtiments, dans Royaume.',
   playAgain: 'Rejouer',
 }

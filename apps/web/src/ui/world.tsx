@@ -8,7 +8,7 @@ import styles from './world.module.css'
  * fixe : même rendu côté serveur et côté client, rien ne bouge d'un affichage à l'autre.
  */
 
-export type WorldScene = 'meadow' | 'shop' | 'combat' | 'clearing' | 'dusk'
+export type WorldScene = 'meadow' | 'shop' | 'combat' | 'clearing' | 'dusk' | 'ruins'
 
 /** Zone sans arbres, en fraction de la carte : x, y, largeur, hauteur. */
 type Clear = readonly [number, number, number, number]
@@ -73,6 +73,14 @@ const SCENES: Record<WorldScene, SceneDef> = {
       { x: -0.03, y: 0.5, s: 1 },
       { x: 0.97, y: 0.84, s: 1.1, flip: true },
     ],
+  },
+  /** Fin de run : grande clairière au centre pour le domaine, forêt serrée aux bords. */
+  ruins: {
+    seed: 53,
+    edge: 0.95,
+    inner: 0.12,
+    clear: [[0.12, 0.08, 0.76, 0.84]],
+    clouds: [],
   },
   dusk: {
     seed: 41,
