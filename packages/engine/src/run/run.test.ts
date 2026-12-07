@@ -23,6 +23,7 @@ import {
   type RunContext,
   reroll,
   sell,
+  sellValue,
   togglePin,
 } from './run.js'
 import { buildingPool, rerollCost } from './shop.js'
@@ -74,6 +75,16 @@ describe('création de run', () => {
     for (const b of run.buildings) {
       expect(canPlace(run, ctx, b.buildingId, b.origin, b.rotation, b.uid)).toBeNull()
     }
+  })
+
+  it('laisse revendre les bâtiments de départ comme les autres', () => {
+    let s = run
+    for (const b of run.buildings) {
+      const seals = s.seals
+      s = ok(sell(s, ctx, b.uid))
+      expect(s.seals).toBe(seals + sellValue(ctx, b))
+    }
+    expect(s.buildings).toHaveLength(0)
   })
 
   it('est reproductible', () => {

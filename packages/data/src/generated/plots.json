@@ -2,7 +2,7 @@
   {
     "id": "P00",
     "name": "Village Square",
-    "effectText": "Parcelle de départ 3×3, gratuite et invendable, avec une Ferme et un Lumber Camp déjà posés. Aucun bonus.",
+    "effectText": "Parcelle de départ 3×3, gratuite et invendable, avec une Ferme et un Lumber Camp déjà posés (revendables comme tout bâtiment). Aucun bonus.",
     "price": 0,
     "shape": "3x3",
     "cells": 9,

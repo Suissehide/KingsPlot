@@ -40,7 +40,7 @@ Valeurs à équilibrer (gains par victoire et par défaite, Sceaux de départ, t
 
 ### 2.3 Plateau, parcelles et placement
 - Plateau de **9×6 cases**. On ne construit que sur des **parcelles** (les « sacs » de Backpack Battles).
-- La run commence sur la **Village Square** (3×3, gratuite, invendable) où une **Ferme** et un **Lumber Camp** sont déjà posés : 6 cases restent libres et la nourriture et le bois sont assurés dès le premier combat (G-16).
+- La run commence sur la **Village Square** (3×3, gratuite, invendable) où une **Ferme** et un **Lumber Camp** sont déjà posés : 6 cases restent libres et la nourriture et le bois sont assurés dès le premier combat (G-16). Ces deux bâtiments se revendent, se déplacent et fusionnent comme les autres. Le kit est réservé au joueur : les royaumes adverses partent d'une Village Square 3×2 vide.
 - On achète les autres parcelles en boutique. On peut les poser, les déplacer et les pivoter. Déplacer une parcelle déplace aussi ses bâtiments.
 - Un bâtiment reçoit le bonus d'une parcelle seulement s'il est **entièrement** posé dessus.
 - On ne revend une parcelle que vide.
@@ -146,7 +146,7 @@ Règle de conception (G-15) : chaque bâtiment fait quelque chose seul (attaque,
 - Pour le multijoueur, il faudra un matchmaking par niveau et un mode à niveaux plafonnés.
 
 ## 6. Adversaires
-- **V1 (solo)** : royaumes « prêts » tirés d'une réserve (G-17) : une douzaine par manche et par faction, enregistrés dans des runs du simulateur jouées avec les mêmes règles que le joueur (parcelles, boutique, économie). Un combat d'élite (toutes les 3 manches) tire un royaume de la manche précédente qui a gagné son combat. Sans réserve, un générateur au hasard sert de secours (budget de Sceaux de la manche, ×1,15 pour une élite).
+- **V1 (solo)** : royaumes « prêts » tirés d'une réserve (G-17) : une douzaine par manche et par faction, enregistrés dans des runs du simulateur jouées avec les mêmes règles que le joueur (parcelles, boutique, économie), sauf le kit de départ (G-16) : ils partent d'une Village Square 3×2 vide, sans Ferme ni Lumber Camp offerts. Un combat d'élite (toutes les 3 manches) tire un royaume de la manche précédente qui a gagné son combat. Sans réserve, un générateur au hasard sert de secours (budget de Sceaux de la manche, ×1,15 pour une élite).
 - **V2 (asynchrone)** : snapshots de royaumes de vrais joueurs au même numéro de manche, comme les « ghosts » de Backpack Battles.
 - **V3** : 1v1 en direct, éventuellement.
 
