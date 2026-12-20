@@ -1,12 +1,20 @@
 import { generateOpponent, type Opponent, pickOpponent } from '../ai/opponent.js'
 import { type CombatResult, simulateCombat } from '../combat/simulate.js'
 import { EFFECTS } from '../effects/library.js'
+import { plotHasRunEffect } from '../effects/plots.js'
 import { RELICS, relicCombatEffects, relicSupported } from '../effects/relics.js'
 import type { GlobalEffect } from '../effects/types.js'
-import { type Cell, footprint, inBounds, type Placement, type Rotation } from '../grid/grid.js'
+import {
+  type Cell,
+  footprint,
+  inBounds,
+  isBottomRowCell,
+  type Placement,
+  type Rotation,
+} from '../grid/grid.js'
 import { Rng } from '../rng/rng.js'
 import type { CombatRules } from '../rules.js'
-import type { DefLookup } from '../stats/stats.js'
+import type { DefLookup, KingdomPlot } from '../stats/stats.js'
 import { RESOURCES } from '../types.js'
 import { buffEffects, drawEvent, type EventSimpleEffect, flatEffects } from './events.js'
 import { META_RULES } from './meta.js'
@@ -57,6 +65,7 @@ export type RunError =
   | 'notEnoughLives'
   | 'nothingToLose'
   | 'cannotLevelUp'
+  | 'plotNeedsBottomRow'
 
 /** Où va un bâtiment acheté ou déplacé. */
 export type Destination =
@@ -134,6 +143,9 @@ export function canPlacePlot(
 ): RunError | null {
   const cells = footprint(plotOf(ctx, plotId).shape, origin, rotation)
   if (!cells.every(inBounds)) return 'outOfBounds'
+  if (plotHasRunEffect(plotId, 'mustTouchBottomRow') && !cells.some(isBottomRowCell)) {
+    return 'plotNeedsBottomRow'
+  }
   const taken = new Set<string>()
   for (const p of state.plots) {
     if (p.uid === ignoreUid) continue
@@ -401,16 +413,37 @@ export function move(state: RunState, ctx: RunContext, uid: string, dest: Destin
   return put(rest, ctx, { uid, buildingId: owned.buildingId, level: owned.level }, dest)
 }
 
-/** Prix de revente : 50 % du prix d'achat par exemplaire fusionné. */
-export function sellValue(ctx: RunContext, owned: OwnedBuilding): number {
-  return Math.floor(buildingOf(ctx, owned.buildingId).price * owned.level * rulesOf(ctx).sellRatio)
+/**
+ * Prix de revente : 50 % du prix d'achat par exemplaire fusionné, le prix plein pour un
+ * bâtiment de la Couronne posé sur une Royal Domain (`plots` : parcelles de la run).
+ */
+export function sellValue(
+  ctx: RunContext,
+  owned: OwnedBuilding | PlacedBuilding,
+  plots: readonly PlacedPlot[] = [],
+): number {
+  const def = buildingOf(ctx, owned.buildingId)
+  const full = def.price * owned.level
+  if ('origin' in owned && def.faction === 'crown') {
+    const cells = buildingCells(ctx, owned).map(key)
+    const domain = plots.some((p) => {
+      if (!plotHasRunEffect(p.plotId, 'fullResale')) return false
+      const own = new Set(footprint(plotOf(ctx, p.plotId).shape, p.origin, p.rotation).map(key))
+      return cells.every((c) => own.has(c))
+    })
+    if (domain) return full
+  }
+  return Math.floor(full * rulesOf(ctx).sellRatio)
 }
 
 export function sell(state: RunState, ctx: RunContext, uid: string): RunOutcome {
   if (state.phase !== 'shop') return fail('wrongPhase')
   const owned = find(state, uid)
   if (!owned) return fail('unknown')
-  return done({ ...withoutBuilding(state, uid), seals: state.seals + sellValue(ctx, owned) })
+  return done({
+    ...withoutBuilding(state, uid),
+    seals: state.seals + sellValue(ctx, owned, state.plots),
+  })
 }
 
 function buildingsOnPlot(state: RunState, ctx: RunContext, plot: PlacedPlot): PlacedBuilding[] {
@@ -490,6 +523,7 @@ export function playerKingdom(
 ): {
   placements: Placement[]
   effects: GlobalEffect[]
+  plots: KingdomPlot[]
 } {
   const placements = state.buildings.map((b) => ({
     uid: b.uid,
@@ -509,7 +543,16 @@ export function playerKingdom(
       effects.push({ kind: 'combatStart', action: { type: 'gainResource', resource: r, amount } })
     }
   }
-  return { placements, effects }
+  return { placements, effects, plots: kingdomPlots(state, ctx) }
+}
+
+/** Parcelles posées, avec leurs cases absolues (effets de parcelle en combat). */
+export function kingdomPlots(state: Pick<RunState, 'plots'>, ctx: RunContext): KingdomPlot[] {
+  return state.plots.map((p) => ({
+    uid: p.uid,
+    plotId: p.plotId,
+    cells: footprint(plotOf(ctx, p.plotId).shape, p.origin, p.rotation),
+  }))
 }
 
 export interface FightResult {
@@ -525,8 +568,13 @@ export function opponentFor(state: RunState, ctx: RunContext): Opponent {
   const rules = rulesOf(ctx)
   const elite = isEliteRound(state, ctx)
   return (
-    pickOpponent(ctx.catalog.opponents ?? [], state.seed, state.round, elite) ??
-    generateOpponent(ctx.catalog, rules, state.seed, state.round, elite)
+    pickOpponent(
+      ctx.catalog.opponents ?? [],
+      state.seed,
+      state.round,
+      elite,
+      (id) => ctx.catalog.plots.find((p) => p.id === id)?.shape,
+    ) ?? generateOpponent(ctx.catalog, rules, state.seed, state.round, elite)
   )
 }
 
@@ -560,7 +608,7 @@ export function fight(
     library: EFFECTS,
     ...(combatRules ? { rules: combatRules } : {}),
     a: player,
-    b: { placements: opponent.placements },
+    b: { placements: opponent.placements, plots: opponent.plots ?? [] },
   })
 
   const won = combat.winner === 'A'

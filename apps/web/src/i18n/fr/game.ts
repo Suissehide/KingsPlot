@@ -38,6 +38,10 @@ export const cityStats = {
   netHint: 'Production moins consommation, par seconde',
   resourceHint: (name: string, produced: string, consumed: string) =>
     `${name} : +${produced}/s produits, −${consumed}/s consommés`,
+  projection: 'Si tu poses ici',
+  projectionHint: 'Ce que la pièce en main changerait à ta ville, à cet endroit',
+  projectionNone: 'aucun changement',
+  dpsShort: 'dégâts/s',
 }
 
 /** Lecture d'un combat. */
@@ -98,6 +102,7 @@ export const errors = {
   unknown: 'Action impossible.',
   plotNotEmpty: 'Une parcelle occupée ne pivote pas et ne se vend pas.',
   plotLocked: 'La Place du village ne se vend pas.',
+  plotNeedsBottomRow: 'Cette parcelle doit toucher la rangée du bas.',
   wrongPhase: 'Pas maintenant.',
   notEnoughLives: 'Pas avec une seule vie : ce serait la fin de la run.',
   nothingToLose: 'Aucun bâtiment à céder (les bâtiments de départ ne comptent pas).',
@@ -143,6 +148,7 @@ export const preview = {
   perSecond: 'par seconde',
   plot: 'Parcelle',
   cells: (n: number) => `${n} case${n > 1 ? 's' : ''}`,
-  plotNote:
-    "Pour l'instant, une parcelle donne de la place à construire ; son effet n'est pas encore appliqué en combat.",
+  plotNote: 'Le bonus vaut pour les bâtiments posés entièrement sur la parcelle.',
+  plotPending:
+    "Cet effet n'est pas encore pris en charge : la parcelle donne seulement de la place.",
 }

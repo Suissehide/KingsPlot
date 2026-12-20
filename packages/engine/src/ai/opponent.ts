@@ -1,4 +1,11 @@
-import { BOARD_HEIGHT, BOARD_WIDTH, Board, type Placement, type Rotation } from '../grid/grid.js'
+import {
+  BOARD_HEIGHT,
+  BOARD_WIDTH,
+  Board,
+  footprint,
+  type Placement,
+  type Rotation,
+} from '../grid/grid.js'
 import { Rng } from '../rng/rng.js'
 import { income, type RunRules } from '../run/rules.js'
 import { deriveSeed, pickByRarity, rarityWeights } from '../run/shop.js'
@@ -8,6 +15,7 @@ import {
   type PlayableFaction,
   type RunCatalog,
 } from '../run/types.js'
+import type { KingdomPlot } from '../stats/stats.js'
 import type { ShapeId } from '../types.js'
 
 export interface Opponent {
@@ -15,6 +23,8 @@ export interface Opponent {
   faction: PlayableFaction
   elite: boolean
   placements: Placement[]
+  /** Parcelles posées (réserve de royaumes prêts) ; aucune pour un royaume généré. */
+  plots?: KingdomPlot[]
 }
 
 const NAMES = [
@@ -113,6 +123,7 @@ export function pickOpponent(
   seed: number,
   round: number,
   elite: boolean,
+  plotShape?: (plotId: string) => ShapeId | undefined,
 ): Opponent | undefined {
   if (pool.length === 0) return undefined
   const rng = new Rng(deriveSeed(seed, 'opponent', round))
@@ -139,5 +150,16 @@ export function pickOpponent(
       rotation: rotation as Rotation,
       level,
     })),
+    plots: (board.plots ?? []).flatMap(([plotId, x, y, rotation], i) => {
+      const shape = plotShape?.(plotId)
+      if (!shape) return []
+      return [
+        {
+          uid: `P-${i + 1}`,
+          plotId,
+          cells: footprint(shape, { x, y }, rotation as Rotation),
+        },
+      ]
+    }),
   }
 }

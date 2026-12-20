@@ -18,7 +18,7 @@ Le GDD laisse à l'équilibrage les valeurs de la run et de la méta (§9) et le
 | Revente | 50 % du prix, par exemplaire fusionné | GDD §2.2 |
 | Fusion | lâcher un bâtiment sur un exemplaire identique de même niveau : niveau 2 puis 3, +50 % de stats par niveau | GDD §4, G-12 |
 | Parcelles | on ne construit que dessus ; déplacer une parcelle déplace ses bâtiments ; une parcelle occupée ne pivote pas ; la Village Square ne se vend pas | GDD §2.3 |
-| Effets des parcelles | pas encore appliqués : elles donnent de la place | à faire |
+| Effets des parcelles | appliqués en combat et en boutique (`effects/plots.ts`) aux bâtiments entièrement posés dessus ; Enchanted Glade attend la croissance des Bosquets | GDD §2.3, onglet Terrains |
 | Élites | une manche sur 3 ; budget adverse ×1,3 ; une victoire d'élite propose 3 reliques | GDD §4, §6 |
 | Adversaires | faction au hasard, achats au hasard avec le budget qu'un joueur aurait eu, doublons fusionnés, placement au hasard | GDD §6 (V1) |
 | Mort subite | aucune ; limite de 60 s, le plus de PV gagne | réponse de Léo |
@@ -45,7 +45,7 @@ La sauvegarde (run en cours, méta, options) est locale, dans IndexedDB (D-05).
 | Écran | Route | Ce qui manque encore |
 |---|---|---|
 | Menu, choix du royaume | `/`, `/run/new` | — |
-| Construction | `/run` | plateau 2D en attendant la 3D ; pas d'aperçu des bonus de position |
+| Construction | `/run` | — (pièce en main : aperçu chiffré de ce qu'elle changerait, sous le domaine et dans « Ta ville ») |
 | Combat | `/run` | les parcelles ne sont pas dessinées sous les bâtiments |
 | Résultat de manche, reliques | `/run` | — |
 | Pause | `/run` (Échap ou bouton) | — |

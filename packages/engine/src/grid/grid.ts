@@ -97,19 +97,35 @@ export type PlacementError =
 
 /**
  * Index spatial d'un royaume : empreintes, requêtes de position (adjacent, rayon, ligne,
- * colonne, bord, rangée du bas). Les parcelles arrivent au jalon M2.
+ * colonne, bord, rangée du bas).
  */
 export class Board {
   readonly items: readonly PlacedFootprint[]
   private readonly byUid = new Map<string, PlacedFootprint>()
+  /** Adjacences en plus de la géométrie (Dirt Road), dans les deux sens. */
+  private readonly links = new Map<string, Set<string>>()
 
-  private constructor(items: PlacedFootprint[]) {
+  private constructor(items: PlacedFootprint[], links: readonly (readonly [string, string])[]) {
     this.items = items
     for (const item of items) this.byUid.set(item.uid, item)
+    for (const [a, b] of links) {
+      if (a === b) continue
+      if (!this.links.has(a)) this.links.set(a, new Set())
+      if (!this.links.has(b)) this.links.set(b, new Set())
+      this.links.get(a)?.add(b)
+      this.links.get(b)?.add(a)
+    }
   }
 
-  /** Construit le plateau ; lève une erreur si le placement est invalide. */
-  static create(placements: readonly Placement[], shapeOf: (buildingId: string) => ShapeId): Board {
+  /**
+   * Construit le plateau ; lève une erreur si le placement est invalide. `links` : paires de
+   * bâtiments qui comptent comme adjacents même sans se toucher (parcelle Dirt Road).
+   */
+  static create(
+    placements: readonly Placement[],
+    shapeOf: (buildingId: string) => ShapeId,
+    links: readonly (readonly [string, string])[] = [],
+  ): Board {
     const errors = Board.validate(placements, shapeOf)
     if (errors.length > 0) throw new Error(`Placement invalide : ${JSON.stringify(errors)}`)
     return new Board(
@@ -117,6 +133,7 @@ export class Board {
         ...p,
         cells: footprint(shapeOf(p.buildingId), p.origin, p.rotation),
       })),
+      links,
     )
   }
 
@@ -152,11 +169,17 @@ export class Board {
     return item
   }
 
-  /** Bâtiments qui touchent l'empreinte par un des 4 voisins orthogonaux. */
+  /**
+   * Bâtiments qui touchent l'empreinte par un des 4 voisins orthogonaux, plus ceux qui lui sont
+   * reliés (même Dirt Road).
+   */
   adjacent(uid: string): PlacedFootprint[] {
     const self = this.get(uid)
+    const linked = this.links.get(uid)
     return this.items.filter(
-      (o) => o.uid !== uid && o.cells.some((c) => self.cells.some((s) => manhattan(c, s) === 1)),
+      (o) =>
+        o.uid !== uid &&
+        (linked?.has(o.uid) || o.cells.some((c) => self.cells.some((s) => manhattan(c, s) === 1))),
     )
   }
 

@@ -46,6 +46,8 @@ export interface ReadyOpponent {
   won: boolean
   /** [ID du bâtiment, x, y, rotation, niveau] */
   placements: readonly (readonly [string, number, number, number, number])[]
+  /** [ID de la parcelle, x, y, rotation], sans la Village Square (aucun bonus). */
+  plots?: readonly (readonly [string, number, number, number])[]
 }
 
 /** Réserve d'adversaires prêts, une douzaine par manche et par faction. */

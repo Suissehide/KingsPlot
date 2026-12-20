@@ -1,5 +1,5 @@
 import type { Building, Plot } from '@kingsplot/data'
-import { DEFAULT_RULES } from '@kingsplot/engine'
+import { DEFAULT_RULES, PLOTS, RUN_RULES } from '@kingsplot/engine'
 import type { CSSProperties, ReactNode } from 'react'
 import { formatNumber, type Messages, useContent, useLocale, useT } from '@/i18n'
 import { SealCoin } from '@/ui/components'
@@ -394,6 +394,14 @@ export function BuildingPreview({
   )
 }
 
+/** Parcelles « Aucun bonus » : la Village Square et les parcelles neutres de la caravane. */
+const NO_BONUS = new Set(['P00', ...RUN_RULES.neutralPlots])
+
+/** La parcelle agit-elle sur les bâtiments posés dessus (et pas seulement sur le royaume) ? */
+const perBuilding = (id: string) =>
+  (PLOTS[id]?.combat ?? []).some((e) => e.kind !== 'flat' && e.kind !== 'perEmptyCell') ||
+  (PLOTS[id]?.run ?? []).some((e) => e.kind === 'fullResale')
+
 /** Fiche d'une parcelle, même gabarit que celle d'un bâtiment. */
 export function PlotPreview({ plot: p, price }: { plot: Plot; price?: PriceTag }) {
   const t = useT()
@@ -408,7 +416,10 @@ export function PlotPreview({ plot: p, price }: { plot: Plot; price?: PriceTag }
       price={price}
     >
       {p.effectText && <p className={styles.effect}>{content.effect(p.id)}</p>}
-      <p className={styles.note}>{t.preview.plotNote}</p>
+      {perBuilding(p.id) && <p className={styles.note}>{t.preview.plotNote}</p>}
+      {!PLOTS[p.id] && !NO_BONUS.has(p.id) && (
+        <p className={styles.note}>{t.preview.plotPending}</p>
+      )}
     </Card>
   )
 }
