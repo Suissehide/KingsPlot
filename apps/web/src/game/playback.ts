@@ -22,6 +22,8 @@ export interface Impact {
   kind: 'damage' | 'heal' | 'armor' | 'miss' | 'burn'
   amount: number
   crit: boolean
+  /** Coup magique (étincelles bleues). */
+  magic?: boolean
   /** Bâtiment au-dessus duquel s'affiche le chiffre ; absent = un bâtiment du domaine touché. */
   uid?: string
   /** Ticks écoulés depuis l'événement (avec la fraction de tick), pour l'animation. */
@@ -99,6 +101,9 @@ export class Playback {
     B: [],
   }
 
+  /** Ticks des coups critiques, pour le temps d'arrêt à l'impact. */
+  readonly critTicks: number[] = []
+
   constructor(readonly result: CombatResult) {
     this.totalTicks = result.ticks
     for (const side of ['A', 'B'] as const) {
@@ -114,6 +119,9 @@ export class Playback {
         const list = this.fires.get(event.uid)
         if (list && list[list.length - 1] !== event.tick) list.push(event.tick)
       } else if (event.type === 'hit' && event.hpDamage + event.absorbed > 0) {
+        if (event.crit && this.critTicks[this.critTicks.length - 1] !== event.tick) {
+          this.critTicks.push(event.tick)
+        }
         this.hitTicks[event.side === 'A' ? 'B' : 'A'].push({
           tick: event.tick,
           crit: event.crit,
@@ -123,6 +131,15 @@ export class Playback {
         this.hitTicks[event.side].push({ tick: event.tick, crit: false, absorbed: false })
       }
     }
+  }
+
+  /** Événements des ticks ]from, to], dans l'ordre du journal. */
+  eventsBetween(from: number, to: number): CombatEvent[] {
+    const out: CombatEvent[] = []
+    const start = Math.max(0, Math.floor(from) + 1)
+    const end = Math.min(Math.floor(to), this.totalTicks)
+    for (let i = start; i <= end; i++) out.push(...(this.byTick[i] ?? []))
+    return out
   }
 
   private kingdomsAt(t: number): Record<Side, KingdomSnapshot> {
@@ -211,6 +228,7 @@ export class Playback {
             kind: 'damage',
             amount: event.hpDamage,
             crit: event.crit,
+            magic: event.magic,
             age: exact - i,
           })
         } else if (event.type === 'burn' && event.damage > 0) {

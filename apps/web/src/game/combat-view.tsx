@@ -8,8 +8,9 @@ import {
   type Side,
   STATUSES,
 } from '@kingsplot/engine'
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useContent, useT } from '@/i18n'
+import { sfx } from '@/lib/sfx'
 import {
   ArmorShield,
   CombatClock,
@@ -23,13 +24,18 @@ import { cx } from '@/ui/kit'
 import { WorldBackdrop } from '@/ui/world'
 import { BoardView } from './board-view'
 import { CombatLog } from './combat-log'
+import { combatCues, verdictCue } from './combat-sound'
 import styles from './combat-view.module.css'
 import { describeEvent } from './labels'
-import { Playback } from './playback'
+import { type HitState, Playback } from './playback'
 
 const TICK_MS = 100
 /** Temps laissé au verdict (Victoire, Défaite) avant l'écran de résultat, en ms. */
 const VERDICT_MS = 1400
+/** Temps d'arrêt sur un coup critique, en ms réelles, selon la vitesse (aucun en ×4). */
+const HIT_STOP_MS: Record<number, number> = { 1: 90, 2: 55 }
+/** Saut de lecture au-delà duquel on ne rejoue pas les bruitages (Passer, retour au début). */
+const SOUND_JUMP_TICKS = 12
 export const COMBAT_SPEEDS = [1, 2, 4] as const
 export type CombatSpeed = (typeof COMBAT_SPEEDS)[number]
 
@@ -57,6 +63,8 @@ export function CombatView({
   damageNumbers = true,
   reducedMotion = false,
   paused = false,
+  muted = false,
+  onMute,
   onFinished,
   aside,
 }: {
@@ -69,6 +77,9 @@ export function CombatView({
   reducedMotion?: boolean
   /** Pause imposée de l'extérieur (menu pause ouvert). */
   paused?: boolean
+  /** Bruitages coupés ; `onMute` ajoute le bouton qui les coupe ou les rétablit. */
+  muted?: boolean
+  onMute?: (muted: boolean) => void
   onFinished?: () => void
   /** Bouton posé en haut à droite (menu pause). */
   aside?: ReactNode
@@ -78,24 +89,64 @@ export function CombatView({
   const [playing, setPlaying] = useState(true)
   const running = playing && !paused
 
+  const calm = useCalm(reducedMotion)
+  const tickRef = useRef(0)
+  tickRef.current = tick
+
   useEffect(() => {
     if (!running) return
     let frame = 0
     let last = performance.now()
+    let frozenUntil = 0
+    const stop = calm ? 0 : (HIT_STOP_MS[speed] ?? 0)
     const step = (now: number) => {
       const dt = now - last
       last = now
-      setTick((t) => Math.min(t + (dt * speed) / TICK_MS, playback.totalTicks))
+      if (now >= frozenUntil) {
+        const from = tickRef.current
+        let next = Math.min(from + (dt * speed) / TICK_MS, playback.totalTicks)
+        // Temps d'arrêt : la lecture se fige un instant sur un coup critique
+        if (stop > 0) {
+          const crit = playback.critTicks.find((c) => c > from && c <= next)
+          if (crit !== undefined) {
+            next = crit
+            frozenUntil = now + stop
+          }
+        }
+        tickRef.current = next
+        setTick(next)
+      }
       frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [running, playback, speed])
+  }, [running, playback, speed, calm])
 
   const frame = playback.frame(tick)
   const finished = frame.finished
 
-  const calm = useCalm(reducedMotion)
+  // Bruitages : les événements lus depuis l'image précédente ; cor au début, fanfare à la fin
+  const heard = useRef(-1)
+  useEffect(() => {
+    const now = frame.tick
+    const prev = heard.current
+    heard.current = now
+    if (now === prev) return
+    if (now < prev || prev < 0) {
+      if (now === 0) sfx.play('start')
+      return
+    }
+    const events =
+      now - prev > SOUND_JUMP_TICKS
+        ? playback.eventsBetween(now - 1, now)
+        : playback.eventsBetween(prev, now)
+    for (const { cue, ...options } of combatCues(events, frame.kingdoms)) sfx.play(cue, options)
+    if (now >= playback.totalTicks) {
+      const winner = result.winner
+      window.setTimeout(() => sfx.play(verdictCue(winner)), winner === 'draw' ? 0 : 350)
+    }
+  }, [frame.tick, frame.kingdoms, playback, result.winner])
+
   useEffect(() => {
     if (!finished) return
     setPlaying(false)
@@ -247,6 +298,8 @@ export function CombatView({
         })}
       </main>
 
+      {!calm && <ImpactOverlay hits={frame.hits} finished={finished} winner={winner} />}
+
       <CombatLog lines={lines} sideColors={sideColors} className={styles.log} />
 
       <footer className={styles.controls}>
@@ -273,10 +326,56 @@ export function CombatView({
           label={t.combat.skip}
           onClick={() => setTick(playback.totalTicks)}
         />
+        {onMute && (
+          <RoundButton
+            icon="sound"
+            label={muted ? t.combat.unmute : t.combat.mute}
+            className={cx(muted && styles.muted)}
+            onClick={() => onMute(!muted)}
+          />
+        )}
       </footer>
 
       {aside && <div className={styles.aside}>{aside}</div>}
     </div>
+  )
+}
+
+/**
+ * Retours plein écran d'un coup : bords rougis quand ton royaume encaisse, éclair blanc sur un
+ * critique, flash du coup de grâce. Tout est calculé depuis le temps de lecture.
+ */
+function ImpactOverlay({
+  hits,
+  finished,
+  winner,
+}: {
+  hits: Record<Side, HitState>
+  finished: boolean
+  winner?: Side | 'draw'
+}) {
+  const fade = (age: number | undefined, span: number) =>
+    age === undefined ? 0 : Math.max(0, 1 - age / span)
+  const self = hits.A
+  const hurt = fade(self.age, 4) * (self.crit ? 0.95 : 0.55)
+  const flash = Math.max(
+    hits.A.crit ? fade(hits.A.age, 1.5) : 0,
+    hits.B.crit ? fade(hits.B.age, 1.5) : 0,
+  )
+  return (
+    <>
+      <div aria-hidden="true" className={styles.hurtVignette} style={{ opacity: hurt }} />
+      <div aria-hidden="true" className={styles.critFlash} style={{ opacity: flash * 0.22 }} />
+      {finished && winner && winner !== 'draw' && (
+        <div
+          aria-hidden="true"
+          className={cx(
+            styles.finalBlow,
+            winner === 'A' ? styles.finalBlowWon : styles.finalBlowLost,
+          )}
+        />
+      )}
+    </>
   )
 }
 

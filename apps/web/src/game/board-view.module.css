@@ -237,14 +237,135 @@
   filter: drop-shadow(0 0 2px rgb(220 90 20 / 0.9)) sepia(0.6) saturate(2);
 }
 
+/* Le bâtiment qui agit se gonfle un instant */
+.flash_trigger.flash_trigger {
+  animation: building-pump 180ms ease-out;
+}
+
+@keyframes building-pump {
+  40% {
+    scale: 1.08;
+  }
+}
+
+/* Le bâtiment touché encaisse : recul, teinte rouge, puis retour */
+.struck.struck {
+  z-index: 2;
+  animation: building-struck 240ms ease-out;
+}
+
+.struckCrit.struckCrit {
+  z-index: 2;
+  animation: building-struck-crit 360ms ease-out;
+}
+
+@keyframes building-struck {
+  0% {
+    translate: 0 0;
+    filter: brightness(1.6) sepia(0.6) hue-rotate(-30deg) saturate(2.5);
+  }
+  30% {
+    translate: 3px 2px;
+    scale: 0.94 1.04;
+  }
+  65% {
+    translate: -2px 0;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes building-struck-crit {
+  0% {
+    filter: brightness(2.2) sepia(0.7) hue-rotate(-30deg) saturate(3);
+    scale: 1.1 0.86;
+  }
+  20% {
+    translate: 5px 3px;
+    scale: 0.9 1.08;
+  }
+  45% {
+    translate: -4px -1px;
+    filter: brightness(1.3) sepia(0.4) hue-rotate(-30deg) saturate(2);
+  }
+  70% {
+    translate: 2px 0;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* Éclats autour du point d'impact */
+.sparks {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.spark {
+  position: absolute;
+  left: -5px;
+  top: -2px;
+  width: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: #ffe7a8;
+  box-shadow:
+    0 0 0 1px rgb(70 34 10 / 0.75),
+    0 0 6px rgb(255 170 60 / 0.9);
+}
+
+.sparksCrit .spark {
+  left: -7px;
+  width: 14px;
+  height: 5px;
+  background: #ffd24a;
+  box-shadow:
+    0 0 0 1px rgb(90 20 6 / 0.85),
+    0 0 8px 2px rgb(255 140 30 / 0.95);
+}
+
+.sparksMagic .spark {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d6ecff;
+  box-shadow:
+    0 0 0 1px rgb(20 40 90 / 0.7),
+    0 0 6px 2px rgb(120 170 255 / 0.9);
+}
+
+.sparksBurn .spark {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffb066;
+  box-shadow:
+    0 0 0 1px rgb(90 30 6 / 0.7),
+    0 0 5px 1px rgb(255 100 20 / 0.9);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .popupText {
     transform: translate(-50%, 0);
     animation: none;
   }
 
-  .puff {
+  .puff,
+  .sparks {
     display: none;
+  }
+
+  .flash_trigger.flash_trigger,
+  .struck.struck,
+  .struckCrit.struckCrit {
+    animation: none;
   }
 
   .ringFired {

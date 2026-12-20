@@ -47,6 +47,8 @@ export const combat: typeof fr.combat = {
   play: 'Play',
   speed: (s) => `Speed ×${s}`,
   skip: 'Skip',
+  mute: 'Mute',
+  unmute: 'Unmute',
   miss: 'Miss',
   ahead: 'You take the lead',
   behind: 'Your opponent takes the lead',

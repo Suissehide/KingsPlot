@@ -83,6 +83,8 @@ export function RunScreen() {
           damageNumbers={options.damageNumbers && !options.reducedMotion}
           reducedMotion={options.reducedMotion}
           paused={paused || passing}
+          muted={options.muted}
+          onMute={(muted) => setOptions({ muted })}
           onFinished={onFinished}
           aside={<RoundButton icon="gear" label={t.run.pause} onClick={pause} />}
         />

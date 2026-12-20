@@ -76,6 +76,18 @@ export function BoardView({
       return n > 0 && footprints[hash(impact.key) % n]?.placement.uid === uid
     })
 
+  /** Coup frais reçu par un bâtiment : il encaisse (recul, teinte rouge). */
+  const struckBy = (uid: string) => {
+    if (!impacts?.length) return undefined
+    let crit: boolean | undefined
+    for (const impact of popupsOver(uid)) {
+      if ((impact.kind === 'damage' || impact.kind === 'burn') && impact.age < 2.5) {
+        crit = crit || impact.crit
+      }
+    }
+    return crit === undefined ? undefined : { crit }
+  }
+
   const previewCells = useMemo(() => {
     if (!selected || !hover) return undefined
     const valid = place(placements, {
@@ -147,7 +159,11 @@ export function BoardView({
         {footprints.map(({ placement, building, cells: covered }) => {
           const flash = flashes?.get(placement.uid)
           const missing = shortages?.get(placement.uid)
-          const state = missing ? styles.short : flash ? styles[`flash_${flash}`] : undefined
+          const struck = struckBy(placement.uid)
+          const state = cx(
+            missing ? styles.short : flash ? styles[`flash_${flash}`] : undefined,
+            struck && (struck.crit ? styles.struckCrit : styles.struck),
+          )
           return (
             <BuildingBlock
               key={placement.uid}
@@ -232,11 +248,57 @@ function Popup({ impact, missLabel }: { impact: Impact; missLabel: string }) {
       style={{ '--life': life } as CSSProperties}
     >
       {hurt && <span className={styles.puff} />}
+      {hurt && <Sparks impact={impact} life={life} />}
       <span className={styles.popupText}>
         {impact.kind === 'miss'
           ? missLabel
           : `${hurt ? '−' : '+'}${impact.amount}${impact.crit ? '!' : ''}`}
       </span>
+    </span>
+  )
+}
+
+/**
+ * Éclats qui jaillissent du point d'impact : copeaux et étincelles (dorés sur un critique, bleus
+ * pour la magie, braises pour la brûlure). Angles tirés du hash de l'impact, pas d'aléatoire.
+ */
+function Sparks({ impact, life }: { impact: Impact; life: number }) {
+  if (life > 0.4) return null
+  const count = impact.crit ? 10 : 6
+  const reach = impact.crit ? 62 : 40
+  const t = life / 0.4
+  const ease = 1 - (1 - t) * (1 - t)
+  const seed = hash(impact.key)
+  return (
+    <span
+      className={cx(
+        styles.sparks,
+        impact.crit && styles.sparksCrit,
+        impact.magic && styles.sparksMagic,
+        impact.kind === 'burn' && styles.sparksBurn,
+      )}
+    >
+      {Array.from({ length: count }, (_, i) => {
+        const angle = ((seed >>> (i % 16)) % 360) * 0.0174533 + (i * 2 * Math.PI) / count
+        const dist = reach * (0.6 + ((seed >>> (i + 3)) % 40) / 100) * ease
+        // Les éclats retombent un peu (gravité), les braises montent
+        const fall = impact.kind === 'burn' ? -18 * t : 14 * t * t
+        const x = Math.cos(angle) * dist
+        const y = Math.sin(angle) * dist * 0.75 + fall
+        return (
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: éclats fixes d'un même impact
+            key={i}
+            className={styles.spark}
+            style={
+              {
+                transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${angle.toFixed(2)}rad)`,
+                opacity: 1 - t,
+              } as CSSProperties
+            }
+          />
+        )
+      })}
     </span>
   )
 }
