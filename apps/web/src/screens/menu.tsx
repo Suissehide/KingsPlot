@@ -6,7 +6,6 @@ import { useT } from '@/i18n'
 import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton, RibbonButton } from '@/ui/components'
-import { SpriteSymbol } from '@/ui/icon'
 import { RenownCounter } from '@/ui/kit'
 import { useStandardRouter } from '@/ui/standard-pass'
 import { World } from '@/ui/world'
@@ -31,8 +30,11 @@ export function MenuScreen() {
       <div className={styles.layout}>
         <section className={styles.left}>
           <div className={styles.logo}>
-            <SpriteSymbol id="crest" width={64} />
-            <h1>KingsPlot</h1>
+            {/* biome-ignore lint/performance/noImgElement: SVG statique, pas d'optimisation utile */}
+            <img src="/logo/emblem.svg" alt="" width={88} height={88} />
+            <h1>
+              Kings<span>Plot</span>
+            </h1>
           </div>
           <p className={styles.tagline}>{m.tagline}</p>
           <nav className={styles.nav} aria-label={m.mainMenu}>

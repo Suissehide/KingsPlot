@@ -38,7 +38,8 @@
   gap: 14px;
 }
 
-.logo svg {
+.logo img {
+  flex: none;
   filter: drop-shadow(0 4px 4px rgb(30 18 8 / 0.4));
 }
 
@@ -46,13 +47,24 @@
   margin: 0;
   font-family: var(--kp-font-display);
   font-weight: var(--kp-font-display-weight);
-  font-size: clamp(44px, 6vw, 72px);
+  font-size: clamp(36px, 6vw, 72px);
   letter-spacing: 0.03em;
   line-height: 1;
   color: var(--kp-color-ui-text-on-map);
   text-shadow:
     var(--kp-shadow-on-map-text),
     0 4px 0 rgb(62 44 28 / 0.6);
+}
+
+@media (max-width: 480px) {
+  .logo img {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.logo h1 span {
+  color: var(--kp-color-ui-brass-light);
 }
 
 .tagline {
