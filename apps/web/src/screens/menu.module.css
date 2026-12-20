@@ -38,21 +38,31 @@
   gap: 14px;
 }
 
-.logo svg {
-  filter: drop-shadow(0 4px 4px rgb(30 18 8 / 0.4));
+.logo img {
+  flex: none;
 }
 
 .logo h1 {
   margin: 0;
-  font-family: var(--kp-font-display);
-  font-weight: var(--kp-font-display-weight);
-  font-size: clamp(44px, 6vw, 72px);
-  letter-spacing: 0.03em;
+  font-family: var(--font-logo), var(--kp-font-display);
+  font-weight: 700;
+  font-size: clamp(44px, 7vw, 84px);
+  letter-spacing: 0.01em;
   line-height: 1;
   color: var(--kp-color-ui-text-on-map);
-  text-shadow:
-    var(--kp-shadow-on-map-text),
-    0 4px 0 rgb(62 44 28 / 0.6);
+  -webkit-text-stroke: 3px var(--kp-color-ui-ink-soft);
+  paint-order: stroke fill;
+}
+
+@media (max-width: 480px) {
+  .logo img {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.logo h1 span {
+  color: var(--kp-color-ui-brass-light);
 }
 
 .tagline {

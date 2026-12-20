@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Cinzel, Spectral } from 'next/font/google'
+import { Cinzel, Grenze_Gotisch, Spectral } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { LocaleSync } from '@/i18n/locale-sync'
 import { SoundSync } from '@/lib/sound-sync'
@@ -16,6 +16,8 @@ const body = Spectral({
   subsets: ['latin'],
   variable: '--font-body',
 })
+// Logotype du titre « KingsPlot » (menu) : gothique lisible, réservé au logo
+const logo = Grenze_Gotisch({ weight: '700', subsets: ['latin'], variable: '--font-logo' })
 
 export const metadata: Metadata = {
   title: 'KingsPlot',
@@ -30,7 +32,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" className={`${display.variable} ${body.variable}`}>
+    <html lang="fr" className={`${display.variable} ${body.variable} ${logo.variable}`}>
       <body>
         <LocaleSync />
         <SoundSync />
