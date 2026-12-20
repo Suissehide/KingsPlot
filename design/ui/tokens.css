@@ -114,7 +114,7 @@
   --kp-radius-cell: 6px;
   --kp-shadow-panel: 0 6px 14px rgba(20,12,4,.3);
   --kp-shadow-plate: 0 3px 0 rgba(43,33,24,.35);
-  --kp-shadow-on-map-text: -1px -1px 0 #3e2c1c, 1px -1px 0 #3e2c1c, -1px 1px 0 #3e2c1c, 1px 1px 0 #3e2c1c, 0 2px 5px rgba(30,18,8,.5);
+  --kp-shadow-on-map-text: -1px -1px 0 #3e2c1c, 0 -1px 0 #3e2c1c, 1px -1px 0 #3e2c1c, -1px 0 0 #3e2c1c, 1px 0 0 #3e2c1c, -1px 1px 0 #3e2c1c, 0 1px 0 #3e2c1c, 1px 1px 0 #3e2c1c;
   --kp-space-xs: 4px;
   --kp-space-sm: 8px;
   --kp-space-md: 14px;
