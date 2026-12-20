@@ -44,6 +44,8 @@ import { load, save } from './storage'
 
 export interface Options {
   volume: { master: number; music: number; effects: number }
+  /** Son coupé (bouton du combat), sans perdre les réglages de volume. */
+  muted: boolean
   combatSpeed: 1 | 2 | 4
   damageNumbers: boolean
   placementHints: boolean
@@ -55,6 +57,7 @@ export interface Options {
 
 export const DEFAULT_OPTIONS: Options = {
   volume: { master: 0.8, music: 0.6, effects: 0.9 },
+  muted: false,
   combatSpeed: 1,
   damageNumbers: true,
   placementHints: true,

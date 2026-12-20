@@ -178,10 +178,12 @@ export const options = {
   language: 'Langue',
   languageLabel: "Langue de l'interface",
   sound: 'Son',
+  mute: 'Couper le son',
   master: 'Général',
   music: 'Musique',
   effects: 'Effets',
-  noSound: "Le jeu n'a pas encore de sons : ces réglages sont gardés pour plus tard.",
+  noSound:
+    'Les bruitages du combat sont synthétisés en attendant les sons définitifs ; la musique viendra plus tard.',
   game: 'Jeu',
   combatSpeed: 'Vitesse de combat',
   damageNumbers: 'Chiffres de dégâts',

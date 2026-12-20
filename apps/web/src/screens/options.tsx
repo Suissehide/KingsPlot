@@ -68,6 +68,11 @@ export function OptionsScreen() {
             </Panel>
 
             <Panel title={o.sound}>
+              <Toggle
+                label={o.mute}
+                checked={options.muted}
+                onChange={(muted) => setOptions({ muted })}
+              />
               <Slider label={o.master} value={options.volume.master} onChange={volume('master')} />
               <Slider label={o.music} value={options.volume.music} onChange={volume('music')} />
               <Slider

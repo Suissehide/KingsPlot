@@ -166,10 +166,12 @@ export const options: typeof fr.options = {
   language: 'Language',
   languageLabel: 'Interface language',
   sound: 'Sound',
+  mute: 'Mute',
   master: 'Master',
   music: 'Music',
   effects: 'Effects',
-  noSound: 'The game has no sound yet: these settings are kept for later.',
+  noSound:
+    'Combat sound effects are synthesized until the final sounds arrive; music will come later.',
   game: 'Game',
   combatSpeed: 'Combat speed',
   damageNumbers: 'Damage numbers',

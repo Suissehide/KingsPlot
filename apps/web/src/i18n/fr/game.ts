@@ -51,6 +51,8 @@ export const combat = {
   play: 'Lecture',
   speed: (s: number) => `Vitesse ×${s}`,
   skip: 'Passer',
+  mute: 'Couper le son',
+  unmute: 'Rétablir le son',
   miss: 'Raté',
   ahead: "Tu prends l'avantage",
   behind: "L'adversaire prend l'avantage",
