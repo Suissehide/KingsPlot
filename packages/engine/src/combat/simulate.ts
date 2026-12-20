@@ -14,6 +14,7 @@ import {
   computeKingdom,
   type DefLookup,
   type KingdomDefense,
+  type KingdomPlot,
   type KingdomSetup,
   type RuntimeAction,
 } from '../stats/stats.js'
@@ -27,6 +28,8 @@ export interface KingdomInput {
   placements: readonly Placement[]
   /** Effets du royaume entier (reliques). */
   effects?: readonly GlobalEffect[]
+  /** Parcelles posées : leurs effets visent les bâtiments entièrement posés dessus. */
+  plots?: readonly KingdomPlot[]
 }
 
 export interface CombatInput {
@@ -107,8 +110,22 @@ export function simulateCombat(input: CombatInput): CombatResult {
   const events: CombatEvent[] = []
 
   const setup: Record<Side, KingdomSetup> = {
-    A: computeKingdom(input.a.placements, input.defs, library, rules, input.a.effects),
-    B: computeKingdom(input.b.placements, input.defs, library, rules, input.b.effects),
+    A: computeKingdom(
+      input.a.placements,
+      input.defs,
+      library,
+      rules,
+      input.a.effects,
+      input.a.plots,
+    ),
+    B: computeKingdom(
+      input.b.placements,
+      input.defs,
+      library,
+      rules,
+      input.b.effects,
+      input.b.plots,
+    ),
   }
   const k: Record<Side, KingdomState> = {
     A: initKingdom('A', setup.A, rules),

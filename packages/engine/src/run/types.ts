@@ -39,6 +39,8 @@ export interface OpponentBoard {
   won: boolean
   /** [ID du bâtiment, x, y, rotation, niveau] */
   placements: readonly (readonly [string, number, number, number, number])[]
+  /** [ID de la parcelle, x, y, rotation] : leurs effets s'appliquent en combat. */
+  plots?: readonly (readonly [string, number, number, number])[]
 }
 
 export interface RunCatalog {

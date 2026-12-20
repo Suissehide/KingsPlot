@@ -78,3 +78,16 @@ Choix provisoires :
 - **`rerolls:free:N`** reste acquis jusqu'à usage et ne fait pas monter le prix des relances suivantes. **`discount:`** vaut pour les bâtiments de la faction proposés pendant la manche.
 - **`elite`** rend élite le combat de la manche en cours (relique en cas de victoire). **`relic`** propose 3 reliques, puis la boutique de la même manche reprend.
 - **`next:drain:`** vide la ressource au début du combat, après les gains de début de combat des bâtiments.
+
+## Parcelles
+
+`effects/plots.ts` déclare l'effet de chaque parcelle de l'onglet Terrains (`PLOTS`). `computeKingdom` reçoit les parcelles posées (`KingdomPlot` : ID et cases absolues) ; un bâtiment ne profite d'une parcelle que s'il est entièrement posé dessus. La run les passe au combat (`playerKingdom`, `kingdomPlots`) et la réserve d'adversaires prêts les enregistre (`OpponentBoard.plots`).
+
+Choix provisoires :
+- **« Effet +X % »** (Cursed Bog, Riverside) multiplie les stats du tableur du bâtiment (dégâts, soin, Armure, PV, production fixe), comme un niveau de fusion, pas les effets du texte.
+- **Training Field** : « +1 Nourriture consommée par frappe » = +1 Nourriture au coût de chaque déclenchement des Militaires.
+- **Stone Quarry** : +0,2 Pierre/s quoi qu'il y ait dessus ; +3 Armure au début du combat par bâtiment Défense posé dessus.
+- **Holy Ground** : soins des Sacrés ×1,25, arrondis. **Corrupted Earth** : +1 charge à chaque Peste qu'un bâtiment Ténèbres pose sur l'ennemi.
+- **Dirt Road** : les bâtiments entièrement posés sur la même route sont adjacents entre eux (pour toutes les règles « adjacent »).
+- **Royal Domain** : un bâtiment de la Couronne posé dessus se revend au prix plein × niveau. **Deep Vein** ne se pose (ni ne se déplace) que si elle touche la rangée du bas.
+- **Enchanted Glade** : sans effet tant que les Bosquets ne grandissent pas.

@@ -1,3 +1,4 @@
+import { PLOTS, type PlotEffect, type PlotFilter } from '../effects/plots.js'
 import {
   type Action,
   type Condition,
@@ -11,7 +12,7 @@ import {
   type StatMod,
   type Status,
 } from '../effects/types.js'
-import { Board, type PlacedFootprint, type Placement } from '../grid/grid.js'
+import { Board, type Cell, footprint, type PlacedFootprint, type Placement } from '../grid/grid.js'
 import type { CombatRules } from '../rules.js'
 import {
   type BuildingDef,
@@ -85,6 +86,13 @@ export interface KingdomDefense {
   statusResist: Record<Status, number>
   /** Part du cooldown chargée au début du combat. */
   startCharge: number
+}
+
+/** Une parcelle posée, avec ses cases absolues sur le plateau. */
+export interface KingdomPlot {
+  uid: string
+  plotId: string
+  cells: readonly Cell[]
 }
 
 /** Tout ce qu'il faut pour initialiser un royaume en combat. */
@@ -303,12 +311,17 @@ export function computeKingdom(
   library: EffectLibrary,
   rules: CombatRules,
   globalEffects: readonly GlobalEffect[] = [],
+  plots: readonly KingdomPlot[] = [],
 ): KingdomSetup {
-  const board = Board.create(placements, (id) => defOf(id).shape)
-  /** Multiplicateur de stats d'un bâtiment : niveau de fusion et niveau permanent. */
+  const site = plotSite(placements, plots, defOf)
+  const board = Board.create(placements, (id) => defOf(id).shape, site.links)
+  /** Effets de parcelle qui visent ce bâtiment (il doit être entièrement posé dessus). */
+  const plotEffects = (uid: string): PlotEffect[] => site.effects.get(uid) ?? []
+  /** Multiplicateur de stats d'un bâtiment : niveau de fusion, niveau permanent, parcelle. */
   const power = (p: Placement) =>
     (1 + rules.levelBonus * ((p.level ?? 1) - 1)) *
-    (1 + rules.permanentLevelBonus * ((p.permanentLevel ?? 1) - 1))
+    (1 + rules.permanentLevelBonus * ((p.permanentLevel ?? 1) - 1)) *
+    plotEffects(p.uid).reduce((k, e) => (e.kind === 'power' ? k * (1 + e.value) : k), 1)
   const ordered = [...board.items].sort(byPosition)
 
   // 0. Bâtiments inactifs (condition non remplie) et échos.
@@ -437,17 +450,93 @@ export function computeKingdom(
     }
   }
 
-  // 1 bis. Effets globaux (reliques) : une source virtuelle sans position.
-  if (globalEffects.length > 0) {
-    const virtual: PlacedFootprint = {
-      uid: '__kingdom__',
-      buildingId: '__kingdom__',
-      origin: { x: 0, y: 0 },
-      rotation: 0,
-      cells: [],
-    }
-    for (const e of globalEffects) applyEffect(e, virtual, emptyExtra(), globalProduction)
+  // 1 bis. Effets globaux (reliques, parcelles) : une source virtuelle sans position.
+  const virtual: PlacedFootprint = {
+    uid: '__kingdom__',
+    buildingId: '__kingdom__',
+    origin: { x: 0, y: 0 },
+    rotation: 0,
+    cells: [],
   }
+  for (const e of globalEffects) applyEffect(e, virtual, emptyExtra(), globalProduction)
+
+  // 1 ter. Parcelles : bonus des bâtiments posés dessus et effets du royaume.
+  const healPct = new Map<string, number>()
+  const extraCosts = new Map<string, ResourceAmount[]>()
+  const statusBonus = new Map<string, { status: Status; amount: number }[]>()
+  /** Effets « par bâtiment », regroupés : un seul effet par parcelle, mis à l'échelle. */
+  const perBuilding = new Map<PlotEffect, number>()
+  for (const p of ordered) {
+    if (inactive.has(p.uid)) continue
+    for (const e of plotEffects(p.uid)) {
+      switch (e.kind) {
+        case 'mod':
+          addMod(need(mods, p.uid), e.mod, 1)
+          break
+        case 'productionPct': {
+          const own = need(ownProduction, p.uid)
+          own[e.resource] *= 1 + e.value
+          break
+        }
+        case 'healPct':
+          healPct.set(p.uid, (healPct.get(p.uid) ?? 0) + e.value)
+          break
+        case 'extraCost':
+          extraCosts.set(p.uid, [
+            ...(extraCosts.get(p.uid) ?? []),
+            { resource: e.resource, amount: e.amount },
+          ])
+          break
+        case 'statusBonus':
+          statusBonus.set(p.uid, [
+            ...(statusBonus.get(p.uid) ?? []),
+            { status: e.status, amount: e.amount },
+          ])
+          break
+        case 'perBuilding':
+          perBuilding.set(e, (perBuilding.get(e) ?? 0) + 1)
+          break
+        case 'power':
+        case 'perEmptyCell':
+        case 'flat':
+        case 'linkAdjacent':
+          break
+      }
+    }
+  }
+  for (const [e, count] of perBuilding) {
+    if (e.kind !== 'perBuilding') continue
+    for (const g of times(e.effect, count)) applyEffect(g, virtual, emptyExtra(), globalProduction)
+  }
+  for (const plot of plots) {
+    const empty = site.emptyCells.get(plot.uid) ?? 0
+    for (const e of PLOTS[plot.plotId]?.combat ?? []) {
+      const n = e.kind === 'flat' ? 1 : e.kind === 'perEmptyCell' ? empty : 0
+      if (n === 0 || (e.kind !== 'flat' && e.kind !== 'perEmptyCell')) continue
+      for (const g of times(e.effect, n)) applyEffect(g, virtual, emptyExtra(), globalProduction)
+    }
+  }
+  /** Soins augmentés et charges de statut en plus (Holy Ground, Corrupted Earth). */
+  const boost = (uid: string, action: RuntimeAction): RuntimeAction => {
+    const heal = healPct.get(uid) ?? 0
+    const bonus = statusBonus.get(uid) ?? []
+    if (heal === 0 && bonus.length === 0) return action
+    const go = (a: RuntimeAction): RuntimeAction => {
+      if (a.type === 'heal' && heal !== 0)
+        return { ...a, amount: Math.round(a.amount * (1 + heal)) }
+      if (a.type === 'applyStatus' && a.target === 'enemy') {
+        const extra = bonus
+          .filter((b) => b.status === a.status)
+          .reduce((sum, b) => sum + b.amount, 0)
+        return extra === 0 ? a : { ...a, amount: a.amount + extra }
+      }
+      if (a.type === 'chance')
+        return { ...a, success: a.success.map(go), failure: a.failure.map(go) }
+      return a
+    }
+    return go(action)
+  }
+  for (const entry of combatStart) entry.action = boost(entry.uid, entry.action)
 
   // 2. Production (bonus en pourcentage du bâtiment, jamais négative par bâtiment).
   const production: Record<Resource, number> = { ...globalProduction }
@@ -469,7 +558,14 @@ export function computeKingdom(
     const m = need(mods, p.uid)
     const x = need(extra, p.uid)
     const factor = Math.max(rules.minCooldownFactor, 1 + m.cooldownPct)
-    let costs = def.costs
+    // Coûts du tableur, plus ceux des parcelles (Training Field), dans l'ordre du tableur.
+    const withPlot: ResourceAmount[] = def.costs.map((c) => ({ ...c }))
+    for (const extra of extraCosts.get(p.uid) ?? []) {
+      const same = withPlot.find((c) => c.resource === extra.resource)
+      if (same) same.amount += extra.amount
+      else withPlot.push({ ...extra })
+    }
+    let costs = withPlot
       .map((c) => ({
         resource: c.resource,
         amount: Math.max(m.costFloor[c.resource], c.amount - m.costReduction[c.resource], 0),
@@ -509,16 +605,17 @@ export function computeKingdom(
     if (def.heal) generic.push({ type: 'heal', amount: Math.round(def.heal * k) })
     if (def.armor) generic.push({ type: 'gainArmor', amount: Math.round(def.armor * k) })
 
+    const b = (a: RuntimeAction) => boost(p.uid, a)
     actives.push({
       uid: p.uid,
       buildingId: p.buildingId,
       cooldownMs: Math.round(def.cooldown * 1000 * factor),
       costs,
       attack,
-      onTrigger: hasDamage ? [...x.onTrigger] : [...generic, ...x.onTrigger],
-      onHit: hasDamage ? [...generic, ...x.onHit] : [...x.onHit],
-      onCrit: [...x.onCrit],
-      onMiss: [...x.onMiss],
+      onTrigger: (hasDamage ? [...x.onTrigger] : [...generic, ...x.onTrigger]).map(b),
+      onHit: (hasDamage ? [...generic, ...x.onHit] : [...x.onHit]).map(b),
+      onCrit: x.onCrit.map(b),
+      onMiss: x.onMiss.map(b),
     })
   }
 
@@ -533,6 +630,83 @@ export function computeKingdom(
     onEnemyCrit,
     actives,
   }
+}
+
+/** L'effet global appliqué `n` fois, regroupé en un seul quand c'est un montant. */
+function times(e: GlobalEffect, n: number): GlobalEffect[] {
+  if (n <= 0) return []
+  switch (e.kind) {
+    case 'maxHp':
+    case 'maxStock':
+      return [{ ...e, value: e.value * n }]
+    case 'production':
+      return [{ ...e, perSecond: e.perSecond * n }]
+    case 'combatStart':
+      if ('amount' in e.action)
+        return [{ ...e, action: { ...e.action, amount: e.action.amount * n } }]
+      return Array.from({ length: n }, () => e)
+    default:
+      return Array.from({ length: n }, () => e)
+  }
+}
+
+function matches(filter: PlotFilter | undefined, def: BuildingDef): boolean {
+  if (!filter) return true
+  if (filter.buildingIds && !filter.buildingIds.includes(def.id)) return false
+  if (filter.anyTag && !filter.anyTag.some((t) => def.tags.includes(t))) return false
+  return true
+}
+
+/** Où est posé chaque bâtiment : effets de parcelle reçus, liens Dirt Road, cases vides. */
+export interface PlotSite {
+  /** Parcelle sur laquelle le bâtiment est entièrement posé. */
+  plotOf: Map<string, KingdomPlot>
+  /** Effets de parcelle qui visent chaque bâtiment. */
+  effects: Map<string, PlotEffect[]>
+  links: [string, string][]
+  /** Cases vides par parcelle. */
+  emptyCells: Map<string, number>
+}
+
+export function plotSite(
+  placements: readonly Placement[],
+  plots: readonly KingdomPlot[],
+  defOf: DefLookup,
+): PlotSite {
+  const k = (c: Cell) => `${c.x},${c.y}`
+  const plotOf = new Map<string, KingdomPlot>()
+  const effects = new Map<string, PlotEffect[]>()
+  const links: [string, string][] = []
+  const emptyCells = new Map<string, number>()
+  if (plots.length === 0) return { plotOf, effects, links, emptyCells }
+  const cellSets = plots.map((plot) => new Set(plot.cells.map(k)))
+  const taken = new Set<string>()
+  for (const p of placements) {
+    const def = defOf(p.buildingId)
+    const cells = footprint(def.shape, p.origin, p.rotation)
+    for (const c of cells) taken.add(k(c))
+    const i = cellSets.findIndex((set) => cells.every((c) => set.has(k(c))))
+    const plot = plots[i]
+    if (!plot) continue
+    plotOf.set(p.uid, plot)
+    const list = (PLOTS[plot.plotId]?.combat ?? []).filter(
+      (e) =>
+        e.kind !== 'flat' &&
+        e.kind !== 'perEmptyCell' &&
+        e.kind !== 'linkAdjacent' &&
+        matches(e.filter, def),
+    )
+    if (list.length > 0) effects.set(p.uid, list)
+  }
+  for (const plot of plots) {
+    emptyCells.set(plot.uid, plot.cells.filter((c) => !taken.has(k(c))).length)
+    if (!(PLOTS[plot.plotId]?.combat ?? []).some((e) => e.kind === 'linkAdjacent')) continue
+    const members = placements.filter((p) => plotOf.get(p.uid) === plot).map((p) => p.uid)
+    for (let i = 0; i < members.length; i++) {
+      for (let j = i + 1; j < members.length; j++) links.push([members[i] ?? '', members[j] ?? ''])
+    }
+  }
+  return { plotOf, effects, links, emptyCells }
 }
 
 /** Arrondi à 1e-6 pour neutraliser le bruit des sommes de flottants (0,1 + 0,2…). */

@@ -157,3 +157,78 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* ── Aperçu chiffré : la pièce en main, lâchée sur la case visée ─────────── */
+
+.projecting {
+  box-shadow:
+    inset 0 0 0 3px var(--kp-color-ui-parchment),
+    inset 0 0 0 4px var(--kp-color-ui-brass),
+    0 0 0 2px rgb(212 160 60 / 0.55),
+    var(--kp-shadow-panel);
+}
+
+.projection {
+  margin: 6px 0 0;
+  font-size: 11px;
+  font-style: italic;
+  text-align: center;
+  color: var(--kp-color-ui-ink-muted);
+}
+
+.delta {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-family: var(--kp-font-body);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.4;
+  vertical-align: middle;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.delta.up {
+  background: rgb(46 110 52 / 0.14);
+  color: #2e6e34;
+}
+
+.delta.down {
+  background: rgb(168 50 31 / 0.12);
+  color: #a8321f;
+}
+
+/* Ligne sous le domaine pendant le glisser : un cartouche de parchemin. */
+.line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border: 1px solid var(--kp-color-ui-ink-soft);
+  border-radius: var(--kp-radius-chip);
+  background: var(--kp-color-ui-parchment);
+  color: var(--kp-color-ui-ink-muted);
+  text-shadow: none;
+  font-variant-numeric: lining-nums tabular-nums;
+  box-shadow: var(--kp-shadow-plate);
+}
+
+.line > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.line .up {
+  color: #2e6e34;
+}
+
+.line .down {
+  color: #a8321f;
+}

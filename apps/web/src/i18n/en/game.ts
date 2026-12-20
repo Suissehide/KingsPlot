@@ -35,6 +35,10 @@ export const cityStats: typeof fr.cityStats = {
   netHint: 'Production minus consumption, per second',
   resourceHint: (name, produced, consumed) =>
     `${name}: +${produced}/s produced, −${consumed}/s consumed`,
+  projection: 'If you place it here',
+  projectionHint: 'What the piece in hand would change in your town, at this spot',
+  projectionNone: 'no change',
+  dpsShort: 'damage/s',
 }
 
 export const combat: typeof fr.combat = {
@@ -92,6 +96,7 @@ export const errors: typeof fr.errors = {
   unknown: 'Not possible.',
   plotNotEmpty: "An occupied plot can't be rotated or sold.",
   plotLocked: "The Village Square can't be sold.",
+  plotNeedsBottomRow: 'This plot must touch the bottom row.',
   wrongPhase: 'Not now.',
   notEnoughLives: 'Not with your last life: the run would end.',
   nothingToLose: 'No building to give up (starting buildings do not count).',
@@ -136,5 +141,6 @@ export const preview: typeof fr.preview = {
   perSecond: 'per second',
   plot: 'Plot',
   cells: (n) => `${n} cell${n > 1 ? 's' : ''}`,
-  plotNote: 'For now, a plot gives room to build; its effect is not yet applied in combat.',
+  plotNote: 'The bonus applies to buildings placed entirely on the plot.',
+  plotPending: 'This effect is not supported yet: the plot only gives room to build.',
 }

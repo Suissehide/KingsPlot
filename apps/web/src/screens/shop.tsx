@@ -2,6 +2,7 @@
 
 import {
   buildingCells,
+  buy as buyOffer,
   type Cell,
   canPlace,
   canPlacePlot,
@@ -9,6 +10,8 @@ import {
   EFFECTS,
   footprint,
   isEliteRound,
+  move as moveBuilding,
+  movePlot as movePlotTo,
   nextRerollCost,
   opponentFor,
   type Rotation,
@@ -33,7 +36,7 @@ import {
   Wagon,
 } from '@/game/caravan'
 import { buildingById, plotColor, plotDef, relicDef } from '@/game/catalog'
-import { CityStats } from '@/game/city-stats'
+import { CityStats, ProjectionLine } from '@/game/city-stats'
 import { MiniKingdom } from '@/game/mini-kingdom'
 import { type BoardPreview, type BoardReach, boardIndex, cellKey, RunBoard } from '@/game/run-board'
 import { useContent, useT } from '@/i18n'
@@ -256,21 +259,24 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
     setPendingSell(null)
   }
 
+  /** Destination d'un bâtiment lâché sur une case : fusion avec un doublon, sinon le domaine. */
+  const destinationAt = (h: Held, pieceId: string, cell: Cell): Destination => {
+    const target = index.buildingAt(cell)
+    const other = target ? owned(target) : undefined
+    const self = h.kind === 'building' ? owned(h.uid) : undefined
+    // Même bâtiment : on tente la fusion, le moteur refuse un niveau différent avec un message clair.
+    if (other && other.uid !== self?.uid && other.buildingId === pieceId) {
+      return { to: 'merge', targetUid: other.uid }
+    }
+    return { to: 'board', origin: cell, rotation }
+  }
+
   /** Lâche la pièce tenue sur une cible. Rend vrai si la main est vidée. */
   const drop = (h: Held, t: Target): boolean => {
     const piece = heldPiece(h)
     if (!piece) return true
     const { buy, move, movePlot } = store()
-    const mergeOrBoard = (cell: Cell): Destination => {
-      const target = index.buildingAt(cell)
-      const other = target ? owned(target) : undefined
-      const self = h.kind === 'building' ? owned(h.uid) : undefined
-      // Même bâtiment : on tente la fusion, le moteur refuse un niveau différent avec un message clair.
-      if (other && other.uid !== self?.uid && other.buildingId === piece.id) {
-        return { to: 'merge', targetUid: other.uid }
-      }
-      return { to: 'board', origin: cell, rotation }
-    }
+    const mergeOrBoard = (cell: Cell) => destinationAt(h, piece.id, cell)
 
     switch (t.type) {
       case 'offer':
@@ -377,7 +383,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
           kind: 'building',
           id: b.buildingId,
           level: b.level,
-          price: { value: sellValue(ctx, b), kind: 'sell' },
+          price: { value: sellValue(ctx, b, run.plots), kind: 'sell' },
           anchor,
         }
       }
@@ -499,6 +505,19 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   }
   const preview = computePreview()
 
+  /** La run telle qu'elle serait si l'on lâchait la pièce sur la case survolée (aperçu chiffré). */
+  const computeProjected = (): RunState | undefined => {
+    if (!held || !piece || !hover || !preview?.valid) return undefined
+    const out =
+      held.kind === 'plot'
+        ? movePlotTo(run, ctx, held.uid, hover, rotation)
+        : held.kind === 'offer'
+          ? buyOffer(run, ctx, held.index, destinationAt(held, piece.id, hover))
+          : moveBuilding(run, ctx, held.uid, destinationAt(held, piece.id, hover))
+    return out.ok ? out.state : undefined
+  }
+  const projected = computeProjected()
+
   /** Portée : le bâtiment en main là où il serait posé, sinon le bâtiment posé survolé. */
   const computeReach = (): BoardReach | undefined => {
     let id: string | undefined
@@ -562,7 +581,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
     held?.kind === 'building'
       ? (() => {
           const b = owned(held.uid)
-          return b ? sellValue(ctx, b) : 0
+          return b ? sellValue(ctx, b, run.plots) : 0
         })()
       : held?.kind === 'plot'
         ? Math.floor(
@@ -735,6 +754,12 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               <>
                 <strong>{ghostLabel}</strong> {s_.inHand} · <kbd>R</kbd> {s_.rotate(rotation * 90)}{' '}
                 · <kbd>{s_.escKey}</kbd> {s_.drop}
+                {projected && (
+                  <>
+                    <br />
+                    <ProjectionLine run={run} ctx={ctx} projected={projected} />
+                  </>
+                )}
               </>
             ) : (
               s_.hint
@@ -764,7 +789,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               />
             </Panel>
           )}
-          <CityStats run={run} ctx={ctx} />
+          <CityStats run={run} ctx={ctx} projected={projected} />
         </aside>
       </div>
 

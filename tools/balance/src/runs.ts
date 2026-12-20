@@ -4,6 +4,7 @@
  *
  *   pnpm --filter @kingsplot/balance runs -- --exp starts [--opp generated] [--runs 60]
  *   pnpm --filter @kingsplot/balance runs -- --exp opponents [--runs 60]
+ *   pnpm --filter @kingsplot/balance runs -- --exp plotEffects --opp pool [--runs 60]
  *
  * Le joueur automatique achète ce qu'il peut payer en préférant la rareté, les doublons à
  * fusionner, la faction et les producteurs des ressources qui lui manquent ; il place chaque
@@ -34,6 +35,7 @@ import {
   opponentBudget,
   opponentFor,
   PLAYABLE_FACTIONS,
+  PLOTS,
   type Placement,
   type PlayableFaction,
   pickByRarity,
@@ -627,6 +629,13 @@ function main(): void {
         ].join('\t'),
       )
     }
+  } else if (exp === 'plotEffects') {
+    // Effets des parcelles (onglet Terrains) : la même run avec et sans eux, des deux côtés.
+    console.log(row('avec les effets de parcelle', evaluate({ name: 'avec', opponents: opp })))
+    const saved = { ...PLOTS }
+    for (const id of Object.keys(PLOTS)) delete (PLOTS as Record<string, unknown>)[id]
+    console.log(row('sans effet de parcelle', evaluate({ name: 'sans', opponents: opp })))
+    Object.assign(PLOTS, saved)
   } else if (exp === 'opponents') {
     for (const mode of Object.keys(OPPONENT_LABELS) as OpponentMode[]) {
       console.log(row(OPPONENT_LABELS[mode], evaluate({ name: mode, opponents: mode })))

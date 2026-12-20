@@ -62,6 +62,9 @@ function collect(seedBase: number): OpponentBoard[] {
             placements: s.buildings.map(
               (b) => [b.buildingId, b.origin.x, b.origin.y, b.rotation, b.level] as const,
             ),
+            plots: s.plots
+              .filter((p) => p.plotId !== 'P00')
+              .map((p) => [p.plotId, p.origin.x, p.origin.y, p.rotation] as const),
           })
         }
         s = result.state
