@@ -22,7 +22,7 @@ Canevas de travail : <https://claude.ai/artifact/8sYLueKLs2UtXqicGdhrog>
 | `design/ui/asset-slots.json` | Liste des emplacements d'assets : symbole provisoire et chemin de l'asset définitif. |
 | `design/ui/reference/*.html` | Maquettes autonomes (styles en ligne), ouvrables dans un navigateur pour inspecter tailles et couleurs. |
 | `design/ui/reference/png/*.png` | Aperçus des maquettes. |
-| `design/ui/logo/emblem.svg` | Emblème du logo (2026-12-20) : une couronne d'or posée sur une parcelle isométrique de 3×3 cases. Copié dans `apps/web/public/logo/emblem.svg` (menu) et `apps/web/src/app/icon.svg` (favicon) ; `apple-icon.png` le pose sur un fond prairie. Le mot-symbole reste en texte : « Kings » en `ui.textOnMap`, « Plot » en `ui.brassLight`, Cinzel. `proposition-{A,B,C}.svg` gardent les pistes étudiées (B retenue). |
+| `design/ui/logo/emblem.svg` | Emblème du logo (2026-12-20) : une couronne d'or en perspective isométrique, comme la parcelle de 3×3 cases sur laquelle elle est posée. Copié dans `apps/web/public/logo/emblem.svg` (menu) et `apps/web/src/app/icon.svg` (favicon) ; `apple-icon.png` le pose sur un fond prairie. Le mot-symbole reste en texte : « Kings » en `ui.textOnMap`, « Plot » en `ui.brassLight`, Cinzel. `proposition-{A,B,C}.svg` gardent les pistes étudiées (B retenue). |
 
 Les maquettes sont des références visuelles statiques : ne pas reprendre leur HTML tel quel. Les chiffres affichés sont des exemples ; les vraies valeurs passent par `@kingsplot/data` et le moteur.
 
