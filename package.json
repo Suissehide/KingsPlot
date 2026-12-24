@@ -16,6 +16,7 @@
     "data:build": "pnpm --filter @kingsplot/data data:build",
     "data:check": "pnpm --filter @kingsplot/data data:check",
     "balance": "pnpm --filter @kingsplot/balance balance",
+    "balance:sim": "pnpm --filter @kingsplot/balance sim",
     "storage:up": "docker compose -f deploy/compose.yaml --profile storage up -d",
     "storage:down": "docker compose -f deploy/compose.yaml --profile storage down",
     "docker:up": "docker compose -f deploy/compose.yaml --profile storage --profile frontend up -d --build",

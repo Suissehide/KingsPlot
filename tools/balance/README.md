@@ -1,6 +1,51 @@
 # @kingsplot/balance
 
-Simulateur headless d'équilibrage (ARCHITECTURE §tools/balance).
+Simulateurs headless d'équilibrage (ARCHITECTURE §tools/balance).
+
+## Rapport complet
+
+```
+pnpm balance:sim                 # 2 000 runs par joueur, écrit RAPPORT.md (5 à 10 minutes)
+pnpm balance:sim -- --runs 500   # plus rapide, plus de bruit
+pnpm balance:sim -- --jobs 4     # moins de processus (60 % des cœurs par défaut)
+pnpm balance:sim -- --check      # plante trois anomalies et vérifie qu'elles sont signalées
+```
+
+[RAPPORT.md](RAPPORT.md) signale les bâtiments trop forts, les synergies inutiles et les pics de
+difficulté. À relancer après un changement du tableur (régénérer d'abord la réserve d'adversaires,
+voir plus bas). Mêmes données, mêmes options : même rapport.
+
+**Joueurs** (`src/bot.ts`, `src/runs.ts`)
+
+- *Simple* : le joueur automatique des runs complètes ; c'est aussi lui qui a construit la réserve
+  d'adversaires.
+- *Achats simples, bien placés* : les mêmes achats, puis le domaine est réorganisé au mieux.
+- *Attentif* : essaie chaque achat en combat contre des royaumes de la manche, sans connaître son
+  vrai adversaire. C'est un plafond : un humain n'a pas ces essais.
+
+**Mesures**
+
+- *Gain* : points de victoire perdus quand on retire le bâtiment d'un royaume joué, contre les
+  mêmes adversaires (d'autres royaumes du joueur attentif) avec les mêmes graines.
+- *Écart au prix* : ce gain moins le gain habituel pour autant de Sceaux.
+- *Recherché* : chaque run tire 8 bâtiments favoris, achetés dès que possible ; c'est la force
+  gagnée par les runs qui ont tiré celui-ci. Un producteur indispensable a un gain élevé au
+  retrait sans que le rechercher aide : il faut les deux pour être « trop fort ».
+- *Synergie* : le même combat avec et sans la partie de l'effet qui dépend des voisins, de la
+  position ou des tags. Mesurée dans les royaumes joués, puis dans un montage construit pour elle
+  (3 partenaires, plateau entier), pour ne pas accuser une synergie que le joueur automatique
+  joue mal.
+- *Difficulté* : les runs vont toutes jusqu'à la manche 14, sinon les dernières manches ne
+  montreraient que les survivants ; la vraie fin (5 vies, 10 victoires) est recalculée.
+
+**Limites** : les effets hors combat non codés (croissance des Bosquets, Elven Gardens, Moon
+Spring, Royal Market Hall, Royal Workshop) comptent pour zéro, donc les synergies de Bosquet sont
+mesurées avec un Bosquet d'une seule case ; le montage dédié sous-estime les effets de ressource
+quand le reste du royaume n'en manque pas (d'où la mesure en jeu à côté) ; les choix d'événement sont tirés
+au sort ; le gain dépend des achats du joueur attentif ; avec 113 bâtiments, un signalement isolé
+et tout juste au seuil peut être dû au hasard.
+
+## Valeur marginale
 
 ```
 pnpm balance                                  # manche 6, 40 royaumes, 12 combats
