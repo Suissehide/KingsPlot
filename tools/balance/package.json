@@ -8,7 +8,8 @@
     "balance": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/balance.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "runs": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/runs.ts",
-    "opponents": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/opponents.ts"
+    "opponents": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/opponents.ts",
+    "sim": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/sim.ts"
   },
   "devDependencies": {
     "@kingsplot/data": "workspace:*",
