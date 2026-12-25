@@ -123,6 +123,10 @@ export type Action =
 export interface Scaling {
   when?: Condition
   per?: Selector
+  /** Avec `per` : compte les cases des Bosquets (leur taille) au lieu des bâtiments. */
+  perCell?: boolean
+  /** Multiplie par la taille de la source (Bosquet). */
+  bySize?: boolean
   perDistinctTag?: boolean
   max?: number
 }

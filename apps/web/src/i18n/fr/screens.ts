@@ -106,6 +106,8 @@ export const codex = {
     "Les parcelles s'achètent au chariot, pivotent et se vendent tant qu'elles sont vides.",
     'Trois exemplaires du même bâtiment au même niveau fusionnent (niveau 3 au plus).',
     'Les effets « adjacent » comptent les quatre cases voisines du bâtiment.',
+    'Un Bosquet posé grandit d’une case par manche, sans prendre de place (×4 au plus).',
+    'Quand un combat traîne, tout s’embrase : la Brûlure monte sur les deux royaumes.',
   ],
   relicsTitle: 'Reliques',
   soon: 'Pas encore en jeu',

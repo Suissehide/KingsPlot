@@ -5,8 +5,8 @@
  *
  * Deux passes de runs du joueur automatique, avec les règles du jeu : la première contre le
  * générateur au hasard, la seconde contre les royaumes de la première. On enregistre chaque
- * royaume après la boutique (manche, faction, victoire ou non), puis on en garde au plus `keep`
- * par manche et par faction, en mêlant gagnants et perdants. À relancer après tout changement
+ * royaume après la boutique (manche, faction), on mesure sa force contre ceux de sa manche, puis
+ * on en garde au plus `keep` par manche et par faction, étalés du plus faible au plus fort. À relancer après tout changement
  * d'équilibrage qui touche les bâtiments ou les règles de run.
  *
  * Le kit de départ (G-16 : Village Square 3×3 avec Ferme et Lumber Camp) est réservé au joueur :
@@ -20,10 +20,13 @@ import {
   chooseRelic,
   deriveSeed,
   fight,
+  kingdomHp,
   type OpponentBoard,
   PLAYABLE_FACTIONS,
+  pickOpponent,
   Rng,
   RUN_RULES,
+  simulateCombat,
 } from '@kingsplot/engine'
 import { type Config, catalog, ctx, def, setOpponentPool, shopPhase, startState } from './runs.js'
 
@@ -31,9 +34,10 @@ const argNum = (name: string, value: number) => {
   const i = process.argv.indexOf(`--${name}`)
   return i > 0 ? Number(process.argv[i + 1]) : value
 }
-const RUNS = argNum('runs', 300)
+const RUNS = argNum('runs', 200)
 const KEEP = argNum('keep', 12)
 const MAX_ROUND = 14
+const plotShape = (id: string) => ctx.catalog.plots.find((p) => p.id === id)?.shape
 const out = join(
   dirname(fileURLToPath(import.meta.url)),
   '../../../packages/data/src/generated/opponents.json',
@@ -58,9 +62,17 @@ function collect(seedBase: number): OpponentBoard[] {
           boards.push({
             round: s.round,
             faction,
-            won: result.combat.winner === 'A',
+            strong: false,
             placements: s.buildings.map(
-              (b) => [b.buildingId, b.origin.x, b.origin.y, b.rotation, b.level] as const,
+              (b) =>
+                [
+                  b.buildingId,
+                  b.origin.x,
+                  b.origin.y,
+                  b.rotation,
+                  b.level,
+                  ...(b.size ? [b.size] : []),
+                ] as unknown as OpponentBoard['placements'][number],
             ),
             plots: s.plots
               .filter((p) => p.plotId !== 'P00')
@@ -74,29 +86,65 @@ function collect(seedBase: number): OpponentBoard[] {
   return boards
 }
 
-/** Au plus KEEP royaumes par manche et faction, moitié gagnants si possible. */
+/** Force d'un royaume : part de victoires contre `DUELS` royaumes de la même manche. */
+const DUELS = 60
+const CANDIDATES = 80
+/**
+ * Part des royaumes gardée, du plus faible au plus fort. Les runs qui durent sont les plus
+ * fortes : sans coupe, les dernières manches n'auraient que des adversaires d'exception.
+ */
+const top = (round: number) => Math.min(1, 1 - 0.05 * (round - 8))
+function input(o: OpponentBoard) {
+  const board = pickOpponent([o], 0, o.round, false, plotShape)
+  if (!board) throw new Error('Royaume illisible')
+  return { placements: board.placements, plots: board.plots ?? [] }
+}
+
+/**
+ * KEEP royaumes par manche et faction, étalés du plus faible au plus fort : la difficulté d'une
+ * manche ne dépend plus de quelques tirages. `strong` : deuxième quart le plus fort de la manche (élites).
+ */
 function sample(boards: readonly OpponentBoard[]): OpponentBoard[] {
   const rng = new Rng(deriveSeed(2026, 'opponents'))
-  const shuffle = <T>(list: T[]) => {
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = rng.int(0, i)
-      ;[list[i], list[j]] = [list[j] as T, list[i] as T]
-    }
-    return list
-  }
   const kept: OpponentBoard[] = []
   for (let round = 1; round <= MAX_ROUND; round++) {
-    for (const faction of PLAYABLE_FACTIONS) {
+    const field = PLAYABLE_FACTIONS.flatMap((faction) => {
       const bucket = boards.filter((b) => b.round === round && b.faction === faction)
-      const winners = shuffle(bucket.filter((b) => b.won))
-      const losers = shuffle(bucket.filter((b) => !b.won))
-      const half = Math.ceil(KEEP / 2)
-      const pick = [
-        ...winners.slice(0, half),
-        ...losers.slice(0, KEEP - Math.min(half, winners.length)),
-      ]
-      kept.push(...pick.slice(0, KEEP))
+      while (bucket.length > CANDIDATES) bucket.splice(rng.int(0, bucket.length - 1), 1)
+      return bucket
+    }).map((board) => ({ board, kingdom: input(board), strength: 0 }))
+    const rules = { baseHp: kingdomHp(RUN_RULES, round), snapshotEveryTicks: 0 }
+    for (const me of field) {
+      for (let i = 0; i < DUELS; i++) {
+        const foe = field[rng.int(0, field.length - 1)]
+        if (!foe) continue
+        const { winner } = simulateCombat({
+          seed: i,
+          defs: def,
+          rules,
+          a: me.kingdom,
+          b: foe.kingdom,
+        })
+        me.strength += winner === 'A' ? 1 : winner === 'draw' ? 0.5 : 0
+      }
     }
+    const picks = PLAYABLE_FACTIONS.flatMap((faction) => {
+      const sorted = field
+        .filter((x) => x.board.faction === faction)
+        .sort((x, y) => x.strength - y.strength)
+      if (sorted.length <= KEEP) return sorted
+      return Array.from(
+        { length: KEEP },
+        (_, i) =>
+          sorted[
+            Math.floor(((i + 0.5) / KEEP) * top(round) * sorted.length)
+          ] as (typeof sorted)[number],
+      )
+    })
+    const ranked = [...picks].sort((x, y) => y.strength - x.strength)
+    // Élites : au-dessus de la moyenne, sans les tout meilleurs.
+    const strong = new Set(ranked.slice(Math.ceil(ranked.length / 4), Math.ceil(ranked.length / 2)))
+    kept.push(...picks.map((x) => ({ ...x.board, strong: strong.has(x) })))
   }
   return kept
 }

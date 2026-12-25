@@ -1,6 +1,7 @@
 /** Plateau, chariots et blocs de bâtiment (game/). */
 export const game = {
   levelShort: (level: number) => `Niv. ${level}`,
+  sizeShort: (size: number) => `×${size}`,
   cell: (x: number, y: number) => `Case ${x}-${y}`,
   cellWithBuilding: (name: string, x: number, y: number) => `${name}, case ${x}-${y}, retirer`,
   boardCell: (x: number, y: number, onPlot: boolean) =>
@@ -108,6 +109,7 @@ export const errors = {
   wrongPhase: 'Pas maintenant.',
   notEnoughLives: 'Pas avec une seule vie : ce serait la fin de la run.',
   nothingToLose: 'Aucun bâtiment à céder (les bâtiments de départ ne comptent pas).',
+  noGrove: 'Aucun Bosquet posé sur ton domaine.',
   cannotLevelUp: 'Aucun bâtiment ne peut monter de niveau.',
   renown: 'Pas assez de Renommée.',
   fragments: 'Pas assez de fragments.',

@@ -72,10 +72,10 @@ describe('tirage des événements (G-18)', () => {
     expect(drawn / n).toBeLessThan(0.4)
   })
 
-  it('les événements à modificateur ou Bosquet ne sont pas tirés tant qu’ils ne sont pas codés', () => {
+  it('les événements à modificateur ne sont pas tirés tant qu’ils ne sont pas codés', () => {
     expect(eventSupported(events.find((e) => e.id === 'V13') as never)).toBe(false)
-    expect(eventSupported(events.find((e) => e.id === 'V18') as never)).toBe(false)
-    expect(events.filter((e) => eventSupported(e as never)).length).toBe(17)
+    expect(eventSupported(events.find((e) => e.id === 'V18') as never)).toBe(true)
+    expect(events.filter((e) => eventSupported(e as never)).length).toBe(18)
   })
 
   it('une run complète finit par croiser des événements', () => {
@@ -165,6 +165,14 @@ describe('choix des événements', () => {
     const s = ok(resolveEvent(run, ctx, 1, 'A-2'))
     expect(s.buildings.find((b) => b.uid === 'A-2')?.level).toBe(2)
     expect(s.seals).toBe(6)
+  })
+
+  it('Bosquet sacré : les Bosquets posés grandissent, refusé sans Bosquet', () => {
+    const run = withEvent('V18')
+    expect(eventChoiceBlocked(run, ctx, 0)).toBe('noGrove')
+    const grove = { uid: 'G', buildingId: 'B57', level: 1, origin: { x: 3, y: 3 }, rotation: 0 }
+    const s = ok(resolveEvent({ ...run, buildings: [...run.buildings, grove] } as RunState, ctx, 0))
+    expect(s.buildings.find((b) => b.uid === 'G')?.size).toBe(3)
   })
 
   it('Épidémie : 4 Peste sur soi au prochain combat seulement', () => {

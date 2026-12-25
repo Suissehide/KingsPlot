@@ -42,12 +42,21 @@ describe('déterminisme', () => {
 
 describe('déroulé du combat', () => {
   it('commence par combatStart, finit par combatEnd, et respecte la limite de temps', () => {
-    const r = fight([at('B04', 0, 0)], [at('B04', 0, 0)])
+    const r = fight([at('B04', 0, 0)], [at('B04', 0, 0)], 1, { blazePerSecond: 0 })
     expect(r.events[0]?.type).toBe('combatStart')
     expect(r.events.at(-1)?.type).toBe('combatEnd')
     expect(r.reason).toBe('timeout')
     expect(r.winner).toBe('draw')
     expect(r.ticks).toBe(maxTicks)
+  })
+
+  it("l'embrasement (30 s) termine un combat sans attaquant avant la limite de temps", () => {
+    const r = fight([at('B21', 0, 0)], [at('B04', 0, 0)])
+    const burns = of(r.events, 'burn')
+    expect(burns[0]?.tick).toBe(300)
+    expect(r.reason).toBe('ko')
+    expect(r.winner).toBe('A')
+    expect(r.ticks).toBeLessThan(maxTicks)
   })
 
   it('un bâtiment Actif se déclenche au bout de son cooldown (tick de 100 ms)', () => {
@@ -241,7 +250,7 @@ describe('statuts', () => {
   })
 
   it('le soin ne dépasse pas les PV max', () => {
-    const r = fight([at('B04', 0, 0, 0, 'well')], [])
+    const r = fight([at('B04', 0, 0, 0, 'well')], [], 1, { blazePerSecond: 0 })
     for (const h of of(r.events, 'heal', 'well')) expect(h.amount).toBe(0)
   })
 

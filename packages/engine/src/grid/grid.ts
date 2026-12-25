@@ -84,6 +84,8 @@ export interface Placement {
   level?: number
   /** Niveau permanent de la méta (1 à 10) ; 1 par défaut. */
   permanentLevel?: number
+  /** Taille d'un Bosquet, en cases (il grandit d'une manche à l'autre) ; 1 par défaut. */
+  size?: number
 }
 
 export interface PlacedFootprint extends Placement {

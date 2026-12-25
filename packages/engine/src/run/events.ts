@@ -64,10 +64,10 @@ export interface CombatBuff {
 }
 
 /**
- * Effets que le moteur ne sait pas encore jouer : les modificateurs (M01–M17) et la croissance
- * des Bosquets n'existent pas encore hors combat. Un événement qui en a un n'est pas tiré.
+ * Effets que le moteur ne sait pas encore jouer : les modificateurs (M01–M17). Un événement
+ * qui en a un n'est pas tiré.
  */
-const UNSUPPORTED = new Set<EventSimpleEffect['type']>(['modifier', 'grove'])
+const UNSUPPORTED = new Set<EventSimpleEffect['type']>(['modifier'])
 
 /** Tous les effets d'un choix, branches des tirages comprises. */
 export function flatEffects(effects: readonly EventEffect[]): EventSimpleEffect[] {

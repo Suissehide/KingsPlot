@@ -44,13 +44,13 @@ Les stocks sont tenus en millièmes d'unité (entiers) pour éviter toute dériv
 
 Les 113 bâtiments du tableur sont dans la bibliothèque d'effets. Un bâtiment absent lèverait une erreur explicite (test « couvre tous les bâtiments du tableur »).
 
-Effets de run, sans rôle en combat, déclarés vides en attendant la boucle de run (M2) : Royal Market Hall (reroll gratuit), Royal Workshop (coût en Sceaux), Moon Spring et Elven Gardens (croissance des Bosquets), corruption du Graveyard. En combat, un Bosquet compte pour une case ; les parcelles (Woodland du Lumber Camp) arrivent avec M2.
+Effets de run, sans rôle en combat, déclarés vides en attendant la boucle de run (M2) : Royal Market Hall (reroll gratuit), Royal Workshop (coût en Sceaux), corruption du Graveyard. La croissance des Bosquets (Grove, Moon Spring, Elven Gardens) est dans `run/run.ts` ; les parcelles (Woodland du Lumber Camp) arrivent avec M2.
 
 Mécaniques disponibles pour la bibliothèque, en plus des auras, modificateurs et actions de M1 : bâtiment inactif sous condition (`requires`), écho des effets passifs du bâtiment du dessus (`echo`, Obelisk), bonus de production en %, stock max, défenses du royaume (dégâts reçus, résistance à un statut, soins reçus, Armure contre la magie), réactions sur critique, raté et critique ennemi, retrait de statut, conversion et échange de ressources, tirage, étourdissement, vol de vie, sacrifice et renfort, déclenchement immédiat de voisins, récupération de cooldown, seconde attaque, Armure ignorée en partie.
 
 ## Choix provisoires (à confirmer)
 
-- **À la limite de temps, le royaume qui a le plus de PV gagne** (GDD §9, question ouverte). Les PV de base (100) et la durée max (60 s) sont actés en G-14, à revoir pendant les tests.
+- **Embrasement** (G-20) : à partir de 30 s, chaque royaume prend 2 charges de Brûlure par seconde (`blazeFromSeconds`, `blazePerSecond`), pour qu'un combat bloqué se termine. À la limite de sécurité (60 s), le royaume qui a le plus de PV gagne. En run, les PV de base dépendent de la manche (`kingdomHp`).
 - **« À chaque frappe » = seulement quand l'attaque touche.** Un tir raté ne pose ni Siège ni Brûlure.
 - **Soin et Armure du tableur** : à chaque frappe pour un bâtiment qui attaque, à chaque déclenchement sinon ; Armure d'un bâtiment « Début de combat » donnée au lancement.
 - **La Brûlure ignore l'Armure.**
@@ -71,7 +71,7 @@ Mécaniques disponibles pour la bibliothèque, en plus des auras, modificateurs 
 
 Choix provisoires :
 - **Un événement ne revient pas** pendant la même run.
-- **V13 (Atelier abandonné) et V18 (Bosquet sacré) ne sont pas tirés** : les modificateurs et la croissance des Bosquets ne sont pas encore codés.
+- **V13 (Atelier abandonné) n'est pas tiré** : les modificateurs ne sont pas encore codés.
 - **Un choix impossible reste affiché, grisé** : pas assez de Sceaux (le pire cas d'un tirage compte), dernière vie en jeu, rien à céder, aucun bâtiment à faire monter.
 - **`building:` va en réserve** ; réserve pleine, il attend gratuitement dans la caravane (gardé aux relances). **`plot:`** est offert dans la caravane, à poser.
 - **`loseBuilding:cheapest`** : prix × niveau le plus bas, la réserve d'abord, jamais la Ferme ni le Lumber Camp de départ.
@@ -90,4 +90,4 @@ Choix provisoires :
 - **Holy Ground** : soins des Sacrés ×1,25, arrondis. **Corrupted Earth** : +1 charge à chaque Peste qu'un bâtiment Ténèbres pose sur l'ennemi.
 - **Dirt Road** : les bâtiments entièrement posés sur la même route sont adjacents entre eux (pour toutes les règles « adjacent »).
 - **Royal Domain** : un bâtiment de la Couronne posé dessus se revend au prix plein × niveau. **Deep Vein** ne se pose (ni ne se déplace) que si elle touche la rangée du bas.
-- **Enchanted Glade** : sans effet tant que les Bosquets ne grandissent pas.
+- **Bosquets** : un Bosquet posé grandit d'une case par manche sur place (`Placement.size`, `growGroves`), sans occuper de case de plus ; Moon Spring, Elven Gardens et Enchanted Glade jouent sur cette croissance.

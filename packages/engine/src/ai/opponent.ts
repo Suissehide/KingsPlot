@@ -115,8 +115,8 @@ function findSpot(
 
 /**
  * Adversaire tiré de la réserve de royaumes prêts (G-17) : un royaume de la même manche (le
- * plus proche en dessous s'il n'y en a pas) ; pour une élite, un royaume de la manche
- * précédente qui a gagné son combat. `undefined` si la réserve est vide.
+ * plus proche en dessous s'il n'y en a pas) ; pour une élite, un royaume plus fort que la
+ * moyenne de la manche (`strong`, G-20). `undefined` si la réserve est vide.
  */
 export function pickOpponent(
   pool: readonly OpponentBoard[],
@@ -128,14 +128,11 @@ export function pickOpponent(
   if (pool.length === 0) return undefined
   const rng = new Rng(deriveSeed(seed, 'opponent', round))
   const name = NAMES[rng.int(0, NAMES.length - 1)] ?? 'Val-Doré'
-  // Élite : un royaume qui a gagné son combat à la manche précédente, un peu plus fort qu'un
-  // royaume moyen de la manche.
-  const wanted = elite ? Math.max(1, round - 1) : round
   let candidates: readonly OpponentBoard[] = []
-  for (let r = wanted; r >= 1 && candidates.length === 0; r--) {
+  for (let r = round; r >= 1 && candidates.length === 0; r--) {
     const sameRound = pool.filter((b) => b.round === r)
-    const winners = sameRound.filter((b) => b.won)
-    candidates = elite && winners.length > 0 ? winners : sameRound
+    const strong = sameRound.filter((b) => b.strong)
+    candidates = elite && strong.length > 0 ? strong : sameRound
   }
   const board = candidates[rng.int(0, candidates.length - 1)]
   if (!board) return undefined
@@ -143,12 +140,13 @@ export function pickOpponent(
     name,
     faction: board.faction,
     elite,
-    placements: board.placements.map(([buildingId, x, y, rotation, level], i) => ({
+    placements: board.placements.map(([buildingId, x, y, rotation, level, size], i) => ({
       uid: `B-${i + 1}`,
       buildingId,
       origin: { x, y },
       rotation: rotation as Rotation,
       level,
+      ...(size ? { size } : {}),
     })),
     plots: (board.plots ?? []).flatMap(([plotId, x, y, rotation], i) => {
       const shape = plotShape?.(plotId)

@@ -146,6 +146,7 @@ export function RunBoard({
             building={buildingById(b.buildingId)}
             cells={buildingCells(ctx, b)}
             level={b.level}
+            size={b.size}
             rotation={b.rotation}
             state={b.uid === held ? styles.lifted : undefined}
           />

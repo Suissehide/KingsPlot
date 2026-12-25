@@ -150,6 +150,7 @@ export function simulateCombat(input: CombatInput): CombatResult {
   while (winner === null) {
     tick++
     const nowMs = tick * rules.tickMs
+    const before = { A: k.A.hp, B: k.B.hp }
 
     // 1. Production.
     for (const s of [k.A, k.B]) {
@@ -189,7 +190,10 @@ export function simulateCombat(input: CombatInput): CombatResult {
     const deadA = k.A.hp <= 0
     const deadB = k.B.hp <= 0
     if (deadA || deadB) {
-      winner = deadA && deadB ? 'draw' : deadA ? 'B' : 'A'
+      // Tombés ensemble (embrasement) : celui qui avait le plus de PV juste avant gagne.
+      const lead = before.A - before.B
+      if (deadA && deadB) winner = lead === 0 ? 'draw' : lead > 0 ? 'A' : 'B'
+      else winner = deadA ? 'B' : 'A'
     } else if (tick >= maxTicks) {
       // Mort subite provisoire (GDD §9) : le plus de PV restants gagne.
       reason = 'timeout'
@@ -259,6 +263,18 @@ function tickStatuses(
   rules: CombatRules,
   events: CombatEvent[],
 ): void {
+  // Embrasement : Brûlure croissante sur les deux royaumes, sans résistance possible.
+  if (nowMs >= rules.blazeFromSeconds * 1000 && nowMs % 1000 === 0 && rules.blazePerSecond > 0) {
+    s.statuses.burn += rules.blazePerSecond
+    events.push({
+      type: 'status',
+      tick,
+      side: s.side,
+      status: 'burn',
+      delta: rules.blazePerSecond,
+      total: s.statuses.burn,
+    })
+  }
   // Brûlure : dégâts chaque seconde (ignorent l'Armure, choix provisoire), puis décroissance.
   if (s.statuses.burn > 0 && nowMs % 1000 === 0) {
     const damage = s.statuses.burn * rules.burnDamagePerSecond

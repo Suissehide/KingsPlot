@@ -33,8 +33,8 @@
       "fr": "Maison"
     },
     "effect": {
-      "fr": "+5 PV max ; +3 PV max par autre Maison adjacente.",
-      "en": "+5 max HP; +3 max HP per other adjacent House."
+      "fr": "+5 PV max ; +3 PV max par bâtiment Habitat adjacent.",
+      "en": "+5 max HP; +3 max HP per adjacent Housing building."
     }
   },
   "B04": {
@@ -529,8 +529,8 @@
       "fr": "Palais royal"
     },
     "effect": {
-      "fr": "Début de combat : +1 Moral par tag différent de la grille ; +30 PV max.",
-      "en": "Combat start: +1 Morale per distinct tag on the grid; +30 max HP."
+      "fr": "Début de combat : +1 Moral par tag différent de la grille (max 6) ; +30 PV max.",
+      "en": "Combat start: +1 Morale per distinct tag on the grid (max 6); +30 max HP."
     }
   },
   "B50": {
@@ -539,12 +539,12 @@
       "fr": "Galerie de mine"
     },
     "effect": {
-      "fr": "+0,2 Or/s et +0,2 Pierre/s de plus sur la rangée du bas.",
-      "en": "+0.2 more Gold/s and +0.2 more Stone/s on the bottom row."
+      "fr": "+8 PV max ; +0,2 Or/s et +0,2 Pierre/s de plus sur la rangée du bas.",
+      "en": "+8 max HP; +0.2 more Gold/s and +0.2 more Stone/s on the bottom row."
     },
     "production": {
-      "fr": "+0,2 Or/s, +0,2 Pierre/s",
-      "en": "+0.2 Gold/s, +0.2 Stone/s"
+      "fr": "+0,3 Or/s, +0,2 Pierre/s",
+      "en": "+0.3 Gold/s, +0.2 Stone/s"
     }
   },
   "B51": {
@@ -553,8 +553,8 @@
       "fr": "Grande forge"
     },
     "effect": {
-      "fr": "Toutes les 5 s : +5 Armure ; Militaires dans un rayon de 1 : +3 dégâts, +1 par Mine adjacente.",
-      "en": "Every 5 s: +5 Armor; Military within radius 1: +3 damage, +1 per adjacent Mine."
+      "fr": "Toutes les 5 s : +5 Armure ; Militaires dans un rayon de 1 : +2 dégâts, +1 par Mine adjacente.",
+      "en": "Every 5 s: +5 Armor; Military within radius 1: +2 damage, +1 per adjacent Mine."
     }
   },
   "B52": {
@@ -617,12 +617,12 @@
       "fr": "Bosquet"
     },
     "effect": {
-      "fr": "Grandit d'une case vide adjacente par manche (max 4) ; bâtiments adjacents −5 % de cooldown par case.",
-      "en": "Grows into one adjacent empty cell per round (max 4); adjacent buildings −5% cooldown per cell."
+      "fr": "Grandit d'une case par manche, sur place (max 4) ; bâtiments adjacents −2 % de cooldown par case.",
+      "en": "Grows by one cell per round, in place (max 4); adjacent buildings −2% cooldown per cell."
     },
     "production": {
-      "fr": "+0,1 Bois/s par case",
-      "en": "+0.1 Wood/s per cell"
+      "fr": "+0,1 Bois/s",
+      "en": "+0.1 Wood/s"
     }
   },
   "B58": {
@@ -721,8 +721,8 @@
       "fr": "Fosse aux os"
     },
     "effect": {
-      "fr": "Applique 2 Peste.",
-      "en": "Applies 2 Plague."
+      "fr": "Applique 3 Peste.",
+      "en": "Applies 3 Plague."
     }
   },
   "B68": {
@@ -761,8 +761,8 @@
       "fr": "Camp de bûcherons"
     },
     "effect": {
-      "fr": "+0,1 Bois/s de plus par Bosquet ou parcelle Sous-bois adjacente.",
-      "en": "+0.1 more Wood/s per adjacent Grove or Woodland plot."
+      "fr": "+0,1 Bois/s de plus par case de Bosquet adjacente.",
+      "en": "+0.1 more Wood/s per adjacent Grove cell."
     },
     "production": {
       "fr": "+0,3 Bois/s",
@@ -775,8 +775,8 @@
       "fr": "Chantier du tailleur de pierre"
     },
     "effect": {
-      "fr": "Défenses adjacentes : −1 Pierre par déclenchement.",
-      "en": "Adjacent Defenses: −1 Stone per trigger."
+      "fr": "Début de combat : +4 Armure, +4 par Défense adjacente (max +12).",
+      "en": "Combat start: +4 Armor, +4 per adjacent Defense building (max +12)."
     },
     "production": {
       "fr": "+0,4 Pierre/s",
@@ -927,8 +927,8 @@
       "fr": "Carrière naine"
     },
     "effect": {
-      "fr": "+0,2 Pierre/s de plus si sur la rangée du bas.",
-      "en": "+0.2 more Stone/s if on the bottom row."
+      "fr": "Début de combat : +8 Armure si sur la rangée du bas.",
+      "en": "Combat start: +8 Armor if on the bottom row."
     },
     "production": {
       "fr": "+0,4 Pierre/s",
@@ -989,8 +989,8 @@
       "fr": "Flèche spectrale"
     },
     "effect": {
-      "fr": "Applique 2 Fumée à chaque frappe ; +10 % de critique contre un ennemi sous Peste.",
-      "en": "Applies 2 Smoke on each hit; +10% crit against an enemy with Plague."
+      "fr": "Applique 1 Fumée à chaque frappe ; +10 % de critique contre un ennemi sous Peste.",
+      "en": "Applies 1 Smoke on each hit; +10% crit against an enemy with Plague."
     }
   },
   "B92": {
@@ -999,8 +999,8 @@
       "fr": "Hôtel des monnaies"
     },
     "effect": {
-      "fr": "Bâtiments Couronne adjacents : −1 Or de coût par déclenchement.",
-      "en": "Adjacent Crown buildings: −1 Gold cost per trigger."
+      "fr": "Bâtiments adjacents : −1 Or de coût par déclenchement.",
+      "en": "Adjacent buildings: −1 Gold cost per trigger."
     },
     "production": {
       "fr": "+0,5 Or/s",
@@ -1033,8 +1033,8 @@
       "fr": "Cave à bière"
     },
     "effect": {
-      "fr": "Militaires Nains adjacents : −1 Nourriture par frappe (minimum 1) ; +6 PV max.",
-      "en": "Adjacent Dwarven Military: −1 Food per hit (minimum 1); +6 max HP."
+      "fr": "Militaires adjacents : −1 Nourriture par frappe (minimum 1) ; +6 PV max.",
+      "en": "Adjacent Military: −1 Food per hit (minimum 1); +6 max HP."
     },
     "production": {
       "fr": "+0,3 Nourriture/s",
@@ -1091,8 +1091,8 @@
       "fr": "Tréant ancien"
     },
     "effect": {
-      "fr": "+6 Armure à chaque frappe ; +2 dégâts par Bosquet adjacent.",
-      "en": "+6 Armor on each hit; +2 damage per adjacent Grove."
+      "fr": "+6 Armure à chaque frappe ; +2 dégâts par case de Bosquet adjacente.",
+      "en": "+6 Armor on each hit; +2 damage per adjacent Grove cell."
     }
   },
   "B101": {
@@ -1125,8 +1125,8 @@
       "fr": "Charnier"
     },
     "effect": {
-      "fr": "+0,1 Pierre/s de plus par Cimetière adjacent.",
-      "en": "+0.1 more Stone/s per adjacent Graveyard."
+      "fr": "+8 PV max ; +0,1 Pierre/s de plus par Cimetière adjacent.",
+      "en": "+8 max HP; +0.1 more Stone/s per adjacent Graveyard."
     },
     "production": {
       "fr": "+0,2 Pierre/s",
@@ -1173,8 +1173,8 @@
       "fr": "Charbonnière"
     },
     "effect": {
-      "fr": "Convertit 2 Bois en 2 Or et applique 1 Brûlure à l'ennemi.",
-      "en": "Converts 2 Wood into 2 Gold and applies 1 Burn to the enemy."
+      "fr": "Convertit 2 Bois en 2 Or et applique 2 Brûlure à l'ennemi.",
+      "en": "Converts 2 Wood into 2 Gold and applies 2 Burn to the enemy."
     },
     "production": {
       "fr": "+2 Or par déclenchement",

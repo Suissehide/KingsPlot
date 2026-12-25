@@ -105,7 +105,7 @@ describe('effets des parcelles', () => {
     expect(pit.onTrigger).toContainEqual({
       type: 'applyStatus',
       status: 'plague',
-      amount: 3,
+      amount: 4,
       target: 'enemy',
     })
     // Druid Circle n'est pas Ténèbres.
