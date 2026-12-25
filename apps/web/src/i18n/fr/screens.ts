@@ -185,7 +185,7 @@ export const options = {
   music: 'Musique',
   effects: 'Effets',
   noSound:
-    'Les bruitages du combat sont synthétisés en attendant les sons définitifs ; la musique viendra plus tard.',
+    "Tous les bruitages sont créés par le jeu. Il n'y a pas encore de musique : son réglage est gardé pour plus tard.",
   game: 'Jeu',
   combatSpeed: 'Vitesse de combat',
   damageNumbers: 'Chiffres de dégâts',

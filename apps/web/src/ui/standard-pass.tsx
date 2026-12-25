@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { type AnimationEvent, type CSSProperties, useCallback, useEffect, useRef } from 'react'
 import { create } from 'zustand'
 import { type Messages, useT } from '@/i18n'
+import { sfx } from '@/lib/sfx'
 import { useGame } from '@/state/store'
 import { FACTION_GLYPHS, useFactionEmblem } from './kingdom-banner'
 import glyphStyles from './kingdom-banner.module.css'
@@ -83,6 +84,7 @@ export async function passStandard(
 ): Promise<void> {
   if (usePass.getState().phase !== 'idle') return
   usePass.setState({ title, back, faction: faction ?? null })
+  sfx.play('banner', { pan: back ? -0.2 : 0.2 })
   await play('cover')
   usePass.setState({ phase: 'hold' })
   const held = wait(HOLD_MS)

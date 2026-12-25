@@ -201,7 +201,18 @@ Ces choix ont été faits pendant la session de design. Ils ne sont pas reporté
 | Combat | les maquettes affichent une mort subite à 30 s et une fin à 60 s, à titre d'exemple | règle non actée (§9) ; le moteur garde une limite de temps de sécurité (`maxDurationSeconds`, 60 s provisoire) |
 | Méta | coûts de déblocage, fragments par niveau, prix des bonus | non fixés ; les maquettes affichent des exemples ou « [prix] » |
 
-## 11. Où vit chaque élément dans `apps/web`
+## 11. Son
+
+Tous les bruitages sont dessinés par le code (`src/lib/synth.ts` : outils ; `src/lib/sounds.ts` : une recette par son), sans fichier à charger. La planche `/design-system` les fait écouter un par un.
+
+- **Matières du jeu** : bois, pierre, acier, cloche, cuivre, pièces. Pas de bip électronique.
+- **Une arme, un son** : arc, arbalète et baliste, lame, cavalerie, pierre de siège, canon, magie, spectre, arbre. L'arme vient des tags du bâtiment, ou de la table `WEAPONS` (`src/game/combat-sound.ts`) quand ils ne suffisent pas.
+- **Hiérarchie** (niveau perçu, champ `level`) : boutons ≈ −31 dB, soins et statuts ≈ −27, coups ≈ −20, critique et fanfares ≈ −15, coup de grâce −12.
+- **Un son dit quelque chose** : cor au début, embrasement, deux battements quand ton royaume passe sous 25 % de ses PV, critique posé par-dessus l'arme. Le son vient du côté du royaume concerné.
+- **Hors combat** : prendre, pivoter, poser, acheter, vendre, fusionner, épingler, nouvelle caravane, refus, étendard, relique, événement, déblocage. Pas de son au survol.
+- Les sons fréquents ont plusieurs prises ; `gap` et la limite de voix évitent la bouillie en ×4.
+
+## 12. Où vit chaque élément dans `apps/web`
 
 | Élément | Fichier |
 |---|---|

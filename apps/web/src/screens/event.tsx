@@ -7,11 +7,12 @@ import {
   RUN_RULES,
   type RunState,
 } from '@kingsplot/engine'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { relicDef } from '@/game/catalog'
 import { EventChoiceCard } from '@/game/event-choice'
 import { choiceTerms } from '@/game/event-terms'
 import { useContent, useT } from '@/i18n'
+import { sfx } from '@/lib/sfx'
 import { ctxOf, useGame } from '@/state/store'
 import { Panel, PlateButton, RibbonButton, SealCoin } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
@@ -39,6 +40,7 @@ function EventChoices({ run }: { run: RunState }) {
   const t = useT()
   const content = useContent()
   const ctx = ctxOf(meta)
+  useEffect(() => sfx.play('event'), [])
   const event = run.event ? ctx.catalog.events?.find((e) => e.id === run.event) : undefined
   if (!event) return null
   const maxLives = (ctx.rules ?? RUN_RULES).lives

@@ -127,7 +127,15 @@ export function CombatView({
 
   // Bruitages : les événements lus depuis l'image précédente ; cor au début, fanfare à la fin
   const heard = useRef(-1)
+  const buildingOf = useMemo(() => {
+    const ids = new Map(
+      [...sides.A.placements, ...sides.B.placements].map((p) => [p.uid, p.buildingId]),
+    )
+    return (uid: string) => ids.get(uid)
+  }, [sides])
   useEffect(() => {
+    // Le cor attend que l'étendard ait découvert le champ de bataille
+    if (heard.current < 0 && !running) return
     const now = frame.tick
     const prev = heard.current
     heard.current = now
@@ -138,14 +146,17 @@ export function CombatView({
     }
     const events =
       now - prev > SOUND_JUMP_TICKS
-        ? playback.eventsBetween(now - 1, now)
+        ? // Passer : seulement le dénouement
+          playback.eventsBetween(now - 1, now).filter((e) => e.type === 'combatEnd')
         : playback.eventsBetween(prev, now)
-    for (const { cue, ...options } of combatCues(events, frame.kingdoms)) sfx.play(cue, options)
+    for (const { cue, ...options } of combatCues(events, frame.kingdoms, buildingOf)) {
+      sfx.play(cue, options)
+    }
     if (now >= playback.totalTicks) {
       const winner = result.winner
-      window.setTimeout(() => sfx.play(verdictCue(winner)), winner === 'draw' ? 0 : 350)
+      window.setTimeout(() => sfx.play(verdictCue(winner)), winner === 'draw' ? 0 : 550)
     }
-  }, [frame.tick, frame.kingdoms, playback, result.winner])
+  }, [frame.tick, frame.kingdoms, playback, result.winner, running, buildingOf])
 
   useEffect(() => {
     if (!finished) return

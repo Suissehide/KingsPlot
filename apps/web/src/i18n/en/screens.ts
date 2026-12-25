@@ -173,7 +173,7 @@ export const options: typeof fr.options = {
   music: 'Music',
   effects: 'Effects',
   noSound:
-    'Combat sound effects are synthesized until the final sounds arrive; music will come later.',
+    'Every sound effect is made by the game itself. There is no music yet: its setting is kept for later.',
   game: 'Game',
   combatSpeed: 'Combat speed',
   damageNumbers: 'Damage numbers',

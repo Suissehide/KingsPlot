@@ -40,6 +40,7 @@ import {
 import { create } from 'zustand'
 import { buildingById, runCatalog } from '@/game/catalog'
 import { detectLocale, type Locale, messagesFor } from '@/i18n/messages'
+import { type Cue, sfx } from '@/lib/sfx'
 import { load, save } from './storage'
 
 export interface Options {
@@ -151,6 +152,18 @@ function persist(state: Pick<GameState, 'meta' | 'run' | 'options' | 'summary'>)
   void save('summary', state.summary ?? undefined)
 }
 
+/** Bruitage d'une pièce selon l'endroit où elle arrive. */
+const LANDING = { board: 'place', reserve: 'pick', merge: 'merge' } as const satisfies Record<
+  Destination['to'],
+  Cue
+>
+
+/** Fait entendre une action réussie (un refus a déjà son bruitage) et rend son résultat. */
+function heard(done: boolean, ...cues: Cue[]): boolean {
+  if (done) for (const cue of cues) sfx.play(cue)
+  return done
+}
+
 export const useGame = create<GameState>((set, get) => {
   const commit = (patch: Partial<GameState>) => {
     set(patch)
@@ -197,6 +210,7 @@ export const useGame = create<GameState>((set, get) => {
       if (!run) return false
       const outcome = fn(run, ctxOf(meta))
       if (!outcome.ok) {
+        sfx.play('error')
         set({ notice: errorText(get().options.locale, outcome.reason) })
         return false
       }
@@ -204,13 +218,40 @@ export const useGame = create<GameState>((set, get) => {
       return true
     },
 
-    buy: (index, dest) => get().act((r, c) => buy(r, c, index, dest)),
-    move: (uid, dest) => get().act((r, c) => move(r, c, uid, dest)),
-    movePlot: (uid, origin, rotation) => get().act((r, c) => movePlot(r, c, uid, origin, rotation)),
-    sell: (uid) => get().act((r, c) => sell(r, c, uid)),
-    sellPlot: (uid) => get().act((r, c) => sellPlot(r, c, uid)),
+    buy: (index, dest) => {
+      const plot = get().run?.shop[index]?.kind === 'plot'
+      return heard(
+        get().act((r, c) => buy(r, c, index, dest)),
+        'buy',
+        plot ? 'plot' : LANDING[dest.to],
+      )
+    },
+    move: (uid, dest) =>
+      heard(
+        get().act((r, c) => move(r, c, uid, dest)),
+        LANDING[dest.to],
+      ),
+    movePlot: (uid, origin, rotation) =>
+      heard(
+        get().act((r, c) => movePlot(r, c, uid, origin, rotation)),
+        'plot',
+      ),
+    sell: (uid) =>
+      heard(
+        get().act((r, c) => sell(r, c, uid)),
+        'sell',
+      ),
+    sellPlot: (uid) =>
+      heard(
+        get().act((r, c) => sellPlot(r, c, uid)),
+        'sell',
+      ),
     reroll: () => get().act((r, c) => reroll(r, c)),
-    togglePin: (index) => get().act((r, c) => togglePin(r, c, index)),
+    togglePin: (index) =>
+      heard(
+        get().act((r, c) => togglePin(r, c, index)),
+        'pin',
+      ),
 
     fight: () => {
       const { run, meta } = get()
@@ -235,12 +276,16 @@ export const useGame = create<GameState>((set, get) => {
 
     dismissCombat: () => set({ lastCombat: null }),
 
-    chooseRelic: (id) => get().act((r, c) => chooseRelic(r, c, id)) && undefined,
+    chooseRelic: (id) => {
+      const done = get().act((r, c) => chooseRelic(r, c, id))
+      if (id) heard(done, 'relic')
+    },
 
     resolveEvent: (index, targetUid) => {
       if (!get().act((r, c) => resolveEvent(r, c, index, targetUid))) return false
       const result = get().run?.eventResult
       if (result) set({ notice: eventNotice(get().options.locale, result) })
+      sfx.play(result?.lucky === false ? 'error' : result?.levelled.length ? 'merge' : 'buy')
       return true
     },
 
@@ -266,16 +311,33 @@ export const useGame = create<GameState>((set, get) => {
     meta_: (fn) => {
       const outcome = fn(get().meta)
       if (!outcome.ok) {
+        sfx.play('error')
         set({ notice: errorText(get().options.locale, outcome.reason) })
         return false
       }
       commit({ meta: outcome.meta, notice: null })
       return true
     },
-    buyFaction: (f) => get().meta_((m) => buyFaction(m, f)),
-    buyUnlock: (id) => get().meta_((m) => buyUnlock(m, buildingById(id))),
-    upgradeLevel: (id) => get().meta_((m) => upgradeLevel(m, id)),
-    buyBonus: (id) => get().meta_((m) => buyBonus(m, id)),
+    buyFaction: (f) =>
+      heard(
+        get().meta_((m) => buyFaction(m, f)),
+        'unlock',
+      ),
+    buyUnlock: (id) =>
+      heard(
+        get().meta_((m) => buyUnlock(m, buildingById(id))),
+        'unlock',
+      ),
+    upgradeLevel: (id) =>
+      heard(
+        get().meta_((m) => upgradeLevel(m, id)),
+        'merge',
+      ),
+    buyBonus: (id) =>
+      heard(
+        get().meta_((m) => buyBonus(m, id)),
+        'merge',
+      ),
 
     setOptions: (patch) => commit({ options: { ...get().options, ...patch } }),
 
