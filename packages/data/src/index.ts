@@ -43,14 +43,15 @@ export const events = typed<GameEvent>(eventsJson)
 export interface ReadyOpponent {
   round: number
   faction: 'crown' | 'dwarves' | 'elves' | 'necropolis'
-  won: boolean
-  /** [ID du bâtiment, x, y, rotation, niveau] */
-  placements: readonly (readonly [string, number, number, number, number])[]
+  /** Au-dessus de la moyenne de sa manche, sans les tout meilleurs (réserve des élites). */
+  strong: boolean
+  /** [ID du bâtiment, x, y, rotation, niveau, taille (Bosquets)] */
+  placements: readonly (readonly [string, number, number, number, number, number?])[]
   /** [ID de la parcelle, x, y, rotation], sans la Village Square (aucun bonus). */
   plots?: readonly (readonly [string, number, number, number])[]
 }
 
-/** Réserve d'adversaires prêts, une douzaine par manche et par faction. */
+/** Réserve d'adversaires prêts, par manche et par faction. */
 export const opponents = opponentsJson as unknown as readonly ReadyOpponent[]
 
 /** Textes de chaque contenu en français et en anglais, indexés par ID (onglet Traductions). */

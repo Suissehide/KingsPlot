@@ -139,6 +139,8 @@ function offerScore(state: RunState, id: string): number {
   if (d.faction !== 'neutral') s += 2
   if ([...state.buildings, ...state.reserve].some((b) => b.buildingId === id)) s += 6
   const bal = balance(state.buildings.map((b) => b.buildingId))
+  // Sans attaquant, aucun combat ne se gagne : un joueur en cherche un d'abord.
+  if (d.damageMax && !state.buildings.some((b) => def(b.buildingId).damageMax)) s += 12
   for (const p of d.production) if (bal[p.resource as Res] < 0.1) s += 8
   if (d.trigger === 'active' && d.cooldown) {
     for (const c of d.costs) if (bal[c.resource as Res] - c.amount / d.cooldown < -0.2) s -= 6

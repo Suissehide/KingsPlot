@@ -25,6 +25,7 @@ import {
   type KingdomInput,
   type KingdomPlot,
   type KingdomSetup,
+  kingdomHp,
   levelUpCandidates,
   move,
   nextRerollCost,
@@ -172,10 +173,21 @@ function panel(state: RunState, ctx: RunContext): KingdomInput[] {
 }
 
 /** Issue moyenne contre `foes` : écart de PV final (÷ 100), plus un bonus pour la victoire. */
-function trial(me: KingdomInput, foes: readonly KingdomInput[], defs: DefLookup): number {
+function trial(
+  me: KingdomInput,
+  foes: readonly KingdomInput[],
+  defs: DefLookup,
+  baseHp: number,
+): number {
   let total = 0
   foes.forEach((b, i) => {
-    const r = simulateCombat({ seed: 77 + i, a: me, b, defs, rules: { snapshotEveryTicks: 0 } })
+    const r = simulateCombat({
+      seed: 77 + i,
+      a: me,
+      b,
+      defs,
+      rules: { baseHp, snapshotEveryTicks: 0 },
+    })
     total += (r.final.A.hp - r.final.B.hp) / 100
     total += r.winner === 'A' ? 0.3 : r.winner === 'B' ? -0.3 : 0
   })
@@ -185,7 +197,8 @@ function trial(me: KingdomInput, foes: readonly KingdomInput[], defs: DefLookup)
 /** Note d'un état de la run : son issue moyenne contre les adversaires d'essai. */
 function judge(state: RunState, { ctx, defs }: Player): (s: RunState) => number {
   const foes = panel(state, ctx)
-  return (s) => trial(playerKingdom(s, ctx), foes, defs)
+  const baseHp = kingdomHp(ctx.rules ?? RUN_RULES, state.round)
+  return (s) => trial(playerKingdom(s, ctx), foes, defs, baseHp)
 }
 
 const plotShape = (ctx: RunContext, id: string): ShapeId => {

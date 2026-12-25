@@ -1,7 +1,10 @@
 import { buildings, plots, relics } from '@kingsplot/data'
 import { describe, expect, it } from 'vitest'
 import { generateOpponent, opponentBudget } from '../ai/opponent.js'
+import { EFFECTS } from '../effects/library.js'
 import type { Rotation } from '../grid/grid.js'
+import { DEFAULT_RULES } from '../rules.js'
+import { computeKingdom } from '../stats/stats.js'
 import { defs } from '../test-support/data.js'
 import {
   applyRewards,
@@ -11,15 +14,17 @@ import {
   runRewards,
   upgradeLevel,
 } from './meta.js'
-import { RUN_RULES } from './rules.js'
+import { kingdomHp, RUN_RULES } from './rules.js'
 import {
   buy,
   canPlace,
   chooseRelic,
   createRun,
   fight,
+  growGroves,
   move,
   movePlot,
+  playerKingdom,
   type RunContext,
   reroll,
   sell,
@@ -274,5 +279,55 @@ describe('méta', () => {
     expect(buyFaction(meta, 'elves')).toEqual({ ok: false, reason: 'renown' })
     const bonus = buyBonus(meta, 'food')
     expect(bonus.ok).toBe(true)
+  })
+})
+
+describe('Bosquets (G-20)', () => {
+  const place = (uid: string, buildingId: string, x: number, y: number) =>
+    ({ uid, buildingId, level: 1, origin: { x, y }, rotation: 0 }) as const
+  const base = createRun({ seed: 2, faction: 'elves' }, ctx)
+  const grown = (buildings: RunState['buildings'], rounds: number) => {
+    let s: RunState = { ...base, buildings }
+    for (let i = 0; i < rounds; i++) s = growGroves(s, ctx)
+    return s.buildings.find((b) => b.buildingId === 'B57')?.size
+  }
+
+  it('grandissent d’une case par manche, jusqu’à 4', () => {
+    const alone = [place('G', 'B57', 3, 3)]
+    expect([1, 2, 9].map((n) => grown(alone, n))).toEqual([2, 3, 4])
+  })
+
+  it('Moon Spring double la croissance, Elven Gardens ajoute une case', () => {
+    const helped = [place('G', 'B57', 3, 3), place('M', 'B60', 4, 3), place('E', 'B101', 3, 4)]
+    expect(grown(helped, 1)).toBe(3)
+    expect(grown(helped, 9)).toBe(5)
+  })
+
+  it('la taille compte en combat : cooldown des voisins et soin de l’Arbre-cœur', () => {
+    const heal = (size: number) => {
+      const s = {
+        ...base,
+        buildings: [{ ...place('G', 'B57', 3, 3), size }, place('H', 'B58', 4, 3)],
+      }
+      const k = playerKingdom(s, ctx)
+      const setup = computeKingdom(k.placements, defs, EFFECTS, DEFAULT_RULES)
+      const amount = setup.actives[0]?.onTrigger.reduce(
+        (n, a) => n + ('amount' in a ? a.amount : 0),
+        0,
+      )
+      return [amount, setup.actives[0]?.cooldownMs]
+    }
+    expect(heal(1)).toEqual([5, 3920])
+    expect(heal(4)).toEqual([8, 3680])
+  })
+})
+
+describe('PV de base par manche (G-20)', () => {
+  it('montent avec la manche, puis plafonnent', () => {
+    expect(kingdomHp(RUN_RULES, 1)).toBe(RUN_RULES.kingdomHp.first)
+    expect(kingdomHp(RUN_RULES, 14)).toBe(RUN_RULES.kingdomHp.max)
+    const s = createRun({ seed: 2, faction: 'elves' }, ctx)
+    const start = fight(s, ctx, defs).combat.events[0]
+    expect(start?.type === 'combatStart' && start.kingdoms.A.maxHp).toBe(RUN_RULES.kingdomHp.first)
   })
 })

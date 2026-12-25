@@ -12,6 +12,8 @@ export interface RunRules {
    * haut-gauche.
    */
   startingBuildings: readonly { buildingId: string; x: number; y: number; rotation: Rotation }[]
+  /** PV de base des deux royaumes : `first` en manche 1, puis `perRound` de plus, jusqu'à `max`. */
+  kingdomHp: { first: number; perRound: number; max: number }
   lives: number
   winsToWin: number
   /** Chariots de bâtiments dans la caravane (GDD §7 : 5). */
@@ -57,6 +59,7 @@ export const RUN_RULES: RunRules = {
     { buildingId: 'B01', x: 0, y: 0, rotation: 0 },
     { buildingId: 'B71', x: 2, y: 0, rotation: 0 },
   ],
+  kingdomHp: { first: 40, perRound: 10, max: 100 },
   lives: 5,
   winsToWin: 10,
   shopSize: 5,
@@ -89,6 +92,12 @@ export const RUN_RULES: RunRules = {
     { common: 45, rare: 35, epic: 16, legendary: 4 },
     { common: 40, rare: 35, epic: 19, legendary: 6 },
   ],
+}
+
+/** PV de base de chaque royaume à cette manche (G-20). */
+export function kingdomHp(rules: RunRules, round: number): number {
+  const { first, perRound, max } = rules.kingdomHp
+  return Math.min(max, first + perRound * (round - 1))
 }
 
 /** Revenu de fin de manche (avant reliques). */

@@ -57,6 +57,7 @@ export function BuildingBlock({
   building,
   cells,
   level = 1,
+  size = 1,
   state,
   className,
   label,
@@ -66,6 +67,8 @@ export function BuildingBlock({
   building: Building
   cells: readonly Cell[]
   level?: number
+  /** Taille d'un Bosquet (il grandit à chaque manche), affichée à partir de 2. */
+  size?: number
   /** Classe d'état (déclenchement, manque, tenu…) appliquée à chaque case. */
   state?: string
   className?: string
@@ -92,6 +95,7 @@ export function BuildingBlock({
   const foot = (
     <span className={styles.foot}>
       {level > 1 && <span className={styles.level}>{t.game.levelShort(level)}</span>}
+      {size > 1 && <span className={styles.level}>{t.game.sizeShort(size)}</span>}
       <span className={styles.seal} />
     </span>
   )

@@ -4,10 +4,12 @@ import {
   DEFAULT_RULES,
   EFFECTS,
   type KingdomSummary,
+  kingdomHp,
   playerKingdom,
   plotCells,
   RESOURCES,
   type Resource,
+  RUN_RULES,
   type RunContext,
   type RunState,
   summarizeKingdom,
@@ -25,8 +27,9 @@ const signed = (v: number, locale: Locale) =>
 /** Bilan de la ville tel que le combat la verra (parcelles, reliques et bonus compris). */
 function cityView(run: RunState, ctx: RunContext) {
   const { placements, effects, plots } = playerKingdom(run, ctx)
-  const setup = computeKingdom(placements, buildingById, EFFECTS, DEFAULT_RULES, effects, plots)
-  const summary = summarizeKingdom(setup, DEFAULT_RULES)
+  const rules = { ...DEFAULT_RULES, baseHp: kingdomHp(ctx.rules ?? RUN_RULES, run.round) }
+  const setup = computeKingdom(placements, buildingById, EFFECTS, rules, effects, plots)
+  const summary = summarizeKingdom(setup, rules)
   const used = run.buildings.reduce((n, b) => n + buildingCells(ctx, b).length, 0)
   return { summary, used, room: plotCells(run, ctx).size }
 }

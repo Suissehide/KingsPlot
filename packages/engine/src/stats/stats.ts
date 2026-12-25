@@ -158,12 +158,15 @@ function holds(board: Board, uid: string, when: Condition | undefined): boolean 
 function scale(board: Board, uid: string, e: Scaling, defOf: DefLookup): number {
   if (!holds(board, uid, e.when)) return 0
   let n = 1
-  if (e.per !== undefined) n = select(board, uid, e.per, defOf).length
-  else if (e.perDistinctTag) {
+  if (e.per !== undefined) {
+    const found = select(board, uid, e.per, defOf)
+    n = e.perCell ? found.reduce((sum, o) => sum + (o.size ?? 1), 0) : found.length
+  } else if (e.perDistinctTag) {
     const tags = new Set<Tag>()
     for (const o of board.items) for (const t of defOf(o.buildingId).tags) tags.add(t)
     n = tags.size
   }
+  if (e.bySize) n *= board.items.find((o) => o.uid === uid)?.size ?? 1
   return e.max === undefined ? n : Math.min(n, e.max)
 }
 

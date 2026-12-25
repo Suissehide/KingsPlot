@@ -130,7 +130,7 @@ export const PLOTS: Readonly<Record<string, PlotDef>> = {
     ],
   },
   // Enchanted Glade (P14) — « Nature : les Bosquets dessus grandissent d'une case de plus par
-  // manche. » La croissance des Bosquets n'existe pas encore : aucun effet pour l'instant.
+  // manche. » Effet de run, sans rôle en combat : `growGroves` (run/run.ts).
   // Deep Vein — « Doit toucher la rangée du bas. Économie : +0,1 Or/s par bâtiment. »
   P15: {
     combat: [

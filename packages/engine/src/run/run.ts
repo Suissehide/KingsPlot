@@ -18,7 +18,7 @@ import type { DefLookup, KingdomPlot } from '../stats/stats.js'
 import { RESOURCES } from '../types.js'
 import { buffEffects, drawEvent, type EventSimpleEffect, flatEffects } from './events.js'
 import { META_RULES } from './meta.js'
-import { income, RUN_RULES, type RunRules } from './rules.js'
+import { income, kingdomHp, RUN_RULES, type RunRules } from './rules.js'
 import {
   buildingPool,
   deriveSeed,
@@ -66,6 +66,7 @@ export type RunError =
   | 'nothingToLose'
   | 'cannotLevelUp'
   | 'plotNeedsBottomRow'
+  | 'noGrove'
 
 /** Où va un bâtiment acheté ou déplacé. */
 export type Destination =
@@ -331,9 +332,11 @@ function withoutBuilding(state: RunState, uid: string): RunState {
   }
 }
 
-function levelUp(state: RunState, targetUid: string): RunState {
+function levelUp(state: RunState, targetUid: string, size = 1): RunState {
   const up = <T extends OwnedBuilding>(b: T): T =>
-    b.uid === targetUid ? { ...b, level: b.level + 1 } : b
+    b.uid === targetUid
+      ? { ...b, level: b.level + 1, ...(size > (b.size ?? 1) ? { size } : {}) }
+      : b
   return { ...state, buildings: state.buildings.map(up), reserve: state.reserve.map(up) }
 }
 
@@ -358,7 +361,12 @@ function put(
         ...state,
         reserve: [
           ...state.reserve,
-          { uid: owned.uid, buildingId: owned.buildingId, level: owned.level },
+          {
+            uid: owned.uid,
+            buildingId: owned.buildingId,
+            level: owned.level,
+            ...(owned.size ? { size: owned.size } : {}),
+          },
         ],
       })
     case 'merge': {
@@ -372,7 +380,8 @@ function put(
       ) {
         return fail('cannotMerge')
       }
-      return done(levelUp(state, target.uid))
+      // Un Bosquet fusionné garde la plus grande des deux tailles.
+      return done(levelUp(state, target.uid, owned.size))
     }
   }
 }
@@ -410,7 +419,8 @@ export function move(state: RunState, ctx: RunContext, uid: string, dest: Destin
   if (!owned) return fail('unknown')
   if (dest.to === 'reserve' && state.reserve.some((b) => b.uid === uid)) return done(state)
   const rest = withoutBuilding(state, uid)
-  return put(rest, ctx, { uid, buildingId: owned.buildingId, level: owned.level }, dest)
+  const { buildingId, level, size } = owned
+  return put(rest, ctx, { uid, buildingId, level, ...(size ? { size } : {}) }, dest)
 }
 
 /**
@@ -532,6 +542,7 @@ export function playerKingdom(
     rotation: b.rotation,
     level: b.level,
     permanentLevel: ctx.meta.levels[b.buildingId] ?? 1,
+    ...(b.size ? { size: b.size } : {}),
   }))
   const effects: GlobalEffect[] = [
     ...relicCombatEffects(state.relics),
@@ -606,7 +617,7 @@ export function fight(
     seed: deriveSeed(state.seed, 'combat', state.round),
     defs,
     library: EFFECTS,
-    ...(combatRules ? { rules: combatRules } : {}),
+    rules: { baseHp: kingdomHp(rules, state.round), ...combatRules },
     a: player,
     b: { placements: opponent.placements, plots: opponent.plots ?? [] },
   })
@@ -700,10 +711,41 @@ export function chooseRelic(state: RunState, ctx: RunContext, id: string | null)
   return done(startRound(next, ctx))
 }
 
+/** Bosquet, et bâtiments ou parcelle qui aident sa croissance. */
+const GROVE = { id: 'B57', maxSize: 4, faster: 'B60', bigger: 'B101', plot: 'P14' }
+
+/**
+ * Les Bosquets posés grandissent d'une case par manche, sur place : une de plus sur une
+ * Enchanted Glade, deux fois plus vite au contact d'une Moon Spring, jusqu'à 4 cases (+1 par
+ * Elven Gardens adjacent). `steps` : nombre de manches à faire passer (événement).
+ */
+export function growGroves(state: RunState, ctx: RunContext, steps = 1): RunState {
+  if (!state.buildings.some((b) => b.buildingId === GROVE.id)) return state
+  const cellsOf = new Map(state.buildings.map((b) => [b.uid, buildingCells(ctx, b)]))
+  const plots = kingdomPlots(state, ctx).filter((p) => p.plotId === GROVE.plot)
+  const buildings = state.buildings.map((b) => {
+    if (b.buildingId !== GROVE.id) return b
+    const [own] = cellsOf.get(b.uid) ?? []
+    if (!own) return b
+    const near = (id: string) =>
+      state.buildings.filter(
+        (o) =>
+          o.buildingId === id &&
+          cellsOf.get(o.uid)?.some((c) => Math.abs(c.x - own.x) + Math.abs(c.y - own.y) === 1),
+      ).length
+    const glade = plots.some((p) => p.cells.some((c) => c.x === own.x && c.y === own.y))
+    const step = (glade ? 2 : 1) * (near(GROVE.faster) > 0 ? 2 : 1)
+    const size = b.size ?? 1
+    const max = Math.max(size, GROVE.maxSize + near(GROVE.bigger))
+    return { ...b, size: Math.min(max, size + step * steps) }
+  })
+  return { ...state, buildings }
+}
+
 function startRound(state: RunState, ctx: RunContext): RunState {
   const rolled = roll(
     {
-      ...state,
+      ...growGroves(state, ctx),
       phase: 'shop',
       round: state.round + 1,
       rerolls: 0,
@@ -802,6 +844,12 @@ export function eventChoiceBlocked(
   const all = flatEffects(choice.effects)
   if (all.some((e) => e.type === 'loseBuilding') && !cheapestBuilding(state, ctx)) {
     return 'nothingToLose'
+  }
+  if (
+    all.some((e) => e.type === 'grove') &&
+    !state.buildings.some((b) => b.buildingId === GROVE.id)
+  ) {
+    return 'noGrove'
   }
   const candidates = levelUpCandidates(state, ctx)
   if (all.some((e) => e.type === 'levelUp') && candidates.length === 0) return 'cannotLevelUp'
@@ -918,8 +966,10 @@ export function resolveEvent(
       case 'elite':
         s = { ...s, eliteRound: s.round }
         return
-      case 'modifier':
       case 'grove':
+        s = growGroves(s, ctx, e.cells)
+        return
+      case 'modifier':
         // Pas encore pris en charge : ces événements ne sont pas tirés (`eventSupported`).
         return
     }

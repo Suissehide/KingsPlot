@@ -98,6 +98,8 @@ export const codex: typeof fr.codex = {
     'Plots are bought from the wagons, and can be rotated and sold while empty.',
     'Three copies of the same building at the same level merge (level 3 at most).',
     '“Adjacent” effects count the four cells next to the building.',
+    'A placed Grove grows one cell per round, without taking up space (×4 at most).',
+    'When a fight drags on, everything catches fire: Burn builds up on both kingdoms.',
   ],
   relicsTitle: 'Relics',
   soon: 'Not in the game yet',

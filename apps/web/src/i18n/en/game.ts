@@ -2,6 +2,7 @@ import type * as fr from '../fr/game'
 
 export const game: typeof fr.game = {
   levelShort: (level) => `Lv. ${level}`,
+  sizeShort: (size) => `×${size}`,
   cell: (x, y) => `Cell ${x}-${y}`,
   cellWithBuilding: (name, x, y) => `${name}, cell ${x}-${y}, remove`,
   boardCell: (x, y, onPlot) => `Cell ${x}-${y}${onPlot ? '' : ', off plot'}`,
@@ -100,6 +101,7 @@ export const errors: typeof fr.errors = {
   wrongPhase: 'Not now.',
   notEnoughLives: 'Not with your last life: the run would end.',
   nothingToLose: 'No building to give up (starting buildings do not count).',
+  noGrove: 'No Grove placed on your domain.',
   cannotLevelUp: 'No building can level up.',
   renown: 'Not enough Renown.',
   fragments: 'Not enough fragments.',

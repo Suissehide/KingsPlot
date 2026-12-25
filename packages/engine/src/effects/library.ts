@@ -30,15 +30,15 @@ const morale = (amount: number): Effect & { kind: 'combatStart' } => ({
  * Un bâtiment absent de la bibliothèque n'est pas encore pris en charge par le moteur.
  *
  * Les 113 bâtiments du tableur sont couverts. Les effets de run (reroll gratuit, coût en
- * Sceaux, croissance des Bosquets, corruption de cases) ne jouent pas en combat : ils sont
- * notés « hors combat » et attendent la boucle de run (M2). Les choix d'interprétation sont
+ * Sceaux, corruption de cases) ne jouent pas en combat : ils sont notés « hors combat ». La
+ * croissance des Bosquets est dans `run/run.ts` (`growGroves`). Les choix d'interprétation sont
  * listés dans `packages/engine/README.md`.
  */
 export const EFFECTS: EffectLibrary = {
   // Farm — « Produit de la nourriture pendant le combat. » (production fixe du tableur)
   B01: [],
-  // House — « +5 PV max ; +3 PV max par autre Maison adjacente. » (+5 = colonne PV max)
-  B03: [{ kind: 'maxHp', value: 3, per: { area: 'adjacent', buildingId: 'B03' } }],
+  // House — « +5 PV max ; +3 PV max par bâtiment Habitat adjacent. » (+5 = colonne PV max)
+  B03: [{ kind: 'maxHp', value: 3, per: adjacent({ tag: 'housing' }) }],
   // Well — « Soigne 3 PV. »
   B04: [],
   // Mine — « +0,2 Pierre/s de plus si sur un bord. »
@@ -103,11 +103,11 @@ export const EFFECTS: EffectLibrary = {
   ],
   // Rune Battery — « Ignore l'Armure. »
   B52: [{ kind: 'damageType', ignoreArmor: true }],
-  // Bone Pit — « Applique 2 Peste. »
+  // Bone Pit — « Applique 3 Peste. »
   B67: [
     {
       kind: 'onTrigger',
-      action: { type: 'applyStatus', status: 'plague', amount: 2, target: 'enemy' },
+      action: { type: 'applyStatus', status: 'plague', amount: 3, target: 'enemy' },
     },
   ],
   // Lookout Post — « Début de combat : +3 Vigilance. »
@@ -323,19 +323,19 @@ export const EFFECTS: EffectLibrary = {
   B47: [],
   // Courthouse — « Toutes les 6 s : +2 Armure et retire 1 statut négatif. »
   B48: [{ kind: 'onTrigger', action: { type: 'cleanse', status: 'negative', charges: 'all' } }],
-  // Royal Palace — « Début de combat : +1 Moral par tag différent de la grille ; +30 PV max. »
-  B49: [{ ...morale(1), perDistinctTag: true }],
-  // Mine Gallery — « +0,2 Or/s et +0,2 Pierre/s de plus sur la rangée du bas. »
+  // Royal Palace — « Début de combat : +1 Moral par tag différent de la grille (max 6) ; +30 PV max. »
+  B49: [{ ...morale(1), perDistinctTag: true, max: 6 }],
+  // Mine Gallery — « +8 PV max ; +0,2 Or/s et +0,2 Pierre/s de plus sur la rangée du bas. »
   B50: [
     { kind: 'production', resource: 'gold', perSecond: 0.2, when: 'onBottomRow' },
     { kind: 'production', resource: 'stone', perSecond: 0.2, when: 'onBottomRow' },
   ],
-  // Great Forge — « Toutes les 5 s : +5 Armure ; Militaires dans un rayon de 1 : +3 dégâts, +1 par Mine adjacente. »
+  // Great Forge — « Toutes les 5 s : +5 Armure ; Militaires dans un rayon de 1 : +2 dégâts, +1 par Mine adjacente. »
   B51: [
     {
       kind: 'aura',
       target: { area: 'radius', radius: 1, tag: 'military' },
-      mod: { stat: 'damageFlat', value: 3 },
+      mod: { stat: 'damageFlat', value: 2 },
     },
     {
       kind: 'aura',
@@ -358,15 +358,18 @@ export const EFFECTS: EffectLibrary = {
   B55: [{ kind: 'onTrigger', action: { type: 'gainResource', resource: 'gold', amount: 3 } }],
   // Rune Wall — « Début de combat : +20 Armure ; l'Armure bloque aussi les dégâts magiques. »
   B56: [{ kind: 'kingdom', mod: { stat: 'armorBlocksMagic', value: 1 } }],
-  // Grove — « Grandit d'une case vide adjacente par manche (max 4) ; bâtiments adjacents −5 %
-  // de cooldown par case. » Croissance hors combat : en combat, un Bosquet fait une case.
-  B57: [{ kind: 'aura', target: adjacent(), mod: { stat: 'cooldownPct', value: -0.05 } }],
+  // Grove — « Grandit d'une case par manche, sur place (max 4) ; bâtiments adjacents −2 % de
+  // cooldown par case. » Croissance : `growGroves`.
+  B57: [
+    { kind: 'aura', target: adjacent(), mod: { stat: 'cooldownPct', value: -0.02 }, bySize: true },
+  ],
   // Heart Tree — « Soigne 4 PV, +1 par case de Bosquet adjacente. »
   B58: [
     {
       kind: 'onTrigger',
       action: { type: 'heal', amount: 1 },
       per: adjacent({ buildingId: GROVE }),
+      perCell: true,
     },
   ],
   // Ranger Outpost — « +10 % de critique par Bosquet adjacent. »
@@ -396,7 +399,7 @@ export const EFFECTS: EffectLibrary = {
     },
   ],
   // Spirit Sanctuary — « Soigne 4 PV ; +15 PV max ; début de combat : +2 PV max par case de Bosquet de la grille. »
-  B63: [{ kind: 'maxHp', value: 2, per: grid({ buildingId: GROVE }) }],
+  B63: [{ kind: 'maxHp', value: 2, per: grid({ buildingId: GROVE }), perCell: true }],
   // Graveyard — « Applique 1 Peste ; corrompt les cases vides adjacentes. » (corruption hors combat)
   B64: [
     {
@@ -446,17 +449,24 @@ export const EFFECTS: EffectLibrary = {
       action: { type: 'applyStatus', status: 'plague', amount: 1, target: 'enemy' },
     },
   ],
-  // Lumber Camp — « +0,1 Bois/s de plus par Bosquet ou parcelle Sous-bois (Woodland) adjacente. »
-  // Les parcelles arrivent au jalon M2 : seuls les Bosquets comptent.
+  // Lumber Camp — « +0,1 Bois/s de plus par case de Bosquet adjacente. »
   B71: [
-    { kind: 'production', resource: 'wood', perSecond: 0.1, per: adjacent({ buildingId: GROVE }) },
-  ],
-  // Stonemason's Yard — « Défenses adjacentes : −1 Pierre par déclenchement. »
-  B72: [
     {
-      kind: 'aura',
-      target: adjacent({ tag: 'defense' }),
-      mod: { stat: 'costReduction', resource: 'stone', value: 1 },
+      kind: 'production',
+      resource: 'wood',
+      perSecond: 0.1,
+      per: adjacent({ buildingId: GROVE }),
+      perCell: true,
+    },
+  ],
+  // Stonemason's Yard — « Début de combat : +4 Armure, +4 par Défense adjacente (max +12). »
+  B72: [
+    { kind: 'combatStart', action: { type: 'gainArmor', amount: 4 } },
+    {
+      kind: 'combatStart',
+      action: { type: 'gainArmor', amount: 4 },
+      per: adjacent({ tag: 'defense' }),
+      max: 3,
     },
   ],
   // Warehouse — « Stock max de Bois et de Pierre +15 ; début de combat : +3 Bois et +3 Pierre. »
@@ -537,8 +547,8 @@ export const EFFECTS: EffectLibrary = {
   ],
   // Royal Lancers — « La première frappe du combat est un critique garanti. »
   B85: [{ kind: 'firstHitCrits' }],
-  // Dwarven Quarry — « +0,2 Pierre/s de plus si sur la rangée du bas. »
-  B86: [{ kind: 'production', resource: 'stone', perSecond: 0.2, when: 'onBottomRow' }],
+  // Dwarven Quarry — « Début de combat : +8 Armure si sur la rangée du bas. »
+  B86: [{ kind: 'combatStart', action: { type: 'gainArmor', amount: 8 }, when: 'onBottomRow' }],
   // Thunder Cannon — « Ignore l'Armure ; sur critique, étourdit l'ennemi 0,5 s. »
   B87: [
     { kind: 'damageType', ignoreArmor: true },
@@ -577,16 +587,16 @@ export const EFFECTS: EffectLibrary = {
       max: 3,
     },
   ],
-  // Wraith Spire — « Applique 2 Fumée à chaque frappe ; +10 % de critique contre un ennemi sous Peste. »
+  // Wraith Spire — « Applique 1 Fumée à chaque frappe ; +10 % de critique contre un ennemi sous Peste. »
   B91: [
-    { kind: 'onHit', action: { type: 'applyStatus', status: 'smoke', amount: 2, target: 'enemy' } },
+    { kind: 'onHit', action: { type: 'applyStatus', status: 'smoke', amount: 1, target: 'enemy' } },
     { kind: 'critVsStatus', status: 'plague', value: 0.1 },
   ],
-  // Royal Mint — « Bâtiments Couronne adjacents : −1 Or de coût par déclenchement. »
+  // Royal Mint — « Bâtiments adjacents : −1 Or de coût par déclenchement. »
   B92: [
     {
       kind: 'aura',
-      target: adjacent({ faction: 'crown' }),
+      target: adjacent(),
       mod: { stat: 'costReduction', resource: 'gold', value: 1 },
     },
   ],
@@ -601,11 +611,11 @@ export const EFFECTS: EffectLibrary = {
   ],
   // Paladin Chapter — « Soigne 3 PV à chaque frappe. » (colonne Soin)
   B94: [],
-  // Ale Cellar — « Militaires Nains adjacents : −1 Nourriture par frappe (minimum 1) ; +6 PV max. »
+  // Ale Cellar — « Militaires adjacents : −1 Nourriture par frappe (minimum 1) ; +6 PV max. »
   B95: [
     {
       kind: 'aura',
-      target: adjacent({ tag: 'military', faction: 'dwarves' }),
+      target: adjacent({ tag: 'military' }),
       mod: { stat: 'costReduction', resource: 'food', value: 1, min: 1 },
     },
   ],
@@ -638,12 +648,13 @@ export const EFFECTS: EffectLibrary = {
   ],
   // Silverleaf Archers — « Sur critique : tire immédiatement une seconde flèche (une fois par déclenchement). »
   B99: [{ kind: 'onCrit', action: { type: 'extraAttack' } }],
-  // Ancient Treant — « +6 Armure à chaque frappe ; +2 dégâts par Bosquet adjacent. » (+6 = colonne Armure)
+  // Ancient Treant — « +6 Armure à chaque frappe ; +2 dégâts par case de Bosquet adjacente. » (+6 = colonne Armure)
   B100: [
     {
       kind: 'selfMod',
       mod: { stat: 'damageFlat', value: 2 },
       per: adjacent({ buildingId: GROVE }),
+      perCell: true,
     },
   ],
   // Elven Gardens — « Bosquets adjacents : +1 case de taille max. » (hors combat)
@@ -663,7 +674,7 @@ export const EFFECTS: EffectLibrary = {
       mod: { stat: 'magicCanCrit', value: 1 },
     },
   ],
-  // Charnel House — « +0,1 Pierre/s de plus par Cimetière adjacent. »
+  // Charnel House — « +8 PV max ; +0,1 Pierre/s de plus par Cimetière adjacent. »
   B103: [
     {
       kind: 'production',
@@ -687,12 +698,12 @@ export const EFFECTS: EffectLibrary = {
   B106: [
     { kind: 'production', resource: 'gold', perSecond: 0.1, per: { area: 'sameRow' }, max: 6 },
   ],
-  // Charcoal Kiln — « Convertit 2 Bois en 2 Or et applique 1 Brûlure à l'ennemi. » (2 Bois = coût)
+  // Charcoal Kiln — « Convertit 2 Bois en 2 Or et applique 2 Brûlure à l'ennemi. » (2 Bois = coût)
   B107: [
     { kind: 'onTrigger', action: { type: 'gainResource', resource: 'gold', amount: 2 } },
     {
       kind: 'onTrigger',
-      action: { type: 'applyStatus', status: 'burn', amount: 1, target: 'enemy' },
+      action: { type: 'applyStatus', status: 'burn', amount: 2, target: 'enemy' },
     },
   ],
   // Supply Depot — « Bâtiments adjacents à deux ressources : ne paient que la plus chère. »

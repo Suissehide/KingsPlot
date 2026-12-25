@@ -35,10 +35,10 @@ export interface CatalogRelic {
 export interface OpponentBoard {
   round: number
   faction: PlayableFaction
-  /** A gagné le combat de sa manche (les élites sont tirées parmi ceux-là). */
-  won: boolean
-  /** [ID du bâtiment, x, y, rotation, niveau] */
-  placements: readonly (readonly [string, number, number, number, number])[]
+  /** Au-dessus de la moyenne de sa manche, sans les tout meilleurs (les élites sont tirées parmi ceux-là). */
+  strong: boolean
+  /** [ID du bâtiment, x, y, rotation, niveau, taille (Bosquets)] */
+  placements: readonly (readonly [string, number, number, number, number, number?])[]
   /** [ID de la parcelle, x, y, rotation] : leurs effets s'appliquent en combat. */
   plots?: readonly (readonly [string, number, number, number])[]
 }
@@ -67,6 +67,8 @@ export interface OwnedBuilding {
   buildingId: string
   /** Niveau de fusion, 1 à 3. */
   level: number
+  /** Taille d'un Bosquet, en cases (`growGroves`) ; 1 par défaut. */
+  size?: number
 }
 
 export interface PlacedBuilding extends OwnedBuilding {

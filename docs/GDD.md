@@ -58,7 +58,7 @@ Le combat est automatique et dure environ 30 s. Il oppose deux royaumes, chacun 
 2. **Boucle temps réel** :
    - chaque bâtiment **Actif** a un cooldown ; quand il arrive à 0, le bâtiment tente de se déclencher ;
    - les bâtiments **Production** génèrent des ressources en continu.
-3. **Fin** : le premier royaume à 0 PV perd. Si la limite de temps est atteinte, une règle de mort subite s'applique (à définir, §9).
+3. **Fin** : le premier royaume à 0 PV perd. À partir de 30 s, tout s'embrase : les deux royaumes prennent 2 charges de Brûlure par seconde (G-20). La limite de 60 s reste une sécurité.
 
 #### Déclenchement d'un bâtiment Actif
 1. **Payer** son coût (Ressource 1 + Ressource 2). S'il manque une ressource, le bâtiment **saute son tour** et relance son cooldown ; ses effets « à chaque frappe » ne se produisent pas. Un bâtiment à deux ressources doit pouvoir payer les deux.
@@ -124,7 +124,7 @@ Règle de conception (G-15) : chaque bâtiment fait quelque chose seul (attaque,
 ### Identité des factions
 - **Couronne** : bonus par bâtiment Couronne, économie d'Or, Moral, armée régulière.
 - **Nains** : rangée du bas, Pierre et Or, gros canons qui ignorent l'Armure.
-- **Elfes** : Bosquets qui grandissent, critique, précision, Bois.
+- **Elfes** : Bosquets qui grandissent à chaque manche (sur place, 4 cases au plus), critique, précision, Bois.
 - **Nécropole** : Peste, Cimetières, vol de ressources, dégâts magiques.
 
 ## 4. Progression dans la run
@@ -146,7 +146,7 @@ Règle de conception (G-15) : chaque bâtiment fait quelque chose seul (attaque,
 - Pour le multijoueur, il faudra un matchmaking par niveau et un mode à niveaux plafonnés.
 
 ## 6. Adversaires
-- **V1 (solo)** : royaumes « prêts » tirés d'une réserve (G-17) : une douzaine par manche et par faction, enregistrés dans des runs du simulateur jouées avec les mêmes règles que le joueur (parcelles, boutique, économie), sauf le kit de départ (G-16) : ils partent d'une Village Square 3×2 vide, sans Ferme ni Lumber Camp offerts. Un combat d'élite (toutes les 3 manches) tire un royaume de la manche précédente qui a gagné son combat. Sans réserve, un générateur au hasard sert de secours (budget de Sceaux de la manche, ×1,15 pour une élite).
+- **V1 (solo)** : royaumes « prêts » tirés d'une réserve (G-17) : une douzaine par manche et par faction, enregistrés dans des runs du simulateur jouées avec les mêmes règles que le joueur (parcelles, boutique, économie), sauf le kit de départ (G-16) : ils partent d'une Village Square 3×2 vide, sans Ferme ni Lumber Camp offerts. Un combat d'élite (toutes les 3 manches) tire un royaume plus fort que la moyenne de la manche (G-20). Sans réserve, un générateur au hasard sert de secours (budget de Sceaux de la manche, ×1,15 pour une élite).
 - **V2 (asynchrone)** : snapshots de royaumes de vrais joueurs au même numéro de manche, comme les « ghosts » de Backpack Battles.
 - **V3** : 1v1 en direct, éventuellement.
 
@@ -166,7 +166,7 @@ Règle de conception (G-15) : chaque bâtiment fait quelque chose seul (attaque,
 ## 9. Questions ouvertes (équilibrage, à traiter dans la session équilibrage)
 - Sceaux : départ, gain par victoire et par défaite, courbe par manche.
 - Taille de la boutique, probabilités de rareté par manche, taux d'apparition des modificateurs.
-- Mort subite (règle de fin au temps limite). PV de base (100) et durée max (60 s) : valeurs de départ actées en G-14, à revoir pendant les tests.
+- PV de base (40 à 100 selon la manche) et embrasement à 30 s : valeurs actées en G-20, à revoir pendant les tests.
 - Bonus des paliers de tags (3/5/7).
 - Stats par niveau de fusion (2 et 3) et coût des évolutions en ressources.
 - Valeurs de la méta : Renommée par run, contenu des coffres, coûts des niveaux 1→10.

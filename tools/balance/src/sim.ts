@@ -37,6 +37,7 @@ import {
   fight,
   type GlobalEffect,
   type KingdomPlot,
+  kingdomHp,
   PLAYABLE_FACTIONS,
   PLOTS,
   type Placement,
@@ -263,7 +264,9 @@ function idealKingdom(id: string, base: Kingdom, seed: number): Kingdom | null {
   )
   const budget = base.placements.reduce((n, p) => n + invested(p), 0)
   const put = (list: Placement[], buildingId: string, level = 1): Placement[] | null => {
-    const item = { uid: `I-${list.length}`, buildingId, level }
+    // Un Bosquet (B57) a eu le temps de grandir.
+    const size = buildingId === 'B57' ? { size: Math.min(4, base.round) } : {}
+    const item = { uid: `I-${list.length}`, buildingId, level, ...size }
     const pose = bestPose(list, item, ALL_CELLS, [], base.effects, def)
     return pose && [...list, { ...item, origin: pose.origin, rotation: pose.rotation }]
   }
@@ -304,10 +307,11 @@ function gain(
   seed: number,
   lib: EffectLibrary = EFFECTS,
   avoid?: string,
+  foeRound = full.round,
 ): number {
   const pool = foes.filter(
     (f) =>
-      f.round === full.round &&
+      f.round === foeRound &&
       f.run !== full.run &&
       !(avoid && f.placements.some((p) => p.buildingId === avoid)),
   )
@@ -323,13 +327,28 @@ function gain(
         b,
         defs: def,
         library,
-        rules: { snapshotEveryTicks: 0 },
+        rules: { baseHp: kingdomHp(RUN_RULES, full.round), snapshotEveryTicks: 0 },
       })
       return winner === 'A' ? 1 : winner === 'draw' ? 0.5 : 0
     }
     total += score(full, EFFECTS) - (bare ? score(bare, lib) : 0.5)
   }
   return (100 * total) / DUELS
+}
+
+/**
+ * Manche dont les royaumes sont à la hauteur de `k` (environ 50 % de victoires). Un montage dédié
+ * occupe tout le plateau : contre sa propre manche il gagnerait toujours, et rien ne se verrait.
+ */
+function matchedRound(k: Kingdom, seed: number, avoid: string): number {
+  let low = 1
+  let high = LAST_ROUND
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2)
+    if (gain(k, null, seed, EFFECTS, avoid, mid) > 0) low = mid + 1
+    else high = mid
+  }
+  return low
 }
 
 type Task =
@@ -389,7 +408,9 @@ function work(task: Task): unknown {
       }
       for (const base of task.bases) {
         const k = idealKingdom(id, base, seedOf(base, id))
-        if (k) out.ideal.push(gain(k, k, seedOf(base, id), lib, id))
+        if (!k) continue
+        const seed = seedOf(base, id)
+        out.ideal.push(gain(k, k, seed, lib, id, matchedRound(k, seed, id)))
       }
       return out
     }
@@ -482,17 +503,24 @@ interface Difficulty {
   z: number[]
   ends: number[]
   timeout: number[]
+  blaze: number[]
   seconds: number[]
   victories: number
   victoriesBy: Partial<Record<PlayableFaction, number>>
 }
 
+const isEliteIndex = (i: number) => (i + 1) % RUN_RULES.eliteEvery === 0
 function difficulty(bot: Bot, logs: readonly RunLog[]): Difficulty {
   const at = <T>(f: (r: RoundLog) => T, i: number) => logs.map((l) => f(l.rounds[i] as RoundLog))
   const rounds = Array.from({ length: LAST_ROUND }, (_, i) => i)
   const lost = rounds.map((i) => mean(at((r) => Number(r.lost), i)))
   const jump = lost.map((p, i) => {
-    const around = [lost[i - 1], lost[i + 1]].filter((x) => x !== undefined)
+    // Voisines : la manche normale la plus proche de chaque côté (les élites sont plus dures).
+    const normal = rounds.filter((r) => r !== i && !isEliteIndex(r))
+    const around = [
+      lost[normal.filter((r) => r < i).at(-1) ?? -1],
+      lost[normal.find((r) => r > i) ?? -1],
+    ].filter((x) => x !== undefined)
     return p - mean(around)
   })
   const z = jump.map((j, i) => {
@@ -528,6 +556,9 @@ function difficulty(bot: Bot, logs: readonly RunLog[]): Difficulty {
     z,
     ends,
     timeout: rounds.map((i) => mean(at((r) => Number(r.timeout), i))),
+    blaze: rounds.map((i) =>
+      mean(at((r) => Number(r.seconds > DEFAULT_RULES.blazeFromSeconds), i)),
+    ),
     seconds: rounds.map((i) => mean(at((r) => r.seconds, i))),
     victories,
     victoriesBy: Object.fromEntries([...by].map(([f, v]) => [f, mean(v)])),
@@ -585,7 +616,9 @@ const MIN_ACTIVE = 15
 const isRare = (s: Synergy) =>
   !isUseless(s) && s.present >= 30 && s.active / s.present < 0.25 && mean(s.ideal) >= 2
 const spikes = (d: Difficulty) =>
-  d.jump.flatMap((j, i) => (j >= 0.05 && (d.z[i] ?? 0) >= 3 ? [i + 1] : []))
+  d.jump.flatMap((j, i) =>
+    j >= (isEliteIndex(i) ? 0.15 : 0.05) && (d.z[i] ?? 0) >= 3 ? [i + 1] : [],
+  )
 
 // ── Rapport ─────────────────────────────────────────────────────────────────────────────────
 
@@ -693,7 +726,8 @@ ${table(
 
 ## Difficulté
 
-Un pic est une manche perdue au moins 5 points de plus que la moyenne de ses voisines (la manche 1 est comparée à la manche 2).
+Un pic est une manche perdue au moins 5 points de plus que la moyenne des manches normales voisines
+(la manche 1 est comparée à la manche 2). Les élites (É) sont plus dures exprès : pic à partir de 15 points.
 
 ${levels
   .map(
@@ -704,12 +738,13 @@ Runs gagnées : **${pct(d.victories)}** (${Object.entries(d.victoriesBy)
       .join(', ')}). Pics : ${spikes(d).length ? `**manche ${spikes(d).join(', ')}**` : 'aucun'}.
 
 ${table(
-  ['Manche', ...rounds],
+  ['Manche', ...rounds.map((r) => (isEliteIndex(Number(r) - 1) ? `${r} É` : r))],
   [
     ['Combats perdus', ...d.lost.map(pct)],
     ['Écart aux voisines', ...d.jump.map((j) => signed(100 * j, 0))],
     ['Runs qui finissent là', ...d.ends.map(pct)],
     ['Durée moyenne (s)', ...d.seconds.map((s) => num(s, 0))],
+    [`Embrasement (plus de ${DEFAULT_RULES.blazeFromSeconds} s)`, ...d.blaze.map(pct)],
     ['Fin au temps limite', ...d.timeout.map(pct)],
   ],
 )}`,

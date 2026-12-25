@@ -8,10 +8,16 @@ import type { Resource } from './types.js'
 export interface CombatRules {
   /** Durée d'un tick, en ms. */
   tickMs: number
-  /** PV de base d'un royaume (G-14 : 100, à revoir pendant les tests). */
+  /** PV de base d'un royaume. En run, ils montent avec la manche (`kingdomHp`, G-20). */
   baseHp: number
   /** Durée maximale du combat en secondes (G-14 : 60, à revoir pendant les tests). */
   maxDurationSeconds: number
+  /**
+   * Embrasement (G-20) : à partir de cette seconde, chaque royaume prend `blazePerSecond`
+   * charges de Brûlure par seconde, pour qu'un combat bloqué finisse avant la limite de temps.
+   */
+  blazeFromSeconds: number
+  blazePerSecond: number
   startingStock: Record<Resource, number>
   maxStock: number
   /** Régénération de base, par seconde. */
@@ -50,6 +56,8 @@ export const DEFAULT_RULES: CombatRules = {
   tickMs: 100,
   baseHp: 100,
   maxDurationSeconds: 60,
+  blazeFromSeconds: 30,
+  blazePerSecond: 2,
   startingStock: { food: 5, gold: 0, wood: 3, stone: 3 },
   maxStock: 20,
   baseRegen: { food: 0.5, gold: 0, wood: 0, stone: 0 },

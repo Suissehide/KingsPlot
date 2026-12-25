@@ -18,10 +18,12 @@ Le GDD laisse à l'équilibrage les valeurs de la run et de la méta (§9) et le
 | Revente | 50 % du prix, par exemplaire fusionné | GDD §2.2 |
 | Fusion | lâcher un bâtiment sur un exemplaire identique de même niveau : niveau 2 puis 3, +50 % de stats par niveau | GDD §4, G-12 |
 | Parcelles | on ne construit que dessus ; déplacer une parcelle déplace ses bâtiments ; une parcelle occupée ne pivote pas ; la Village Square ne se vend pas | GDD §2.3 |
-| Effets des parcelles | appliqués en combat et en boutique (`effects/plots.ts`) aux bâtiments entièrement posés dessus ; Enchanted Glade attend la croissance des Bosquets | GDD §2.3, onglet Terrains |
-| Élites | une manche sur 3 ; budget adverse ×1,3 ; une victoire d'élite propose 3 reliques | GDD §4, §6 |
+| Effets des parcelles | appliqués en combat et en boutique (`effects/plots.ts`) aux bâtiments entièrement posés dessus ; Enchanted Glade fait grandir les Bosquets une case de plus par manche | GDD §2.3, onglet Terrains |
+| Élites | une manche sur 3 ; royaume plus fort que la moyenne de la manche ; une victoire d'élite propose 3 reliques | GDD §4, §6 |
 | Adversaires | faction au hasard, achats au hasard avec le budget qu'un joueur aurait eu, doublons fusionnés, placement au hasard | GDD §6 (V1) |
-| Mort subite | aucune ; limite de 60 s, le plus de PV gagne | réponse de Léo |
+| Embrasement | à partir de 30 s, +2 Brûlure par seconde aux deux royaumes ; limite de sécurité à 60 s | G-20 |
+| PV de base | 40 en manche 1, +10 par manche, 100 au plus (`kingdomHp`) | G-20 |
+| Bosquets | un Bosquet posé grandit d'une case par manche, sur place (4 au plus) ; ×2 près d'une Moon Spring, +1 case max par Elven Gardens adjacent | G-20 |
 
 Reliques prises en charge : 23 sur 33 (`effects/relics.ts`). Les autres ne sont pas proposées tant que leur mécanique manque : Kingdom Map (grille plus large), Cornerstone, Eternal Torch, Architect's Blueprint (évolutions), Moonstone, Hunting Horn, Mortar and Pestle, Veteran's Medallion, Censer, Golden Bell.
 

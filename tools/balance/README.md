@@ -38,9 +38,8 @@ voir plus bas). Mêmes données, mêmes options : même rapport.
 - *Difficulté* : les runs vont toutes jusqu'à la manche 14, sinon les dernières manches ne
   montreraient que les survivants ; la vraie fin (5 vies, 10 victoires) est recalculée.
 
-**Limites** : les effets hors combat non codés (croissance des Bosquets, Elven Gardens, Moon
-Spring, Royal Market Hall, Royal Workshop) comptent pour zéro, donc les synergies de Bosquet sont
-mesurées avec un Bosquet d'une seule case ; le montage dédié sous-estime les effets de ressource
+**Limites** : les effets hors combat non codés (Royal Market Hall, Royal Workshop) comptent pour
+zéro ; dans le montage dédié, un Bosquet a la taille de sa manche (4 cases au plus) ; le montage dédié sous-estime les effets de ressource
 quand le reste du royaume n'en manque pas (d'où la mesure en jeu à côté) ; les choix d'événement sont tirés
 au sort ; le gain dépend des achats du joueur attentif ; avec 113 bâtiments, un signalement isolé
 et tout juste au seuil peut être dû au hasard.
