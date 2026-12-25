@@ -1,5 +1,5 @@
 /**
- * Laboratoire de règles : cinq façons de jouer avec les briques existantes (bâtiments, parcelles,
+ * Laboratoire de règles : six façons de jouer avec les briques existantes (bâtiments, parcelles,
  * reliques, combat), plus la règle actuelle comme témoin. Logique pure, partagée par la page
  * jouable (`play.ts`) et les mesures (`measure.ts`). Le jeu lui-même ne s'en sert pas.
  */
@@ -31,8 +31,9 @@ import {
   simulateCombat,
   startRound,
 } from '@kingsplot/engine'
+import { evolved, fuse, library, RECIPES } from './recipes.js'
 
-export type ModeId = 'temoin' | 'route' | 'pari' | 'ordres' | 'bastion' | 'cartes'
+export type ModeId = 'temoin' | 'recettes' | 'route' | 'pari' | 'ordres' | 'bastion' | 'cartes'
 
 export interface Mode {
   id: ModeId
@@ -60,8 +61,24 @@ export const TUNING = {
   /** Couronnes en jeu après n victoires ; première défaite : la moitié, seconde : tout le reste. */
   pari: { pot: [0, 1, 3, 6, 10, 15, 22, 30, 40, 52, 66, 82, 100, 120, 145] },
   ordres: { lives: 3, goal: 7, foeShift: 1 },
-  /** `rest` : PV rendus après chaque vague, en plus de `repair` si on répare. */
-  bastion: { repair: 0.45, rest: 0.15, seals: 6, foeShift: -1 },
+  /**
+   * `rest` : PV rendus après chaque vague, en plus de `repair` si on répare. `lastStand` : PV
+   * avec lesquels on repart après la seule défaite permise. Un boss toutes les `bossEvery` vagues.
+   */
+  bastion: {
+    goal: 10,
+    bossEvery: 5,
+    repair: 0.45,
+    rest: 0.2,
+    bossRest: 0.5,
+    lastStand: 0.5,
+    seals: 6,
+    foeShift: -1,
+  },
+  /** Chance qu'un bâtiment de la caravane soit à moitié prix (Recettes, Le bastion). */
+  sale: 0.1,
+  /** Chance que la caravane apporte l'ingrédient qui manque à une recette commencée. */
+  partner: 0.5,
   cartes: { lives: 3, goal: 7, picks: 3, foeShift: 1 },
 } as const
 
@@ -71,6 +88,13 @@ export const MODES: readonly Mode[] = [
     name: 'Règle actuelle',
     promise: 'Le témoin, pour comparer.',
     rules: '5 vies, 10 victoires. L’adversaire est imposé et reste caché jusqu’au combat.',
+  },
+  {
+    id: 'recettes',
+    name: 'Recettes',
+    promise: 'La règle actuelle, avec les deux surprises qui lui manquaient.',
+    rules:
+      '5 vies, 10 victoires. Deux bâtiments compatibles qui se touchent deviennent un bâtiment évolué après le combat. Une offre sur dix est à moitié prix.',
   },
   {
     id: 'route',
@@ -98,7 +122,7 @@ export const MODES: readonly Mode[] = [
     name: 'Le bastion',
     promise: 'Tenir encore une vague avec un royaume blessé.',
     rules:
-      'Pas de vies : tes PV perdus le restent. Entre deux vagues, répare, recrute une relique ou prends des Sceaux. Va le plus loin possible.',
+      'Repousse 10 vagues. Tes PV perdus le restent, et tu vois la vague qui arrive. Boss aux vagues 5 et 10, connus dès le départ. Avec recettes et soldes. Une seule chute permise.',
   },
   {
     id: 'cartes',
@@ -152,12 +176,16 @@ export interface LabState {
   /** Éclaireurs restants (La route). */
   scouts: number
   won: boolean
+  /** Bâtiments évolués obtenus au dernier combat. */
+  made: string[]
+  /** La seule chute permise est déjà passée (Le bastion). */
+  fallen: boolean
   /** Issue de la partie. `score` : points, couronnes ou vagues selon le style. */
   result: { success: boolean; score: number } | null
 }
 
 export const catalog = {
-  buildings,
+  buildings: [...buildings, ...evolved],
   plots,
   relics,
   opponents,
@@ -189,13 +217,51 @@ export function foeAt(run: RunState, round: number, elite: boolean, salt: number
   return foe
 }
 
+/** Recettes et soldes, comme dans les jeux de sac à dos. */
+export const hasRecipes = (mode: ModeId) => mode === 'recettes' || mode === 'bastion'
+
+export const isBoss = (wave: number) => wave % TUNING.bastion.bossEvery === 0
+/** Boss du bastion : tiré une fois pour toute la partie, donc connu dès la première vague. */
+export function bossAt(run: RunState, wave: number): Opponent {
+  const seed = deriveSeed(run.seed, 'boss', wave)
+  const foe = pickOpponent(catalog.opponents ?? [], seed, wave, true, plotShape)
+  if (!foe) throw new Error('Réserve d’adversaires vide')
+  return foe
+}
+
+/** Une caravane qui vient d'être tirée : parfois un ingrédient attendu, parfois des soldes. */
+export function dressShop(s: LabState): LabState {
+  if (!hasRecipes(s.mode)) return s
+  const rng = new Rng(deriveSeed(s.run.seed, 'sale', s.run.round, s.run.shopRolls))
+  const own = new Set([...s.run.buildings, ...s.run.reserve].map((b) => b.buildingId))
+  const missing = RECIPES.flatMap(({ parts: [a = '', b = ''] }) =>
+    own.has(a) === own.has(b) ? [] : [own.has(a) ? b : a],
+  ).filter((id) => !s.run.shop.some((o) => o.id === id))
+  const wanted =
+    missing.length > 0 && rng.chance(TUNING.partner)
+      ? missing[rng.int(0, missing.length - 1)]
+      : undefined
+  const slot = s.run.shop.findIndex((o) => o.kind === 'building' && !o.sold && !o.pinned)
+  const stock = s.run.shop.map((o, i) =>
+    wanted && i === slot ? { ...o, id: wanted, price: defOf(wanted).price } : o,
+  )
+  const shop = stock.map((o) =>
+    rng.chance(TUNING.sale) && o.kind === 'building' && !o.sold
+      ? { ...o, price: Math.ceil(o.price / 2) }
+      : o,
+  )
+  return { ...s, run: { ...s.run, shop } }
+}
+
 const ROUTE_NAMES = ['Pierrefeu', 'Val-Doré', 'Sombreval', 'Hautepierre', 'Brumecombe', 'Clairbois']
 const shiftOf = (mode: ModeId) =>
   mode === 'ordres' || mode === 'bastion' || mode === 'cartes' ? TUNING[mode].foeShift : 0
 
 /** Prépare la manche courante de `s.run` : adversaires, puis route ou boutique. */
-function prepare(s: LabState): LabState {
-  const { run, mode } = s
+function prepare(before: LabState): LabState {
+  const { mode } = before
+  const { run, made } = hasRecipes(mode) ? fuse(before.run, ctx) : { run: before.run, made: [] }
+  const s = { ...before, run, made }
   const elite = run.round % RUN_RULES.eliteEvery === 0
   const foes =
     mode === 'route'
@@ -203,7 +269,9 @@ function prepare(s: LabState): LabState {
           ...foeAt(run, run.round + f.shift, false, i),
           name: ROUTE_NAMES[(run.seed + run.round + i) % ROUTE_NAMES.length] ?? '',
         }))
-      : [foeAt(run, run.round + shiftOf(mode), elite, 0)]
+      : mode === 'bastion' && isBoss(run.round)
+        ? [bossAt(run, run.round)]
+        : [foeAt(run, run.round + shiftOf(mode), elite && mode !== 'bastion', 0)]
   const next: LabState = {
     ...s,
     foes,
@@ -213,12 +281,14 @@ function prepare(s: LabState): LabState {
     scouts: mode === 'route' ? TUNING.route.scouts : 0,
     phase: mode === 'route' ? 'path' : 'shop',
   }
-  return mode === 'cartes' ? { ...next, run: { ...run, seals: 0, shop: draw(next) } } : next
+  return mode === 'cartes'
+    ? { ...next, run: { ...run, seals: 0, shop: draw(next) } }
+    : dressShop(next)
 }
 
 export function start(mode: ModeId, faction: PlayableFaction, seed: number): LabState {
   const run = createRun({ seed, faction }, ctx)
-  const lives = mode === 'temoin' ? RUN_RULES.lives : mode === 'pari' ? 2 : 3
+  const lives = mode === 'temoin' || mode === 'recettes' ? RUN_RULES.lives : mode === 'pari' ? 2 : 3
   return prepare({
     mode,
     phase: 'shop',
@@ -232,6 +302,8 @@ export function start(mode: ModeId, faction: PlayableFaction, seed: number): Lab
     redrawn: false,
     scouts: 0,
     won: false,
+    made: [],
+    fallen: false,
     result: null,
   })
 }
@@ -288,6 +360,7 @@ export function battle(
   return simulateCombat({
     seed: deriveSeed(s.run.seed, 'combat', s.run.round, salt),
     defs: defOf,
+    library,
     rules: { baseHp: kingdomHp(RUN_RULES, s.run.round), snapshotEveryTicks },
     orders,
     a: { ...playerKingdom(s.run, ctx), ...(s.mode === 'bastion' ? { hpRatio: s.hp } : {}) },
@@ -336,12 +409,20 @@ export function settle(s: LabState, combat: CombatResult): LabState {
     }
     case 'bastion': {
       const { hp, maxHp } = combat.final.A
-      if (!won) return over({ ...next, hp: 0 }, false, run.wins)
-      const at = { ...next, hp: Math.min(1, hp / maxHp + TUNING.bastion.rest) }
-      return run.round >= MAX_ROUND ? over(at, true, run.wins) : at
+      const { goal, rest, bossRest, lastStand } = TUNING.bastion
+      if (!won) {
+        // Une chute permise, sauf à la dernière vague : la vague passe, sans compter.
+        if (s.fallen || run.round >= goal) return over({ ...next, hp: 0 }, false, run.wins)
+        return { ...next, hp: lastStand, fallen: true }
+      }
+      const boss = isBoss(run.round)
+      const at = { ...next, hp: Math.min(1, hp / maxHp + (boss ? bossRest : rest)) }
+      if (run.round >= goal) return over(at, true, run.wins)
+      return boss ? offerRelic(at) : at
     }
     default: {
-      const goal = s.mode === 'temoin' ? RUN_RULES.winsToWin : TUNING.ordres.goal
+      const goal =
+        s.mode === 'temoin' || s.mode === 'recettes' ? RUN_RULES.winsToWin : TUNING.ordres.goal
       if (run.wins >= goal) return over(next, true, run.wins)
       if (run.lives <= 0) return over(next, false, run.wins)
       return won && s.foes[s.foe]?.elite ? offerRelic(next) : next

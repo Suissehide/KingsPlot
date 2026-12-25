@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Labo KingsPlot</title>
-<meta name="claude:search" content="Laboratoire jouable d'un jeu de construction de royaume à combat automatique. On choisit un style de règles parmi six, on place des bâtiments sur une grille, on regarde le combat, puis on note l'envie de rejouer. Plateau de jeu médiéval sur fond de carte ocre. Autobattler, prototype, roguelike.">
+<meta name="claude:search" content="Laboratoire jouable d'un jeu de construction de royaume à combat automatique. On choisit un style de règles parmi sept, on place des bâtiments sur une grille, on regarde le combat, puis on note l'envie de rejouer. Plateau de jeu médiéval sur fond de carte ocre. Autobattler, prototype, roguelike.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600&display=swap">
 <style>
@@ -28,6 +28,7 @@ button.go{background:var(--red);color:#f6e7c4}button.ok{background:var(--buy);co
 .card .foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:4px}
 .card small,.note{color:var(--soft);font-size:15px}
 .play{display:grid;gap:16px;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}
+@media(min-width:761px){.play>.side:nth-child(2){grid-column:2;grid-row:1/span 2}.waves{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.waves .b{font-size:0}}
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}}
 .side{display:grid;gap:12px}
 .board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));aspect-ratio:9/6;background:var(--forest);border:3px solid var(--ink);border-radius:8px;padding:3px;position:relative}
@@ -50,6 +51,7 @@ button.go{background:var(--red);color:#f6e7c4}button.ok{background:var(--buy);co
 .log{min-height:7em;margin:0;padding:0;list-style:none}
 .track{display:grid;gap:6px}.track div{display:grid;grid-template-columns:9em 1fr 3em;gap:8px;align-items:center;font-size:16px}.track u{display:block;height:14px;background:var(--red);border-radius:3px}
 .big{font-family:"Grenze Gotisch",serif;font-size:44px;line-height:1}
+.recipe{font-size:16px}.hot{color:#8b2416}
 .warn{color:#8b2416;font-weight:700}
 </style>
 </head>
