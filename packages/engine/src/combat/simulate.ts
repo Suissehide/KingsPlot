@@ -28,8 +28,18 @@ export interface KingdomInput {
   placements: readonly Placement[]
   /** Effets du royaume entier (reliques). */
   effects?: readonly GlobalEffect[]
+  /** Part des PV au début du combat (1 par défaut) : royaume déjà blessé. */
+  hpRatio?: number
   /** Parcelles posées : leurs effets visent les bâtiments entièrement posés dessus. */
   plots?: readonly KingdomPlot[]
+}
+
+/** Ordre donné par un joueur pendant le combat, appliqué au début du tick `tick`. */
+export interface CombatOrder {
+  tick: number
+  side: Side
+  id: string
+  actions: readonly RuntimeAction[]
 }
 
 export interface CombatInput {
@@ -39,6 +49,8 @@ export interface CombatInput {
   defs: DefLookup
   library?: EffectLibrary
   rules?: Partial<CombatRules>
+  /** Un ordre ne change rien aux ticks d'avant : on peut rejouer le combat avec un ordre de plus. */
+  orders?: readonly CombatOrder[]
 }
 
 export interface CombatResult {
@@ -132,6 +144,15 @@ export function simulateCombat(input: CombatInput): CombatResult {
     B: initKingdom('B', setup.B, rules),
   }
 
+  for (const [side, from] of [
+    ['A', input.a],
+    ['B', input.b],
+  ] as const) {
+    if (from.hpRatio !== undefined) {
+      k[side].hp = Math.max(1, Math.round(k[side].maxHp * from.hpRatio))
+    }
+  }
+
   let tick = 0
   const snap = () => ({ A: snapshot(k.A), B: snapshot(k.B) })
 
@@ -151,6 +172,13 @@ export function simulateCombat(input: CombatInput): CombatResult {
     tick++
     const nowMs = tick * rules.tickMs
     const before = { A: k.A.hp, B: k.B.hp }
+
+    // 0. Ordres du joueur.
+    for (const o of input.orders ?? []) {
+      if (o.tick !== tick) continue
+      const ctx = { self: k[o.side], enemy: k[other(o.side)], uid: o.id, tick, rng, rules, events }
+      for (const action of o.actions) applyAction(action, ctx)
+    }
 
     // 1. Production.
     for (const s of [k.A, k.B]) {

@@ -742,7 +742,8 @@ export function growGroves(state: RunState, ctx: RunContext, steps = 1): RunStat
   return { ...state, buildings }
 }
 
-function startRound(state: RunState, ctx: RunContext): RunState {
+/** Manche suivante : Bosquets, nouvelle caravane, événement éventuel. */
+export function startRound(state: RunState, ctx: RunContext): RunState {
   const rolled = roll(
     {
       ...growGroves(state, ctx),

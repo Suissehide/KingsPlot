@@ -9,12 +9,15 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "runs": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/runs.ts",
     "opponents": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/opponents.ts",
+    "lab": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/lab/build.ts",
+    "lab:measure": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/lab/measure.ts",
     "sim": "pnpm --filter @kingsplot/data --filter @kingsplot/engine build && tsx src/sim.ts"
   },
   "devDependencies": {
     "@kingsplot/data": "workspace:*",
     "@kingsplot/engine": "workspace:*",
     "@types/node": "^22.19.0",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }

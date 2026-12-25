@@ -7,7 +7,7 @@ import { defs } from '../test-support/data.js'
 import { at } from '../test-support/helpers.js'
 import { RESOURCES } from '../types.js'
 import type { CombatEvent } from './events.js'
-import { simulateCombat } from './simulate.js'
+import { type CombatOrder, simulateCombat } from './simulate.js'
 
 function fight(a: Placement[], b: Placement[], seed = 1, rules?: Partial<CombatRules>) {
   return simulateCombat({
@@ -57,6 +57,29 @@ describe('déroulé du combat', () => {
     expect(r.reason).toBe('ko')
     expect(r.winner).toBe('A')
     expect(r.ticks).toBeLessThan(maxTicks)
+  })
+
+  it('un ordre ne change rien avant son tick, puis agit ; un royaume blessé commence blessé', () => {
+    const input = {
+      seed: 3,
+      defs,
+      a: { placements: [at('B11', 0, 0)] },
+      b: { placements: [at('B11', 0, 0)], hpRatio: 0.5 },
+    }
+    const plain = simulateCombat(input)
+    const order = { tick: 100, side: 'A', id: 'wall', actions: [{ type: 'gainArmor', amount: 9 }] }
+    const helped = simulateCombat({ ...input, orders: [order as CombatOrder] })
+    const early = (e: CombatEvent[]) => e.filter((x) => x.tick < 100)
+    expect(early(helped.events)).toEqual(early(plain.events))
+    expect(helped.events).toContainEqual({
+      type: 'armor',
+      tick: 100,
+      side: 'A',
+      uid: 'wall',
+      amount: 9,
+    })
+    const start = plain.events.find((e) => e.type === 'combatStart')
+    expect(start?.type === 'combatStart' && start.kingdoms.B.hp).toBe(DEFAULT_RULES.baseHp / 2)
   })
 
   it('un bâtiment Actif se déclenche au bout de son cooldown (tick de 100 ms)', () => {
