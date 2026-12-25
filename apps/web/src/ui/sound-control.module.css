@@ -1,0 +1,103 @@
+/* Réglage rapide du son dans les menus : bouton, curseur à poignée en losange, valeur. */
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--kp-touch-target-min);
+  font-weight: 700;
+}
+
+/* Posé sur la carte (menu principal) : plaque sombre, texte crème */
+.map {
+  padding: 4px 14px 4px 5px;
+  border-radius: 999px;
+  background: rgb(26 13 8 / 0.6);
+  color: var(--kp-color-ui-text-on-map);
+}
+
+.parchment {
+  color: var(--kp-color-ui-ink);
+}
+
+.button {
+  position: relative;
+  flex: none;
+}
+
+/* Son coupé : l'icône est barrée */
+.silent .button::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+.slider {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: var(--kp-touch-target-min);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1.5px solid var(--kp-color-ui-ink);
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--kp-color-ui-brass) var(--level),
+    var(--kp-color-ui-parchment-inset) var(--level)
+  );
+}
+
+.slider::-moz-range-track {
+  height: 5px;
+  border: 1.5px solid var(--kp-color-ui-ink);
+  border-radius: 4px;
+  background: var(--kp-color-ui-parchment-inset);
+}
+
+.slider::-moz-range-progress {
+  height: 5px;
+  border-radius: 4px;
+  background: var(--kp-color-ui-brass);
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5.5px;
+  border: 1.5px solid var(--kp-color-ui-ink);
+  border-radius: 2px;
+  background: var(--kp-color-ui-brass-light);
+  transform: rotate(45deg);
+}
+
+.slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--kp-color-ui-ink);
+  border-radius: 2px;
+  background: var(--kp-color-ui-brass-light);
+  transform: rotate(45deg);
+}
+
+.silent .slider {
+  opacity: 0.55;
+}
+
+.value {
+  min-width: 3.4em;
+  text-align: right;
+  font-size: var(--kp-font-size-small);
+  font-variant-numeric: lining-nums tabular-nums;
+}
