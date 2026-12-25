@@ -98,3 +98,32 @@ passe), puis au plus 12 royaumes par manche (1 à 14) et par faction, moitié ga
 partent sans le kit du joueur (G-16) : Village Square 3×2 vide, ni Ferme ni Lumber Camp offerts. À relancer
 après tout changement d'équilibrage, puis vérifier avec `runs -- --exp opponents` (ligne
 « Réserve d'adversaires du jeu »).
+
+## Laboratoire de règles
+
+```
+pnpm --filter @kingsplot/balance lab                        # page jouable : tools/balance/dist/lab.html
+pnpm --filter @kingsplot/balance lab:measure -- --runs 400  # comparaison par joueurs automatiques
+```
+
+Prototype séparé du jeu (`src/lab/`) : la règle actuelle et cinq autres styles, avec les mêmes
+bâtiments et les mêmes combats. Les réglages sont dans `TUNING` (`src/lab/modes.ts`). Le moteur a
+gagné deux entrées facultatives pour lui : `orders` (ordres en plein combat) et `hpRatio` (royaume
+déjà blessé).
+
+Mesures du 2026-12-25, 400 parties par ligne. « Réfléchi » achète avec une méthode simple et fait
+les choix propres au style avec soin ; les deux autres tirent ces choix, ou tout, au sort.
+
+| Style | Réussites ou score : réfléchi | Choix du style au hasard | Tout au hasard | Échecs de justesse (réfléchi) |
+| --- | --- | --- | --- | --- |
+| Règle actuelle | 39 % | — | 49 % | 21 % |
+| La route | 41 % | 12 % | 15 % | 55 % |
+| Quitte ou double | 8,2 couronnes | 3,7 | 3,7 | — |
+| Ordres de guerre | 39 % | 26 % | 30 % | 15 % |
+| Le bastion | 4,3 vagues | 3,7 | 2,9 | — |
+| Pioche royale | 31 % | — | 37 % | 18 % |
+
+Un échec de justesse atteint au moins 70 % de l'objectif. Un grand écart entre les joueurs montre
+que les décisions comptent ; il ne montre pas que le style est amusant. La méthode d'achat du
+joueur réfléchi est rudimentaire : qu'elle ne batte pas le hasard ne prouve pas qu'un humain ne le
+ferait pas (le joueur attentif de `sim`, qui essaie ses achats en combat, gagne 99 % des runs).

@@ -133,7 +133,7 @@ function balance(ids: readonly string[]): Record<Res, number> {
 
 // ── Joueur automatique ──────────────────────────────────────────────────────────────────────
 
-function offerScore(state: RunState, id: string): number {
+export function offerScore(state: RunState, id: string): number {
   const d = def(id)
   let s = RARITY_VALUE[d.rarity as keyof typeof RARITY_VALUE] * 10
   if (d.faction !== 'neutral') s += 2
@@ -148,7 +148,7 @@ function offerScore(state: RunState, id: string): number {
   return s
 }
 
-function bestSpot(state: RunState, id: string): { origin: Cell; rotation: Rotation } | null {
+export function bestSpot(state: RunState, id: string): { origin: Cell; rotation: Rotation } | null {
   const used = new Set(state.buildings.flatMap((b) => buildingCells(ctx, b)).map(key))
   let best: { origin: Cell; rotation: Rotation } | null = null
   let bestScore = -1
@@ -172,7 +172,10 @@ function bestSpot(state: RunState, id: string): { origin: Cell; rotation: Rotati
   return best
 }
 
-function plotSpot(state: RunState, plotId: string): { origin: Cell; rotation: Rotation } | null {
+export function plotSpot(
+  state: RunState,
+  plotId: string,
+): { origin: Cell; rotation: Rotation } | null {
   const cells = plotCells(state, ctx)
   const shape = catalog.plots.find((p) => p.id === plotId)?.shape
   if (!shape) return null
