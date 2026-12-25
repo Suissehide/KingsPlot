@@ -40,6 +40,7 @@ import { CityStats, ProjectionLine } from '@/game/city-stats'
 import { MiniKingdom } from '@/game/mini-kingdom'
 import { type BoardPreview, type BoardReach, boardIndex, cellKey, RunBoard } from '@/game/run-board'
 import { useContent, useT } from '@/i18n'
+import { sfx } from '@/lib/sfx'
 import { ctxOf, useGame } from '@/state/store'
 import {
   HudCounter,
@@ -207,6 +208,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
 
   const pick = (h: Held) => {
     setHeld(h)
+    sfx.play('pick')
     setPendingSell(null)
     setHovered(undefined)
     if (h.kind === 'building') {
@@ -469,8 +471,10 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return
-      if (e.key === 'r' || e.key === 'R') setRotation((r) => nextRotation(r))
-      else if (e.key === 'Escape') {
+      if (e.key === 'r' || e.key === 'R') {
+        setRotation((r) => nextRotation(r))
+        if (heldRef.current) sfx.play('rotate')
+      } else if (e.key === 'Escape') {
         if (heldRef.current) release()
         else onPause()
       } else if ((e.key === 'c' || e.key === 'C') && !heldRef.current) fight()
@@ -559,6 +563,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
   useEffect(() => () => clearTimeout(leaveTimer.current), [])
   const newCaravan = () => {
     if (leaving) return
+    if (run.seals >= reroll) sfx.play('caravan')
     if (options.reducedMotion || run.seals < reroll) {
       store().reroll()
       return

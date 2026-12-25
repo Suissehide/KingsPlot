@@ -7,6 +7,7 @@ import { BuildingModel } from '@/game/building-model'
 import { buildingById } from '@/game/catalog'
 import { MiniKingdom } from '@/game/mini-kingdom'
 import { useContent, useT } from '@/i18n'
+import { sfx } from '@/lib/sfx'
 import { type RunSummary, useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { HudCounter, PlateButton, RibbonButton } from '@/ui/components'
@@ -35,6 +36,11 @@ export function RunEndScreen() {
   useEffect(() => {
     if (hydrated && !summary) router.replace('/')
   }, [hydrated, summary, router])
+
+  const unlocked = Boolean(summary?.rewards.unlocked)
+  useEffect(() => {
+    if (unlocked) sfx.play('unlock')
+  }, [unlocked])
 
   if (!hydrated || !summary) {
     return (

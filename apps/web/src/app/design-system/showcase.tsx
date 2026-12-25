@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { EventChoiceCard } from '@/game/event-choice'
 import type { ChoiceTerms } from '@/game/event-terms'
+import { sfx } from '@/lib/sfx'
+import { CUES } from '@/lib/sounds'
 import {
   ArmorShield,
   CombatClock,
@@ -180,6 +182,14 @@ export function Showcase() {
             />
           ))}
         </div>
+      </Section>
+
+      <Section title="Bruitages (cliquer pour écouter)">
+        {CUES.map((cue) => (
+          <PlateButton key={cue} small onClick={() => sfx.play(cue)}>
+            {cue}
+          </PlateButton>
+        ))}
       </Section>
 
       <Section title="Icônes provisoires">

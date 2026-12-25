@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { LOCALES, useT } from '@/i18n'
+import { sfx } from '@/lib/sfx'
 import { type Options, useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, Segmented } from '@/ui/components'
@@ -29,8 +30,11 @@ export function OptionsScreen() {
   const t = useT()
   const o = t.options
 
-  const volume = (key: keyof Options['volume']) => (v: number) =>
+  const volume = (key: keyof Options['volume']) => (v: number) => {
     setOptions({ volume: { ...options.volume, [key]: v } })
+    // Un bruitage au nouveau volume, une fois celui-ci appliqué
+    if (key !== 'music') window.setTimeout(() => sfx.play('place'), 60)
+  }
 
   const download = () => {
     const blob = new Blob([exportSave()], { type: 'application/json' })
