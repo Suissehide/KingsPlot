@@ -169,6 +169,8 @@ export const options: typeof fr.options = {
   languageLabel: 'Interface language',
   sound: 'Sound',
   mute: 'Mute',
+  muted: 'Muted',
+  volume: 'Sound volume',
   master: 'Master',
   music: 'Music',
   effects: 'Effects',

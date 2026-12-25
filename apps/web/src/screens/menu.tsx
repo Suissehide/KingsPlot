@@ -7,6 +7,7 @@ import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton, RibbonButton } from '@/ui/components'
 import { RenownCounter } from '@/ui/kit'
+import { SoundControl } from '@/ui/sound-control'
 import { useStandardRouter } from '@/ui/standard-pass'
 import { World } from '@/ui/world'
 import styles from './menu.module.css'
@@ -53,6 +54,7 @@ export function MenuScreen() {
             <PlateButton icon="gear" onClick={() => go('/options')}>
               {m.options}
             </PlateButton>
+            <SoundControl />
           </nav>
           {run && <p className={styles.status}>{m.status(run.round, run.wins, run.lives)}</p>}
         </section>

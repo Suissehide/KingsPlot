@@ -210,6 +210,7 @@ Tous les bruitages sont dessinés par le code (`src/lib/synth.ts` : outils ; `sr
 - **Hiérarchie** (niveau perçu, champ `level`) : boutons ≈ −31 dB, soins et statuts ≈ −27, coups ≈ −20, critique et fanfares ≈ −15, coup de grâce −12.
 - **Un son dit quelque chose** : cor au début, embrasement, deux battements quand ton royaume passe sous 25 % de ses PV, critique posé par-dessus l'arme. Le son vient du côté du royaume concerné.
 - **Hors combat** : prendre, pivoter, poser, acheter, vendre, fusionner, épingler, nouvelle caravane, refus, étendard, relique, événement, déblocage. Pas de son au survol.
+- **Réglage rapide** (`SoundControl`, `src/ui/sound-control.tsx`) dans le menu principal et le menu pause : couper d'un clic, volume général au curseur. Musique et effets se règlent à part dans les Options.
 - Les sons fréquents ont plusieurs prises ; `gap` et la limite de voix évitent la bouillie en ×4.
 
 ## 12. Où vit chaque élément dans `apps/web`

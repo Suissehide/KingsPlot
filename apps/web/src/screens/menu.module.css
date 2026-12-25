@@ -146,12 +146,13 @@
 
 @media (max-width: 960px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     min-height: 0;
   }
 
   .left {
+    width: 100%;
     align-items: center;
     text-align: center;
   }

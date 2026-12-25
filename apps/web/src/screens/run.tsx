@@ -10,6 +10,7 @@ import { useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton, RoundButton } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
+import { SoundControl } from '@/ui/sound-control'
 import { useStandardPassing, useStandardRouter } from '@/ui/standard-pass'
 import { World } from '@/ui/world'
 import { EventScreen } from './event'
@@ -182,6 +183,7 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
         <PlateButton icon="gear" onClick={() => go('/options')}>
           {t.menu.options}
         </PlateButton>
+        <SoundControl tone="parchment" />
         <PlateButton icon="back" onClick={() => go('/')}>
           {r.quit}
         </PlateButton>

@@ -181,6 +181,8 @@ export const options = {
   languageLabel: "Langue de l'interface",
   sound: 'Son',
   mute: 'Couper le son',
+  muted: 'Coupé',
+  volume: 'Volume du son',
   master: 'Général',
   music: 'Musique',
   effects: 'Effets',
