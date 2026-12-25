@@ -89,6 +89,11 @@ export interface Config {
 }
 
 const byId = new Map(buildings.map((b) => [b.id, b]))
+/** Ajoute des bâtiments hors tableur (recettes du laboratoire). */
+export function addBuildings(defs: readonly RunCatalog['buildings'][number][]): void {
+  for (const d of defs) byId.set(d.id, d as unknown as (typeof buildings)[number])
+  ;(catalog as { buildings: RunCatalog['buildings'] }).buildings = [...catalog.buildings, ...defs]
+}
 export const def = (id: string) => {
   const d = byId.get(id)
   if (!d) throw new Error(id)

@@ -28,12 +28,16 @@ import {
 } from '@kingsplot/engine'
 import {
   battle,
+  bossAt,
   type Camp,
   camp,
   cashOut,
   chooseFoe,
   ctx,
   defOf,
+  dressShop,
+  hasRecipes,
+  isBoss,
   type LabState,
   MODES,
   type ModeId,
@@ -49,6 +53,7 @@ import {
   TUNING,
   takeRelic,
 } from './modes.js'
+import { pairs, RECIPES } from './recipes.js'
 
 const app = document.getElementById('app') as HTMLElement
 const FACTIONS: Record<PlayableFaction, string> = {
@@ -84,7 +89,9 @@ interface Note {
 }
 interface Saved {
   faction: PlayableFaction
-  notes: Partial<Record<ModeId, Note>>
+  /** `bastion1` : notes de la première version du bastion, dont les règles ont changé. */
+  notes: Partial<Record<ModeId | 'bastion1', Note>>
+  version?: number
   game: LabState | null
 }
 const KEY = 'kingsplot-lab-1'
@@ -92,6 +99,13 @@ const saved: Saved = { faction: 'crown', notes: {}, game: null }
 try {
   Object.assign(saved, JSON.parse(localStorage.getItem(KEY) ?? '{}'))
 } catch {}
+if (saved.version !== 2) {
+  if (saved.notes.bastion) saved.notes.bastion1 = saved.notes.bastion
+  delete saved.notes.bastion
+  if (saved.game)
+    saved.game = saved.game.mode === 'bastion' ? null : { ...saved.game, made: [], fallen: false }
+  saved.version = 2
+}
 const save = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(saved))
@@ -178,6 +192,10 @@ function roster(foe: Opponent): string {
 /** Ce que fait un bâtiment, en une ligne. */
 function describe(id: string): string {
   const d = defOf(id)
+  if (id.startsWith('E')) {
+    const price = d.costs.map((c) => `${c.amount} ${RES[c.resource]}`).join(' et ')
+    return `${contentEffect(id, 'fr')}${price ? ` Coûte ${price}.` : ''}`
+  }
   const bits: string[] = []
   if (d.damageMax) bits.push(`${d.damageMin}–${d.damageMax} dégâts`)
   if (d.cooldown) bits.push(`toutes les ${fr(d.cooldown)} s`)
@@ -189,6 +207,36 @@ function describe(id: string): string {
   const made = contentProduction(id, 'fr')
   if (made) bits.push(made)
   return [bits.join(', '), contentEffect(id, 'fr')].filter(Boolean).join('. ')
+}
+
+/** Les recettes d'un bâtiment. En gras, celles dont on possède déjà l'autre ingrédient. */
+function recipesOf(id: string): string {
+  const { run, mode } = game()
+  if (!hasRecipes(mode)) return ''
+  const own = new Set([...run.buildings, ...run.reserve].map((b) => b.buildingId))
+  const list = RECIPES.flatMap(({ id: result, parts: [a = '', b = ''] }) => {
+    const other = a === id ? b : b === id ? a : ''
+    if (!other) return []
+    const text = `avec ${esc(nameOf(other))} : ${esc(nameOf(result))}`
+    return [own.has(other) ? `<b class="hot">${text}</b>` : text]
+  })
+  return list.length ? `<span class="recipe">Recette ${list.join(' ; ')}</span>` : ''
+}
+/** Recettes prêtes à prendre au prochain combat, et celles qui viennent d'aboutir. */
+function recipeNews(): string {
+  const s = game()
+  if (!hasRecipes(s.mode)) return ''
+  const made = s.made.map(
+    (id) => `<p class="hot">Nouveau : <b>${esc(nameOf(id))}</b>. ${describe(id)}</p>`,
+  )
+  const ready = pairs(s.run, ctx).map((p) => {
+    const names = `${esc(nameOf(p.a.buildingId))} et ${esc(nameOf(p.b.buildingId))}`
+    return p.spot
+      ? `<p>${names} se touchent : ils deviendront <b>${esc(nameOf(p.recipe))}</b> après le combat.</p>`
+      : `<p class="warn">${names} se touchent, mais il manque de la place pour ${esc(nameOf(p.recipe))}.</p>`
+  })
+  const all = [...made, ...ready].join('')
+  return all && `<div class="info">${all}</div>`
 }
 
 function heldShape() {
@@ -239,19 +287,23 @@ function status(): string {
   const s = game()
   const { run, mode } = s
   const bits = [
-    `${mode === 'bastion' ? 'Vague' : mode === 'route' ? 'Étape' : 'Manche'} <b>${run.round}${mode === 'route' ? `/${TUNING.route.steps}` : ''}</b>`,
+    `${mode === 'bastion' ? 'Vague' : mode === 'route' ? 'Étape' : 'Manche'} <b>${run.round}${mode === 'route' ? `/${TUNING.route.steps}` : mode === 'bastion' ? `/${TUNING.bastion.goal}` : ''}</b>`,
   ]
   if (mode === 'route') bits.push(`Points <b>${s.points}/${TUNING.route.goal}</b>`)
   else if (mode === 'pari') bits.push(`Trésor <b>${s.pot}</b>`)
-  else if (mode === 'bastion') bits.push(`PV du bastion <b>${Math.round(s.hp * 100)} %</b>`)
+  else if (mode === 'bastion')
+    bits.push(`PV du bastion <b>${Math.round(s.hp * 100)} %</b>`, s.fallen ? 'Dernière chance' : '')
   else
     bits.push(
-      `Victoires <b>${run.wins}/${mode === 'temoin' ? RUN_RULES.winsToWin : TUNING.ordres.goal}</b>`,
+      `Victoires <b>${run.wins}/${mode === 'temoin' || mode === 'recettes' ? RUN_RULES.winsToWin : TUNING.ordres.goal}</b>`,
     )
   if (mode !== 'bastion') bits.push(`Vies <b>${run.lives}</b>`)
   if (mode !== 'cartes') bits.push(`Sceaux <b>${run.seals}</b>`)
   const name = MODES.find((m) => m.id === mode)?.name ?? ''
-  return `<header class="top"><h2>${name}</h2>${bits.map((b) => `<span>${b}</span>`).join('')}<button class="calm" data-do="home">Quitter</button></header>`
+  return `<header class="top"><h2>${name}</h2>${bits
+    .filter(Boolean)
+    .map((b) => `<span>${b}</span>`)
+    .join('')}<button class="calm" data-do="home">Quitter</button></header>`
 }
 
 function home(): string {
@@ -264,11 +316,11 @@ function home(): string {
   }).join('')
   const resume = saved.game && saved.game.phase !== 'over'
   const rated = MODES.some((m) => saved.notes[m.id]?.again)
-  return `<header><h1>Six façons de régner</h1><p>Les mêmes bâtiments et les mêmes combats, six jeux de règles. Essaie-les, puis note l’envie d’y revenir.</p></header>
+  return `<header><h1>Sept façons de régner</h1><p>Les mêmes bâtiments et les mêmes combats, sept jeux de règles. Essaie-les, puis note l’envie d’y revenir.</p></header>
   <div class="row"><label for="faction">Royaume</label><select id="faction">${PLAYABLE_FACTIONS.map((f) => `<option value="${f}"${f === saved.faction ? ' selected' : ''}>${FACTIONS[f]}</option>`).join('')}</select>${resume ? '<button class="ok" data-do="resume">Reprendre la partie en cours</button>' : ''}${rated ? '<button class="calm" data-do="copy">Copier mes notes</button>' : ''}<span role="status">${message}</span></div>
   <div class="cards">${cards}</div>`
 }
-const endless = (m: ModeId) => m === 'pari' || m === 'bastion'
+const endless = (m: ModeId) => m === 'pari'
 
 function path(): string {
   const s = game()
@@ -302,7 +354,8 @@ function shop(): string {
       const p = ctx.catalog.plots.find((x) => x.id === o.id)
       const isHeld = held?.from === 'shop' && held.index === n
       const size = (b ?? p)?.shape ?? ''
-      return `<button class="offer${isHeld ? ' held' : ''}" data-offer="${n}" style="--c:var(--${b?.faction ?? 'plot'})"${o.price > run.seals ? ' disabled' : ''}><b>${esc(nameOf(o.id))}${cards ? '' : ` : ${plural(o.price, 'Sceau').replace('Sceaus', 'Sceaux')}`}</b><span>${b ? describe(o.id) : `Parcelle. ${contentEffect(o.id, 'fr')}`}</span><small>${size}</small></button>`
+      const onSale = hasRecipes(mode) && b && b.price > 1 && o.price <= Math.ceil(b.price / 2)
+      return `<button class="offer${isHeld ? ' held' : ''}" data-offer="${n}" style="--c:var(--${b?.faction ?? 'plot'})"${o.price > run.seals ? ' disabled' : ''}><b>${esc(nameOf(o.id))}${cards ? '' : ` : ${plural(o.price, 'Sceau').replace('Sceaus', 'Sceaux')}`}</b><span>${b ? describe(o.id) : `Parcelle. ${contentEffect(o.id, 'fr')}`}</span>${b ? recipesOf(o.id) : ''}<small>${size}${onSale ? '. <b class="hot">Moitié prix</b>' : ''}</small></button>`
     })
     .join('')
   let hint = cards
@@ -322,7 +375,8 @@ function shop(): string {
     }
     tools += '<button class="calm" data-do="drop">Reposer</button>'
   }
-  const ownedInfo = piece && held?.from === 'owned' ? `<p>${describe(piece.id)}</p>` : ''
+  const ownedInfo =
+    piece && held?.from === 'owned' ? `<p>${describe(piece.id)}</p>${recipesOf(piece.id)}` : ''
   const reserve = run.reserve
     .map(
       (b) =>
@@ -350,8 +404,19 @@ function shop(): string {
   return `${status()}<div class="play"><div class="side">${myBoard(true)}
     <p role="status">${message ? `<span class="warn">${message}</span>` : hint}</p>${ownedInfo}
     <div class="row">${tools}</div>
+    ${recipeNews()}
     ${reserve ? `<div class="row"><span>Réserve</span>${reserve}</div>` : ''}
-    <div class="row"><button class="go" data-do="fight"${cards && s.picked < TUNING.cartes.picks ? ' disabled' : ''}>Combattre</button></div></div>${side}</div>`
+    <div class="row"><button class="go" data-do="fight"${cards && s.picked < TUNING.cartes.picks ? ' disabled' : ''}>Combattre</button></div></div>${side}${mode === 'bastion' && foe ? `<div class="side waves">${waves(foe)}</div>` : ''}</div>`
+}
+
+/** Le bastion : la vague qui arrive et le prochain boss. */
+function waves(foe: Opponent): string {
+  const { run } = game()
+  const every = TUNING.bastion.bossEvery
+  const next = Math.ceil((run.round + 1) / every) * every
+  const card = (title: string, f: Opponent) =>
+    `<div class="info"><h3>${title}</h3><p>${FACTIONS[f.faction]}</p>${foeBoard(f)}${roster(f)}</div>`
+  return `${card(isBoss(run.round) ? 'Le boss est là' : 'La vague qui arrive', foe)}${next <= TUNING.bastion.goal ? card(`Boss de la vague ${next}`, bossAt(run, next)) : ''}`
 }
 
 /** Dégâts infligés par bâtiment d'un camp, les plus gros d'abord. */
@@ -401,7 +466,7 @@ function after(): string {
     choices = `<p>La prochaine victoire ajoute <b>${gain}</b>. Une défaite emporte <b>${risk}</b>.</p><button class="ok" data-do="cash"${s.pot ? '' : ' disabled'}>Encaisser ${s.pot}</button><button class="go" data-do="next">Continuer</button>`
   } else if (s.mode === 'bastion') {
     const heal = Math.min(100, Math.round((s.hp + TUNING.bastion.repair) * 100))
-    choices = `<p>Le bastion tient à ${Math.round(s.hp * 100)} %. Tu n’as le temps que pour une chose.</p><button class="ok" data-camp="repair">Réparer jusqu’à ${heal} %</button><button data-camp="relic">Chercher une relique</button><button data-camp="seals">Prendre ${TUNING.bastion.seals} Sceaux</button>`
+    choices = `<p>${s.won ? '' : 'Les murs sont tombés, mais la garde a repris la place. La prochaine chute sera la dernière. '}Le bastion tient à ${Math.round(s.hp * 100)} %. Tu n’as le temps que pour une chose.</p><button class="ok" data-camp="repair">Réparer jusqu’à ${heal} %</button><button data-camp="relic">Chercher une relique</button><button data-camp="seals">Prendre ${TUNING.bastion.seals} Sceaux</button>`
   }
   return `${status()}<h1>${title}</h1>${report()}<div class="row">${choices}</div>`
 }
@@ -413,10 +478,11 @@ function relic(): string {
 
 const SCORE: Record<ModeId, (n: number) => string> = {
   temoin: (n) => `${plural(n, 'victoire')} sur ${RUN_RULES.winsToWin}`,
+  recettes: (n) => `${plural(n, 'victoire')} sur ${RUN_RULES.winsToWin}`,
   route: (n) => `${plural(n, 'point')} sur ${TUNING.route.goal}`,
   pari: (n) => `${plural(n, 'couronne')} dans le coffre`,
   ordres: (n) => `${plural(n, 'victoire')} sur ${TUNING.ordres.goal}`,
-  bastion: (n) => `${plural(n, 'vague')} repoussée${n > 1 ? 's' : ''}`,
+  bastion: (n) => `${plural(n, 'vague')} repoussée${n > 1 ? 's' : ''} sur ${TUNING.bastion.goal}`,
   cartes: (n) => `${plural(n, 'victoire')} sur ${TUNING.cartes.goal}`,
 }
 function end(): string {
@@ -603,14 +669,17 @@ function click(ev: Event): void {
     render()
   } else if (d.do === 'home') home_()
   else if (d.do === 'copy') {
-    const text = MODES.flatMap((m) => {
-      const n = saved.notes[m.id]
-      return n
-        ? [
-            `${m.name} : ${plural(n.games, 'partie')}, envie ${n.again ?? '?'}/5, contrôle ${n.control ?? '?'}/5, ${endless(m.id) ? `record ${n.best}` : plural(n.wins, 'réussite')}`,
-          ]
-        : []
-    }).join('\n')
+    const old = { id: 'bastion1' as const, name: 'Le bastion (première version)' }
+    const text = [...MODES, old]
+      .flatMap((m) => {
+        const n = saved.notes[m.id]
+        return n
+          ? [
+              `${m.name} : ${plural(n.games, 'partie')}, envie ${n.again ?? '?'}/5, contrôle ${n.control ?? '?'}/5, ${m.id === 'pari' || m.id === 'bastion1' ? `record ${n.best}` : plural(n.wins, 'réussite')}`,
+            ]
+          : []
+      })
+      .join('\n')
     navigator.clipboard.writeText(text).then(
       () => {
         message = 'Notes copiées.'
@@ -671,7 +740,7 @@ function click(ev: Event): void {
   } else if (d.do === 'sell' && held?.from === 'owned') {
     const r = sell(s.run, ctx, held.uid)
     act(r, s.mode === 'cartes' ? (n) => ({ ...n, run: { ...n.run, seals: 0 } }) : undefined)
-  } else if (d.do === 'reroll') act(reroll(s.run, ctx))
+  } else if (d.do === 'reroll') act(reroll(s.run, ctx), dressShop)
   else if (d.do === 'redraw') go(redraw(s))
   else if (d.do === 'skip') go(nextCard(s, s.run))
   else if (d.do === 'scout') {

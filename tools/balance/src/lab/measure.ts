@@ -11,15 +11,17 @@ import {
   buy,
   type CombatOrder,
   type CombatResult,
+  canPlace,
   type Destination,
   deriveSeed,
+  move,
   PLAYABLE_FACTIONS,
   type PlayableFaction,
   Rng,
   type RunState,
   sell,
 } from '@kingsplot/engine'
-import { bestSpot, offerScore, plotSpot, shopPhase } from '../runs.js'
+import { addBuildings, bestSpot, offerScore, plotSpot, shopPhase } from '../runs.js'
 import {
   battle,
   camp,
@@ -27,6 +29,7 @@ import {
   chooseFoe,
   ctx,
   foeAt,
+  hasRecipes,
   type LabState,
   MODES,
   type ModeId,
@@ -39,11 +42,15 @@ import {
   TUNING,
   takeRelic,
 } from './modes.js'
+import { evolved, pairs, RECIPES } from './recipes.js'
+
+addBuildings(evolved)
 
 const i = process.argv.indexOf('--runs')
 const RUNS = i > 0 ? Number(process.argv[i + 1]) : 200
 type Player = 'smart' | 'randomChoice' | 'random'
 const NO_SNAPSHOT = 0
+const REPAIR_UNDER = Number(process.env.RU ?? 0.7)
 
 /** Où poser une offre : fusion, plateau, sinon rien. */
 function destination(run: RunState, index: number): Destination | null {
@@ -120,6 +127,40 @@ function smartOrders(s: LabState): CombatOrder[] {
   return low ? [...list, order('remparts', low.tick + 5, round)] : list
 }
 
+/**
+ * Rapproche les ingrédients : achète celui qui complète une recette et le pose au contact de
+ * l'autre, puis déplace ceux qui sont déjà là. Renvoie la run inchangée si rien ne s'y prête.
+ */
+function seekRecipes(run: RunState): RunState {
+  let s = run
+  const spots = (id: string, uid?: string) => {
+    const out: Destination[] = []
+    for (let y = 0; y < 6; y++)
+      for (let x = 0; x < 9; x++)
+        for (const rotation of [0, 1] as const)
+          if (!canPlace(s, ctx, id, { x, y }, rotation, uid))
+            out.push({ to: 'board', origin: { x, y }, rotation })
+    return out
+  }
+  const ready = (r: RunState) => pairs(r, ctx).filter((p) => p.spot).length
+  for (const { parts } of RECIPES) {
+    for (const [have, want] of [parts, [...parts].reverse()]) {
+      if (!have || !want || !s.buildings.some((b) => b.buildingId === have)) continue
+      const index = s.shop.findIndex((o) => o.id === want && !o.sold && o.price <= s.seals)
+      const owned = s.buildings.find((b) => b.buildingId === want)
+      if (index < 0 && !owned) continue
+      for (const to of spots(want, owned?.uid)) {
+        const r = owned ? move(s, ctx, owned.uid, to) : buy(s, ctx, index, to)
+        if (r.ok && ready(r.state) > ready(s)) {
+          s = r.state
+          break
+        }
+      }
+    }
+  }
+  return s
+}
+
 interface Tally {
   runs: number
   success: number
@@ -130,6 +171,7 @@ interface Tally {
   swings: number
   failed: number
   nearMiss: number
+  made: number
 }
 
 /** L'avantage (part de PV) a-t-il changé de camp après les 5 premières secondes ? */
@@ -150,6 +192,7 @@ function play(mode: ModeId, faction: PlayableFaction, seed: number, player: Play
   const dice = player !== 'smart'
   let s = start(mode, faction, seed)
   while (s.phase !== 'over') {
+    if (s.phase === 'shop') t.made += s.made.length
     if (s.phase === 'path') {
       let pick = rng.int(0, 2)
       if (!dice) {
@@ -167,7 +210,9 @@ function play(mode: ModeId, faction: PlayableFaction, seed: number, player: Play
       if (mode === 'cartes') s = cards(s, player === 'random', rng)
       else if (player === 'random') s = { ...s, run: randomShop(s.run, rng) }
       else {
-        const plan = { ...s, run: shopPhase(s.run, { name: '', opponents: 'pool' }) }
+        const seek = (r: RunState) => (hasRecipes(mode) && !dice ? seekRecipes(r) : r)
+        const bought = shopPhase(seek(s.run), { name: '', opponents: 'pool' })
+        const plan = { ...s, run: seek(bought) }
         // La route : deux éclaireurs pour comparer deux plans d'achat.
         const other = { ...s, run: randomShop(s.run, rng) }
         const seen = dice ? null : scout(plan)
@@ -204,7 +249,7 @@ function play(mode: ModeId, faction: PlayableFaction, seed: number, player: Play
       s = go ? nextRound(s) : cashOut(s)
     } else if (mode === 'bastion') {
       const pick = (['repair', 'relic', 'seals'] as const)[rng.int(0, 2)] ?? 'repair'
-      s = camp(s, dice ? pick : s.hp < 0.7 ? 'repair' : 'relic')
+      s = camp(s, dice ? pick : s.hp < REPAIR_UNDER ? 'repair' : 'relic')
     } else s = nextRound(s)
   }
   const { success, score } = s.result ?? { success: false, score: 0 }
@@ -214,7 +259,12 @@ function play(mode: ModeId, faction: PlayableFaction, seed: number, player: Play
   if (success) t.success++
   else {
     t.failed++
-    const goal = mode === 'route' ? TUNING.route.goal : mode === 'temoin' ? 10 : TUNING.ordres.goal
+    const goal =
+      mode === 'route'
+        ? TUNING.route.goal
+        : mode === 'temoin' || mode === 'recettes' || mode === 'bastion'
+          ? 10
+          : TUNING.ordres.goal
     if (score >= goal * 0.7) t.nearMiss++
   }
 }
@@ -226,9 +276,9 @@ const PLAYERS: [Player, string][] = [
   ['random', 'tout au hasard'],
 ]
 console.log(
-  '| Style | Joueur | Réussites | Score moyen | Manches | Combats serrés | Renversements | Échecs de justesse |',
+  '| Style | Joueur | Réussites | Score moyen | Manches | Combats serrés | Renversements | Échecs de justesse | Recettes par partie |',
 )
-console.log('| --- | --- | --- | --- | --- | --- | --- | --- |')
+console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
 const only = process.argv.indexOf('--only')
 for (const m of MODES.filter((x) => only < 0 || process.argv[only + 1]?.includes(x.id))) {
   for (const [player, label] of PLAYERS) {
@@ -244,13 +294,14 @@ for (const m of MODES.filter((x) => only < 0 || process.argv[only + 1]?.includes
       swings: 0,
       failed: 0,
       nearMiss: 0,
+      made: 0,
     }
     for (let n = 0; n < RUNS; n++) {
       play(m.id, PLAYABLE_FACTIONS[n % 4] ?? 'crown', 70_000 + n, player, t)
     }
-    const endless = m.id === 'pari' || m.id === 'bastion'
+    const endless = m.id === 'pari'
     console.log(
-      `| ${m.name} | ${label} | ${m.id === 'bastion' ? '—' : pct(t.success, t.runs)} | ${(t.score / t.runs).toFixed(1)} | ${(t.rounds / t.runs).toFixed(1)} | ${pct(t.tight, t.fights)} | ${pct(t.swings, t.fights)} | ${endless ? '—' : pct(t.nearMiss, t.failed)} |`,
+      `| ${m.name} | ${label} | ${pct(t.success, t.runs)} | ${(t.score / t.runs).toFixed(1)} | ${(t.rounds / t.runs).toFixed(1)} | ${pct(t.tight, t.fights)} | ${pct(t.swings, t.fights)} | ${endless ? '—' : pct(t.nearMiss, t.failed)} | ${hasRecipes(m.id) ? (t.made / t.runs).toFixed(1) : '—'} |`,
     )
   }
 }
