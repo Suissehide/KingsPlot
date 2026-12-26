@@ -310,7 +310,7 @@ export const bastion: typeof fr.bastion = {
     classic: { name: 'Campaign', pitch: 'Win 10 fights before you lose all your lives.' },
     bastion: {
       name: 'The Bastion',
-      pitch: 'Hold for 10 waves. Lost HP only partly comes back, and you may fall only once.',
+      pitch: 'Hold for 10 waves. Lost HP only partly comes back between waves.',
     },
   },
   round: (round) => `Wave ${round}`,
@@ -321,7 +321,7 @@ export const bastion: typeof fr.bastion = {
   bossNow: 'The boss is here',
   bossAt: (round) => `Wave ${round} boss`,
   subtitle: (round, boss, opponent) => `Wave ${round}, ${boss ? 'boss' : 'against'} ${opponent}`,
-  waves: (n, of) => `${n} wave${n > 1 ? 's' : ''} repelled out of ${of}`,
+  waves: (n, of) => `${n} wave${n > 1 ? 's' : ''} out of ${of}`,
   camp: 'Before the next wave',
   holds: (percent) => `The bastion stands at ${percent}%. You only have time for one thing.`,
   lastChance: 'The next fall will be the last.',
@@ -332,5 +332,5 @@ export const bastion: typeof fr.bastion = {
   triumphLine: (wins) => `${wins} waves repelled: the bastion stands.`,
   fallenLine: (round) => `The bastion fell on wave ${round}.`,
   status: (round, wins, lives) =>
-    `Bastion in progress: wave ${round}, ${wins} repelled, ${lives > 1 ? 'one fall allowed' : 'last chance'}`,
+    `Bastion in progress: wave ${round}, ${wins} repelled, ${lives} ${lives > 1 ? 'lives' : 'life'}`,
 }

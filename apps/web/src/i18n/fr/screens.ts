@@ -334,8 +334,7 @@ export const bastion = {
     },
     bastion: {
       name: 'Le bastion',
-      pitch:
-        'Tiens 10 vagues. Les PV perdus ne reviennent pas tous, et une seule chute est permise.',
+      pitch: "Tiens 10 vagues. Les PV perdus ne reviennent pas tous d'une vague à l'autre.",
     },
   },
   round: (round: number) => `Vague ${round}`,
@@ -347,8 +346,7 @@ export const bastion = {
   bossAt: (round: number) => `Boss de la vague ${round}`,
   subtitle: (round: number, boss: boolean, opponent: string) =>
     `Vague ${round}, ${boss ? 'boss' : 'contre'} ${opponent}`,
-  waves: (n: number, of: number) =>
-    `${n} vague${n > 1 ? 's' : ''} repoussée${n > 1 ? 's' : ''} sur ${of}`,
+  waves: (n: number, of: number) => `${n} vague${n > 1 ? 's' : ''} sur ${of}`,
   camp: 'Avant la prochaine vague',
   holds: (percent: number) =>
     `Le bastion tient à ${percent} %. Tu n'as le temps que pour une chose.`,
@@ -360,5 +358,5 @@ export const bastion = {
   triumphLine: (wins: number) => `${wins} vagues repoussées : le bastion tient bon.`,
   fallenLine: (round: number) => `Le bastion est tombé à la vague ${round}.`,
   status: (round: number, wins: number, lives: number) =>
-    `Bastion en cours : vague ${round}, ${wins} repoussée${wins > 1 ? 's' : ''}, ${lives > 1 ? 'une chute permise' : 'dernière chance'}`,
+    `Bastion en cours : vague ${round}, ${wins} repoussée${wins > 1 ? 's' : ''}, ${lives} vie${lives > 1 ? 's' : ''}`,
 }
