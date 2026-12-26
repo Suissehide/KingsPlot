@@ -9,7 +9,9 @@ import {
   buyBonus,
   buyFaction,
   buyUnlock,
+  type CampChoice,
   type CombatResult,
+  camp,
   chooseRelic,
   createRun,
   type Destination,
@@ -25,6 +27,7 @@ import {
   type Rotation,
   type RunContext,
   type RunError,
+  type RunMode,
   type RunOutcome,
   type RunRewards,
   type RunState,
@@ -97,7 +100,7 @@ interface GameState {
   notice: string | null
 
   hydrate: () => Promise<void>
-  newRun: (faction: PlayableFaction) => void
+  newRun: (faction: PlayableFaction, mode?: RunMode) => void
   act: (fn: (run: RunState, ctx: RunContext) => RunOutcome) => boolean
   buy: (index: number, dest: Destination) => boolean
   move: (uid: string, dest: Destination) => boolean
@@ -109,6 +112,8 @@ interface GameState {
   fight: () => void
   dismissCombat: () => void
   chooseRelic: (id: string | null) => void
+  /** Le bastion : choix entre deux vagues. */
+  camp: (choice: CampChoice) => void
   /** Choix `index` de l'événement en attente ; `targetUid` pour un niveau au choix. */
   resolveEvent: (index: number, targetUid?: string) => boolean
   abandon: () => void
@@ -196,10 +201,10 @@ export const useGame = create<GameState>((set, get) => {
       })
     },
 
-    newRun: (faction) => {
+    newRun: (faction, mode = 'classic') => {
       const seed = (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0
       commit({
-        run: createRun({ seed, faction }, ctxOf(get().meta)),
+        run: createRun({ seed, faction, mode }, ctxOf(get().meta)),
         lastCombat: null,
         notice: null,
       })
@@ -279,6 +284,13 @@ export const useGame = create<GameState>((set, get) => {
     chooseRelic: (id) => {
       const done = get().act((r, c) => chooseRelic(r, c, id))
       if (id) heard(done, 'relic')
+    },
+
+    camp: (choice) => {
+      heard(
+        get().act((r, c) => camp(r, c, choice)),
+        choice === 'seals' ? 'sell' : 'place',
+      )
     },
 
     resolveEvent: (index, targetUid) => {

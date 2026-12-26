@@ -285,7 +285,7 @@ function status(): string {
   const s = game()
   const { run, mode } = s
   const bits = [
-    `${mode === 'bastion' ? 'Vague' : mode === 'route' ? 'Étape' : 'Manche'} <b>${run.round}${mode === 'route' ? `/${TUNING.route.steps}` : mode === 'bastion' ? `/${TUNING.bastion.goal}` : ''}</b>`,
+    `${mode === 'bastion' ? 'Vague' : mode === 'route' ? 'Étape' : 'Manche'} <b>${run.round}${mode === 'route' ? `/${TUNING.route.steps}` : mode === 'bastion' ? `/${TUNING.bastion.waves}` : ''}</b>`,
   ]
   if (mode === 'route') bits.push(`Points <b>${s.points}/${TUNING.route.goal}</b>`)
   else if (mode === 'pari') bits.push(`Trésor <b>${s.pot}</b>`)
@@ -414,7 +414,7 @@ function waves(foe: Opponent): string {
   const next = Math.ceil((run.round + 1) / every) * every
   const card = (title: string, f: Opponent) =>
     `<div class="info"><h3>${title}</h3><p>${FACTIONS[f.faction]}</p>${foeBoard(f)}${roster(f)}</div>`
-  return `${card(isBoss(run.round) ? 'Le boss est là' : 'La vague qui arrive', foe)}${next <= TUNING.bastion.goal ? card(`Boss de la vague ${next}`, bossAt(run, next)) : ''}`
+  return `${card(isBoss(run.round) ? 'Le boss est là' : 'La vague qui arrive', foe)}${next <= TUNING.bastion.waves ? card(`Boss de la vague ${next}`, bossAt(run, next)) : ''}`
 }
 
 /** Dégâts infligés par bâtiment d'un camp, les plus gros d'abord. */
@@ -479,7 +479,7 @@ const SCORE: Record<ModeId, (n: number) => string> = {
   route: (n) => `${plural(n, 'point')} sur ${TUNING.route.goal}`,
   pari: (n) => `${plural(n, 'couronne')} dans le coffre`,
   ordres: (n) => `${plural(n, 'victoire')} sur ${TUNING.ordres.goal}`,
-  bastion: (n) => `${plural(n, 'vague')} repoussée${n > 1 ? 's' : ''} sur ${TUNING.bastion.goal}`,
+  bastion: (n) => `${plural(n, 'vague')} repoussée${n > 1 ? 's' : ''} sur ${TUNING.bastion.waves}`,
   cartes: (n) => `${plural(n, 'victoire')} sur ${TUNING.cartes.goal}`,
 }
 function end(): string {

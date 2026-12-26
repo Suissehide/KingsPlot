@@ -1,14 +1,21 @@
 'use client'
 
-import { BOARD_HEIGHT, BOARD_WIDTH, footprint, META_RULES, RUN_RULES } from '@kingsplot/engine'
+import {
+  BOARD_HEIGHT,
+  BOARD_WIDTH,
+  footprint,
+  META_RULES,
+  modeOf,
+  runGoal,
+} from '@kingsplot/engine'
 import { useRouter } from 'next/navigation'
 import { type CSSProperties, useEffect } from 'react'
 import { BuildingModel } from '@/game/building-model'
 import { buildingById } from '@/game/catalog'
 import { MiniKingdom } from '@/game/mini-kingdom'
-import { useContent, useT } from '@/i18n'
+import { roundTitle, useContent, useT } from '@/i18n'
 import { sfx } from '@/lib/sfx'
-import { type RunSummary, useGame } from '@/state/store'
+import { ctxOf, type RunSummary, useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { HudCounter, PlateButton, RibbonButton } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
@@ -67,7 +74,7 @@ export function RunEndScreen() {
       <div className={styles.veil} aria-hidden="true" />
 
       <header className={styles.hud}>
-        <span className={styles.round}>{t.run.round(run.round)}</span>
+        <span className={styles.round}>{roundTitle(t, run.round, modeOf(run))}</span>
         <span
           className={styles.hearts}
           role="img"
@@ -84,7 +91,7 @@ export function RunEndScreen() {
         </span>
         <HudCounter
           symbol="c-trophy"
-          value={`${run.wins}/${RUN_RULES.winsToWin}`}
+          value={`${run.wins}/${runGoal(ctxOf(meta), modeOf(run))}`}
           label={t.shop.wins}
         />
         <span
@@ -129,7 +136,9 @@ export function RunEndScreen() {
               {victory ? t.roundResult.triumph : t.roundResult.fallen}
             </RibbonTitle>
             <p className={styles.line}>
-              {victory ? e.triumphLine(run.wins) : e.fallenLine(run.round)}
+              {victory
+                ? (run.bastion ? t.bastion : e).triumphLine(run.wins)
+                : (run.bastion ? t.bastion : e).fallenLine(run.round)}
             </p>
           </div>
           <div className={styles.domain}>

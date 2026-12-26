@@ -100,8 +100,14 @@ export interface Offer {
   gift?: boolean
 }
 
-/** `event` : un événement attend un choix avant la boutique (G-18). */
-export type RunPhase = 'shop' | 'event' | 'reward' | 'over'
+/**
+ * `event` : un événement attend un choix avant la boutique (G-18).
+ * `camp` : au bastion, un choix entre deux vagues (réparer, relique ou Sceaux).
+ */
+export type RunPhase = 'shop' | 'event' | 'camp' | 'reward' | 'over'
+
+/** `classic` : vies et victoires. `bastion` : tenir des vagues avec un royaume blessé (G-23). */
+export type RunMode = 'classic' | 'bastion'
 
 /** Ce qu'un événement résolu a donné, pour l'affichage. */
 export interface EventResult {
@@ -129,6 +135,8 @@ export interface RunState {
   version: 2
   seed: number
   faction: PlayableFaction
+  /** Présent au bastion seulement : part des PV restants, entre 0 et 1. */
+  bastion?: { hp: number }
   phase: RunPhase
   round: number
   seals: number

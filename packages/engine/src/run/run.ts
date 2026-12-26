@@ -42,6 +42,7 @@ import type {
   PlayableFaction,
   RunCatalog,
   RunMeta,
+  RunMode,
   RunState,
 } from './types.js'
 
@@ -238,6 +239,23 @@ export function upgradeRun(
 export interface NewRunInput {
   seed: number
   faction: PlayableFaction
+  mode?: RunMode
+}
+
+export const modeOf = (state: Pick<RunState, 'bastion'>): RunMode =>
+  state.bastion ? 'bastion' : 'classic'
+
+/** Vies de départ : celles du mode, plus le bonus permanent. */
+export function startingLives(ctx: RunContext, mode: RunMode): number {
+  const rules = rulesOf(ctx)
+  const base = mode === 'bastion' ? rules.bastion.lives : rules.lives
+  return base + (ctx.meta.bonuses.lives ?? 0) * META_RULES.bonuses.lives.perRank
+}
+
+/** Victoires à atteindre, ou vagues à tenir au bastion. */
+export function runGoal(ctx: RunContext, mode: RunMode): number {
+  const rules = rulesOf(ctx)
+  return mode === 'bastion' ? rules.bastion.waves : rules.winsToWin
 }
 
 /**
@@ -264,7 +282,8 @@ export function createRun(input: NewRunInput, ctx: RunContext): RunState {
     phase: 'shop',
     round: 1,
     seals: rules.startingSeals + bonus('seals') * META_RULES.bonuses.seals.perRank,
-    lives: rules.lives + bonus('lives') * META_RULES.bonuses.lives.perRank,
+    lives: startingLives(ctx, input.mode ?? 'classic'),
+    ...(input.mode === 'bastion' ? { bastion: { hp: 1 } } : {}),
     wins: 0,
     losses: 0,
     relics: [],
@@ -528,6 +547,7 @@ export function isElite(rules: RunRules, round: number): boolean {
 
 /** Le combat de la manche courante est-il une élite (toutes les 3 manches ou par événement) ? */
 export function isEliteRound(state: RunState, ctx: RunContext): boolean {
+  if (state.bastion) return state.round % rulesOf(ctx).bastion.bossEvery === 0
   return isElite(rulesOf(ctx), state.round) || state.eliteRound === state.round
 }
 
@@ -589,15 +609,30 @@ export interface FightResult {
 export function opponentFor(state: RunState, ctx: RunContext): Opponent {
   const rules = rulesOf(ctx)
   const elite = isEliteRound(state, ctx)
+  // Bastion : une vague ordinaire vient d'une manche plus tôt, un boss de la sienne.
+  const shift = state.bastion && !elite ? rules.bastion.foeShift : 0
+  const round = Math.max(1, state.round + shift)
+  const seed = state.bastion ? deriveSeed(state.seed, 'wave', state.round) : state.seed
   return (
     pickOpponent(
       ctx.catalog.opponents ?? [],
-      state.seed,
-      state.round,
+      seed,
+      round,
       elite,
       (id) => ctx.catalog.plots.find((p) => p.id === id)?.shape,
-    ) ?? generateOpponent(ctx.catalog, rules, state.seed, state.round, elite)
+    ) ?? generateOpponent(ctx.catalog, rules, seed, round, elite)
   )
+}
+
+/** Prochain boss du bastion après la vague courante, connu à l'avance ; rien s'il n'y en a plus. */
+export function nextBoss(
+  state: RunState,
+  ctx: RunContext,
+): { round: number; opponent: Opponent } | null {
+  if (!state.bastion) return null
+  const { bossEvery, waves } = rulesOf(ctx).bastion
+  const round = (Math.floor(state.round / bossEvery) + 1) * bossEvery
+  return round > waves ? null : { round, opponent: opponentFor({ ...state, round }, ctx) }
 }
 
 /** Sceaux gagnés à la fin du combat de la manche, selon l'issue (reliques comprises). */
@@ -629,12 +664,13 @@ export function fight(
     defs,
     library: EFFECTS,
     rules: { baseHp: kingdomHp(rules, state.round), ...combatRules },
-    a: player,
+    a: { ...player, ...(state.bastion ? { hpRatio: state.bastion.hp } : {}) },
     b: { placements: opponent.placements, plots: opponent.plots ?? [] },
   })
 
   const won = combat.winner === 'A'
-  const draw = combat.winner === 'draw'
+  // Au bastion, une égalité ne repousse pas la vague : elle compte comme une chute.
+  const draw = combat.winner === 'draw' && !state.bastion
   const rebirth =
     !won && !draw && !state.rebirthUsed && state.relics.some((r) => RELICS[r]?.run === 'rebirth')
   const lifeLost = !won && !draw && !rebirth
@@ -673,18 +709,52 @@ export function fight(
     ],
   }
 
-  if (next.wins >= rules.winsToWin) next = { ...next, phase: 'over', outcome: 'victory' }
+  if (state.bastion) next = afterWave(next, ctx, won, combat.final.A)
+  else if (next.wins >= rules.winsToWin) next = { ...next, phase: 'over', outcome: 'victory' }
   else if (next.lives <= 0) next = { ...next, phase: 'over', outcome: 'defeat' }
-  else if (won && opponent.elite) {
-    next = {
-      ...next,
-      phase: 'reward',
-      relicChoices: relicOffer(next, ctx),
-      afterReward: 'nextRound',
-    }
-  } else next = startRound(next, ctx)
+  else if (won && opponent.elite) next = offerRelic(next, ctx)
+  else next = startRound(next, ctx)
 
   return { state: next, combat, opponent, sealsGained, lifeLost }
+}
+
+/** Issue d'une vague : PV gardés, repos, puis relique (boss) ou campement. */
+function afterWave(
+  state: RunState,
+  ctx: RunContext,
+  won: boolean,
+  { hp, maxHp }: { hp: number; maxHp: number },
+): RunState {
+  const { waves, rest, bossRest, lastStand } = rulesOf(ctx).bastion
+  if (state.lives <= 0 || (!won && state.round >= waves)) {
+    return { ...state, bastion: { hp: 0 }, phase: 'over', outcome: 'defeat' }
+  }
+  const boss = isEliteRound(state, ctx)
+  const left = won ? Math.min(1, hp / maxHp + (boss ? bossRest : rest)) : lastStand
+  const next: RunState = { ...state, bastion: { hp: left } }
+  if (state.round >= waves) return { ...next, phase: 'over', outcome: 'victory' }
+  return won && boss ? offerRelic(next, ctx) : { ...next, phase: 'camp' }
+}
+
+const offerRelic = (state: RunState, ctx: RunContext): RunState => ({
+  ...state,
+  phase: 'reward',
+  relicChoices: relicOffer(state, ctx),
+  afterReward: 'nextRound',
+})
+
+export type CampChoice = 'repair' | 'relic' | 'seals'
+
+/** Bastion : le seul choix permis entre deux vagues. */
+export function camp(state: RunState, ctx: RunContext, choice: CampChoice): RunOutcome {
+  if (state.phase !== 'camp' || !state.bastion) return fail('wrongPhase')
+  const { repair, seals } = rulesOf(ctx).bastion
+  if (choice === 'relic') return done(offerRelic(state, ctx))
+  const next =
+    choice === 'repair'
+      ? { ...state, bastion: { hp: Math.min(1, state.bastion.hp + repair) } }
+      : { ...state, seals: state.seals + seals }
+  return done(startRound(next, ctx))
 }
 
 /** Trois reliques prises en charge, pas encore possédées, selon la rareté de la manche. */
@@ -858,6 +928,8 @@ export function startRound(state: RunState, ctx: RunContext): RunState {
     true,
     true,
   )
+  // Pas d'événement au bastion : le campement est déjà un choix entre deux combats.
+  if (state.bastion) return rolled
   const event = drawEvent({
     rules: rulesOf(ctx),
     events: ctx.catalog.events ?? [],

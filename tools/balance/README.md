@@ -124,15 +124,15 @@ soin ; les deux autres tirent ces choix, ou tout, au sort.
 | La route | 43 % | 12 % | 12 % | 53 % | 1,2 |
 | Quitte ou double | 8,7 couronnes | 3,3 | 3,8 | — | 0,4 |
 | Ordres de guerre | 36 % | 20 % | 24 % | 9 % | 0,7 |
-| Le bastion | 29 % | 28 % | 28 % | 18 % | 0,8 |
+| Le bastion | 43 % | 41 % | 36 % | 24 % | 1,0 |
 | Pioche royale | 23 % | — | 26 % | 16 % | 0,0 |
 
 Effet de chaque ajout sur la règle actuelle (réfléchi / au hasard, contre l'ancienne réserve) : rien
 39 / 49 %, soldes 53 / 61 %, recettes 43 / 50 %, les deux 57 / 61 %, avec l'ingrédient attendu
 60 / 57 %. Contre la réserve réenregistrée : 44 / 45 %.
 
-Au bastion (mesuré le 2026-12-25, avant ces changements), réparer sous 70 % de PV et chercher une relique au-dessus réussit 43 % du temps, contre
-28 % en ne réparant presque jamais et 35 % en réparant toujours (400 parties chacun).
+Le bastion est aussi le second mode du jeu (G-23) : le labo reprend ses réglages (`RUN_RULES.bastion`).
+Ses vagues ordinaires viennent de deux manches plus tôt au lieu d'une (29 % de réussite sinon).
 
 Un bâtiment évolué au niveau de ses ingrédients ne gagne pas plus de combats que les deux séparés
 (13 recettes mesurées, aucune à plus de 1 point au-dessus, jusqu'à 11 points en dessous). Il

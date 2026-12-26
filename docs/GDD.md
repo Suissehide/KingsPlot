@@ -26,6 +26,10 @@ Méta (hors run) ──► Run ──► [Boutique ⇄ Placement] ──► Comb
 - **5 vies**. Une défaite retire 1 vie. La run est gagnée à **10 victoires** et perdue à 0 vie.
 - Une manche = une phase de boutique, puis un combat.
 
+Deux modes, choisis au lancement (G-23). La **campagne** : gagner 10 combats avant de perdre ses vies.
+**Le bastion** : tenir 10 vagues avec un royaume qui garde ses blessures ; entre deux vagues, une
+seule chose à faire (réparer, chercher une relique, prendre des Sceaux), et une seule chute permise.
+
 ### 2.2 Monnaie de run : les Sceaux
 Les Sceaux se gagnent hors combat : à chaque victoire, en moindre quantité à chaque défaite, et via des événements ou des reliques. On les dépense en boutique :
 

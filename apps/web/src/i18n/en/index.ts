@@ -2,6 +2,7 @@ import type { Messages } from '../messages'
 import { cityStats, combat, errors, game, preview, recipes, sandbox } from './game'
 import { labels } from './labels'
 import {
+  bastion,
   chooseKingdom,
   codex,
   common,
@@ -38,4 +39,5 @@ export const en: Messages = {
   options,
   shop,
   event,
+  bastion,
 }

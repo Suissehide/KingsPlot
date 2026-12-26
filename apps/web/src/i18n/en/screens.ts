@@ -303,3 +303,34 @@ export const event: typeof fr.event = {
     eliteDetail: 'A stronger opponent; a relic if you win',
   },
 }
+
+export const bastion: typeof fr.bastion = {
+  mode: 'Game mode',
+  modes: {
+    classic: { name: 'Campaign', pitch: 'Win 10 fights before you lose all your lives.' },
+    bastion: {
+      name: 'The Bastion',
+      pitch: 'Hold for 10 waves. Lost HP only partly comes back between waves.',
+    },
+  },
+  round: (round) => `Wave ${round}`,
+  goal: 'Waves to hold',
+  hp: 'Bastion HP',
+  boss: 'Boss',
+  incoming: 'Incoming wave',
+  bossNow: 'The boss is here',
+  bossAt: (round) => `Wave ${round} boss`,
+  subtitle: (round, boss, opponent) => `Wave ${round}, ${boss ? 'boss' : 'against'} ${opponent}`,
+  waves: (n, of) => `${n} wave${n > 1 ? 's' : ''} out of ${of}`,
+  camp: 'Before the next wave',
+  holds: (percent) => `The bastion stands at ${percent}%. You only have time for one thing.`,
+  lastChance: 'The next fall will be the last.',
+  repair: (percent) => `Repair to ${percent}%`,
+  relic: 'Look for a relic',
+  seals: (n) => `Take ${n} Seals`,
+  next: 'Next wave',
+  triumphLine: (wins) => `${wins} waves repelled: the bastion stands.`,
+  fallenLine: (round) => `The bastion fell on wave ${round}.`,
+  status: (round, wins, lives) =>
+    `Bastion in progress: wave ${round}, ${wins} repelled, ${lives} ${lives > 1 ? 'lives' : 'life'}`,
+}

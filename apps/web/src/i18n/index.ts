@@ -31,3 +31,10 @@ export function useContent() {
     [locale],
   )
 }
+
+/** « Manche 3 », ou « Vague 3 » au bastion. */
+export const roundTitle = (
+  t: ReturnType<typeof useT>,
+  round: number,
+  mode: 'classic' | 'bastion',
+) => (mode === 'bastion' ? t.bastion : t.run).round(round)

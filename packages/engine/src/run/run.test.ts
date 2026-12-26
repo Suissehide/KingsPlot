@@ -18,6 +18,7 @@ import {
 import { kingdomHp, RUN_RULES } from './rules.js'
 import {
   buy,
+  camp,
   canPlace,
   chooseRelic,
   createRun,
@@ -27,6 +28,8 @@ import {
   missingIngredients,
   move,
   movePlot,
+  nextBoss,
+  opponentFor,
   playerKingdom,
   type RunContext,
   recipePairs,
@@ -417,6 +420,78 @@ describe('recettes (G-22)', () => {
     const helped = seen([at('x', a, 2, 2)])
     expect(share(helped)).toBeGreaterThan(share(seen([])) * 1.5)
     expect(helped.flat().some((o) => o.id.startsWith('E'))).toBe(false)
+  })
+})
+
+describe('Le bastion (G-23)', () => {
+  const start = createRun({ seed: 4, faction: 'crown', mode: 'bastion' }, ctx)
+  /** Gagne à coup sûr (adversaire vide) ou perd à coup sûr (royaume vide). */
+  const wave = (s: RunState, win: boolean) => {
+    const foe = { ...opponentFor(s, ctx), ...(win ? { placements: [], plots: [] } : {}) }
+    return fight(win ? s : { ...s, buildings: [] }, ctx, defs, undefined, foe).state
+  }
+  const strong: RunState = {
+    ...start,
+    buildings: [
+      { uid: 'x', buildingId: 'B10', level: 3, origin: { x: 3, y: 1 }, rotation: 0 },
+      { uid: 'y', buildingId: 'B71', level: 3, origin: { x: 4, y: 1 }, rotation: 0 },
+    ],
+  }
+
+  it('garde les PV perdus d’une vague à l’autre et en rend une part', () => {
+    expect(start).toMatchObject({ lives: RUN_RULES.bastion.lives, bastion: { hp: 1 } })
+    const hurt = { ...strong, bastion: { hp: 0.3 } }
+    const result = fight(hurt, ctx, defs, undefined, {
+      ...opponentFor(hurt, ctx),
+      placements: [],
+      plots: [],
+    })
+    const first = result.combat.events[0]
+    if (first?.type !== 'combatStart') throw new Error('début de combat attendu')
+    expect(first.kingdoms.A.hp / first.kingdoms.A.maxHp).toBeCloseTo(0.3, 1)
+    const { hp, maxHp } = result.combat.final.A
+    expect(result.state).toMatchObject({ phase: 'camp', wins: 1 })
+    expect(result.state.bastion?.hp).toBeCloseTo(hp / maxHp + RUN_RULES.bastion.rest)
+  })
+
+  it('au campement, un seul choix : réparer, chercher une relique ou prendre des Sceaux', () => {
+    const at = { ...wave(strong, true), bastion: { hp: 0.4 } }
+    const repaired = ok(camp(at, ctx, 'repair'))
+    expect(repaired).toMatchObject({ phase: 'shop', round: 2 })
+    expect(repaired.bastion?.hp).toBeCloseTo(0.4 + RUN_RULES.bastion.repair)
+    expect(ok(camp(at, ctx, 'seals')).seals).toBe(at.seals + RUN_RULES.bastion.seals)
+    const relic = ok(camp(at, ctx, 'relic'))
+    expect(relic).toMatchObject({ phase: 'reward', round: 1 })
+    expect(ok(chooseRelic(relic, ctx, relic.relicChoices[0] ?? null))).toMatchObject({
+      phase: 'shop',
+      round: 2,
+      bastion: { hp: 0.4 },
+    })
+    expect(camp(repaired, ctx, 'repair')).toEqual({ ok: false, reason: 'wrongPhase' })
+  })
+
+  it('permet une chute, pas deux, et aucune à la dernière vague', () => {
+    const fallen = wave(start, false)
+    expect(fallen).toMatchObject({
+      phase: 'camp',
+      lives: 1,
+      wins: 0,
+      bastion: { hp: RUN_RULES.bastion.lastStand },
+    })
+    expect(wave(ok(camp(fallen, ctx, 'repair')), false).outcome).toBe('defeat')
+    expect(wave({ ...start, round: RUN_RULES.bastion.waves }, false).outcome).toBe('defeat')
+    expect(wave({ ...strong, round: RUN_RULES.bastion.waves }, true).outcome).toBe('victory')
+  })
+
+  it('annonce le boss, qui donne une relique, et ne tire pas d’événement', () => {
+    const boss = nextBoss(start, ctx)
+    expect(boss?.round).toBe(5)
+    const at = { ...strong, round: 5 }
+    expect(opponentFor(at, ctx)).toEqual(boss?.opponent)
+    expect(wave(at, true).phase).toBe('reward')
+    expect(nextBoss({ ...start, round: 10 }, ctx)).toBeNull()
+    const loud = { ...ctx, rules: { ...RUN_RULES, eventChance: 1 } }
+    expect(startRound({ ...start, round: 2 }, loud).phase).toBe('shop')
   })
 })
 

@@ -1,10 +1,11 @@
 'use client'
 
-import { RUN_RULES, type RunState } from '@kingsplot/engine'
+import { modeOf, type RunState, runGoal, startingLives } from '@kingsplot/engine'
 import { useState } from 'react'
+import { CampChoices } from '@/game/bastion'
 import { relicDef } from '@/game/catalog'
-import { useContent, useT } from '@/i18n'
-import { type LastCombat, useGame } from '@/state/store'
+import { roundTitle, useContent, useT } from '@/i18n'
+import { ctxOf, type LastCombat, useGame } from '@/state/store'
 import { PlateButton, RibbonButton } from '@/ui/components'
 import { cx, RelicNiche, RewardPlate, RibbonTitle } from '@/ui/kit'
 import { passStandard, useStandardRouter } from '@/ui/standard-pass'
@@ -16,9 +17,10 @@ import styles from './round-result.module.css'
  */
 export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat | null }) {
   const meta = useGame((s) => s.meta)
-  const { chooseRelic, dismissCombat, finishRun } = useGame.getState()
+  const { camp, chooseRelic, dismissCombat, finishRun } = useGame.getState()
   const [chosen, setChosen] = useState<string | null>(null)
-  const maxLives = RUN_RULES.lives + (meta.bonuses.lives ?? 0)
+  const mode = modeOf(run)
+  const maxLives = startingLives(ctxOf(meta), mode)
   const last = run.history[run.history.length - 1]
   const t = useT()
   const go = useStandardRouter()
@@ -37,7 +39,11 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
             : r_.defeat
 
   // La manche suivante sous l'étendard ; après la dernière, le bilan de la run
-  const nextRoundTitle = t.run.round(run.phase === 'reward' ? run.round + 1 : run.round)
+  const nextRoundTitle = roundTitle(
+    t,
+    run.phase === 'reward' || run.phase === 'camp' ? run.round + 1 : run.round,
+    mode,
+  )
   const next = () => {
     if (run.phase === 'over') {
       void go('/run/end', { before: finishRun, replace: true, back: false })
@@ -58,19 +64,48 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
         {title}
       </RibbonTitle>
       {last && (
-        <p className={styles.subtitle}>{r_.subtitle(last.round, last.elite, last.opponentName)}</p>
+        <p className={styles.subtitle}>
+          {(mode === 'bastion' ? t.bastion.subtitle : r_.subtitle)(
+            last.round,
+            last.elite,
+            last.opponentName,
+          )}
+        </p>
       )}
       <div className={styles.plates}>
         {combat && run.phase !== 'over' && (
           <RewardPlate symbol="c-seal" value={r_.seals(combat.sealsGained)} detail={r_.income} />
         )}
-        <RewardPlate symbol="c-trophy" value={r_.wins(run.wins, RUN_RULES.winsToWin)} />
+        <RewardPlate
+          symbol="c-trophy"
+          value={(mode === 'bastion' ? t.bastion.waves : r_.wins)(
+            run.wins,
+            runGoal(ctxOf(meta), mode),
+          )}
+        />
         <RewardPlate
           symbol="c-heart"
           value={r_.lives(run.lives, maxLives)}
           detail={combat ? (combat.lifeLost ? r_.lifeLost : r_.noLifeLost) : undefined}
         />
       </div>
+
+      {run.phase === 'camp' && (
+        <CampChoices
+          run={run}
+          onChoose={(choice) => {
+            // La relique se choisit ici ; les autres choix mènent à la vague suivante.
+            if (choice === 'relic') return camp(choice)
+            void passStandard(
+              () => {
+                camp(choice)
+                dismissCombat()
+              },
+              { title: nextRoundTitle },
+            )
+          }}
+        />
+      )}
 
       {run.phase === 'reward' && (
         <section className={styles.relics} aria-label={r_.relicChoice}>
@@ -135,9 +170,11 @@ export function RoundResult({ run, combat }: { run: RunState; combat: LastCombat
             {r_.skip}
           </PlateButton>
         )}
-        <RibbonButton icon="arrow" disabled={run.phase === 'reward' && !chosen} onClick={next}>
-          {run.phase === 'over' ? r_.summary : r_.next}
-        </RibbonButton>
+        {run.phase !== 'camp' && (
+          <RibbonButton icon="arrow" disabled={run.phase === 'reward' && !chosen} onClick={next}>
+            {run.phase === 'over' ? r_.summary : mode === 'bastion' ? t.bastion.next : r_.next}
+          </RibbonButton>
+        )}
       </footer>
     </div>
   )

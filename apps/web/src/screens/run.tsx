@@ -1,12 +1,12 @@
 'use client'
 
-import { footprint, RUN_RULES, type RunState } from '@kingsplot/engine'
+import { footprint, modeOf, type RunState, runGoal, startingLives } from '@kingsplot/engine'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { plotColor, plotDef, plotTerrain } from '@/game/catalog'
 import { CombatView } from '@/game/combat-view'
-import { useT } from '@/i18n'
-import { useGame } from '@/state/store'
+import { roundTitle, useT } from '@/i18n'
+import { ctxOf, useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { PlateButton, RoundButton } from '@/ui/components'
 import { SpriteSymbol } from '@/ui/icon'
@@ -102,7 +102,7 @@ export function RunScreen() {
         <EventScreen run={run} />
       </World>
     )
-  } else if (run.phase === 'reward') {
+  } else if (run.phase === 'reward' || run.phase === 'camp') {
     content = (
       <World scene="dusk">
         <RoundResult run={run} combat={null} />
@@ -164,14 +164,14 @@ function PauseMenu({ onResume }: { onResume: () => void }) {
   }, [onResume])
 
   if (!run) return null
-  const maxLives = RUN_RULES.lives + (meta.bonuses.lives ?? 0)
+  const maxLives = startingLives(ctxOf(meta), modeOf(run))
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="pause-title">
       <section className={styles.pause}>
         <h1 id="pause-title">{r.pause}</h1>
         <p className={styles.pauseInfo}>
-          {t.labels.factions[run.faction]} · {r.round(run.round)} ·{' '}
-          <SpriteSymbol id="c-trophy" width={16} /> {run.wins}/{RUN_RULES.winsToWin} ·{' '}
+          {t.labels.factions[run.faction]} · {roundTitle(t, run.round, modeOf(run))} ·{' '}
+          <SpriteSymbol id="c-trophy" width={16} /> {run.wins}/{runGoal(ctxOf(meta), modeOf(run))} ·{' '}
           <SpriteSymbol id="c-heart" width={16} /> {run.lives}/{maxLives}
         </p>
         <PlateButton intent="buy" icon="play" onClick={onResume}>

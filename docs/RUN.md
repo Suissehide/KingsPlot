@@ -9,6 +9,7 @@ Le GDD laisse à l'équilibrage les valeurs de la run et de la méta (§9) et le
 | Sceaux de départ | 10 | GDD : « quelques Sceaux » |
 | Revenu de fin de manche | 5 + numéro de manche (plafonné à +5) + 2 si victoire | non fixé |
 | Vies, victoires | 5 vies, 10 victoires | GDD §2.1 |
+| Mode Bastion | 10 vagues, 2 vies, donc une chute permise (le bonus permanent de vie en ajoute une) ; repos de 20 % des PV après une vague (50 % après un boss, vagues 5 et 10) ; campement : réparer 45 %, relique ou 6 Sceaux ; après une chute, on repart à 50 % (`RUN_RULES.bastion`) | G-23 |
 | Égalité | ni victoire ni vie perdue | non fixé |
 | Caravane | 5 bâtiments (faction choisie + neutres, débloqués) et 1 parcelle | GDD §7 : 5 emplacements |
 | Rareté par manche | Communs surtout au début, Légendaires à partir de la manche 6 (`rarityWeights`) | non fixé |

@@ -10,6 +10,7 @@ import {
   EFFECTS,
   footprint,
   isEliteRound,
+  modeOf,
   move as moveBuilding,
   movePlot as movePlotTo,
   nextRerollCost,
@@ -20,9 +21,12 @@ import {
   reachMatches,
   reachOf,
   roundIncome,
+  runGoal,
   sellValue,
+  startingLives,
 } from '@kingsplot/engine'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { BastionHp, WaveForecast } from '@/game/bastion'
 import { nextRotation } from '@/game/board'
 import { BuildingModel } from '@/game/building-model'
 import { BuildingPreview, PlotPreview, type PriceTag } from '@/game/building-preview'
@@ -40,7 +44,7 @@ import { CityStats, ProjectionLine } from '@/game/city-stats'
 import { MiniKingdom } from '@/game/mini-kingdom'
 import { RecipeNews } from '@/game/recipes'
 import { type BoardPreview, type BoardReach, boardIndex, cellKey, RunBoard } from '@/game/run-board'
-import { useContent, useT } from '@/i18n'
+import { roundTitle, useContent, useT } from '@/i18n'
 import { sfx } from '@/lib/sfx'
 import { ctxOf, useGame } from '@/state/store'
 import {
@@ -579,7 +583,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
     }, leaveDuration(run.shop.length))
   }
   const earned = roundIncome(run, ctx)
-  const maxLives = RUN_RULES.lives + (meta.bonuses.lives ?? 0)
+  const maxLives = startingLives(ctx, modeOf(run))
   // L'adversaire ne dépend que de la graine et de la manche : inutile de le régénérer à chaque action
   // biome-ignore lint/correctness/useExhaustiveDependencies: voir ci-dessus
   const opponent = useMemo(() => opponentFor(run, ctx), [run.round, run.seed, run.eliteRound, ctx])
@@ -611,7 +615,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
       <WorldBackdrop scene="shop" />
 
       <header className={styles.hud}>
-        <span className={styles.round}>{t.run.round(run.round)}</span>
+        <span className={styles.round}>{roundTitle(t, run.round, modeOf(run))}</span>
         <span
           className={styles.hearts}
           role="img"
@@ -628,9 +632,10 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         </span>
         <HudCounter
           symbol="c-trophy"
-          value={`${run.wins}/${RUN_RULES.winsToWin}`}
-          label={s_.wins}
+          value={`${run.wins}/${runGoal(ctx, modeOf(run))}`}
+          label={run.bastion ? t.bastion.goal : s_.wins}
         />
+        <BastionHp run={run} />
         <span className={styles.opponent}>
           <span className={styles.opponentLabel}>{s_.nextOpponent}</span>
           <span
@@ -641,7 +646,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
             {opponent.name}
             <small>{t.labels.factions[opponent.faction]}</small>
           </span>
-          {elite && <span className={styles.elite}>{s_.elite}</span>}
+          {elite && <span className={styles.elite}>{run.bastion ? t.bastion.boss : s_.elite}</span>}
         </span>
         <span className={styles.hudRight}>
           <span className={styles.treasury} title={s_.incomeTitle(earned.win, earned.loss)}>
@@ -775,6 +780,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
         </main>
 
         <aside className={styles.right}>
+          <WaveForecast run={run} ctx={ctx} />
           {run.revealRound === run.round && (
             <Panel title={t.event.scout} className={styles.scout}>
               <p className={styles.scoutText}>
