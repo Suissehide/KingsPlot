@@ -27,6 +27,25 @@ export interface RunRules {
   neutralPlots: readonly string[]
   /** Chance que chaque offre tirée soit à moitié prix, arrondi au Sceau supérieur (G-21). */
   saleChance: number
+  /** Le bastion (G-23), second mode : les PV perdus le restent d'une vague à l'autre. */
+  bastion: {
+    waves: number
+    /** Un boss (royaume d'élite, connu dès le départ) toutes les `bossEvery` vagues. */
+    bossEvery: number
+    /** Le royaume tombe à 0 : avec 2 vies, une seule chute est permise. */
+    lives: number
+    /** Part des PV rendue par « Réparer », en plus du repos. */
+    repair: number
+    /** Part des PV rendue après une vague, puis après un boss. */
+    rest: number
+    bossRest: number
+    /** Part des PV avec laquelle on repart après une chute. */
+    lastStand: number
+    /** Sceaux du choix « Prendre des Sceaux » entre deux vagues. */
+    seals: number
+    /** Écart entre la vague et la manche dont vient l'adversaire (hors boss). */
+    foeShift: number
+  }
   /**
    * Chance qu'une caravane apporte un ingrédient qui complète une recette commencée (G-22) :
    * parmi plus de 60 bâtiments, il passerait sinon trop rarement.
@@ -60,6 +79,17 @@ export interface RunRules {
 }
 
 export const RUN_RULES: RunRules = {
+  bastion: {
+    waves: 10,
+    bossEvery: 5,
+    lives: 2,
+    repair: 0.45,
+    rest: 0.2,
+    bossRest: 0.5,
+    lastStand: 0.5,
+    seals: 6,
+    foeShift: -2,
+  },
   startingSeals: 10,
   // Ferme et Lumber Camp sur la rangée du haut de la Village Square 3×3 : 6 cases restent libres.
   startingBuildings: [

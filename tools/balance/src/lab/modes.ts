@@ -61,20 +61,8 @@ export const TUNING = {
   /** Couronnes en jeu après n victoires ; première défaite : la moitié, seconde : tout le reste. */
   pari: { pot: [0, 1, 3, 6, 10, 15, 22, 30, 40, 52, 66, 82, 100, 120, 145] },
   ordres: { lives: 3, goal: 7, foeShift: 1 },
-  /**
-   * `rest` : PV rendus après chaque vague, en plus de `repair` si on répare. `lastStand` : PV
-   * avec lesquels on repart après la seule défaite permise. Un boss toutes les `bossEvery` vagues.
-   */
-  bastion: {
-    goal: 10,
-    bossEvery: 5,
-    repair: 0.45,
-    rest: 0.2,
-    bossRest: 0.5,
-    lastStand: 0.5,
-    seals: 6,
-    foeShift: -1,
-  },
+  /** Réglages du vrai mode (G-23) : le labo n'a pas les siens. */
+  bastion: RUN_RULES.bastion,
   cartes: { lives: 3, goal: 7, picks: 3, foeShift: 1 },
 } as const
 
@@ -366,15 +354,15 @@ export function settle(s: LabState, combat: CombatResult): LabState {
     }
     case 'bastion': {
       const { hp, maxHp } = combat.final.A
-      const { goal, rest, bossRest, lastStand } = TUNING.bastion
+      const { waves, rest, bossRest, lastStand } = TUNING.bastion
       if (!won) {
         // Une chute permise, sauf à la dernière vague : la vague passe, sans compter.
-        if (s.fallen || run.round >= goal) return over({ ...next, hp: 0 }, false, run.wins)
+        if (s.fallen || run.round >= waves) return over({ ...next, hp: 0 }, false, run.wins)
         return { ...next, hp: lastStand, fallen: true }
       }
       const boss = isBoss(run.round)
       const at = { ...next, hp: Math.min(1, hp / maxHp + (boss ? bossRest : rest)) }
-      if (run.round >= goal) return over(at, true, run.wins)
+      if (run.round >= waves) return over(at, true, run.wins)
       return boss ? offerRelic(at) : at
     }
     default: {

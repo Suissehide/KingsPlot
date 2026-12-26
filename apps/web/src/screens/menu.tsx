@@ -56,7 +56,11 @@ export function MenuScreen() {
             </PlateButton>
             <SoundControl />
           </nav>
-          {run && <p className={styles.status}>{m.status(run.round, run.wins, run.lives)}</p>}
+          {run && (
+            <p className={styles.status}>
+              {(run.bastion ? t.bastion : m).status(run.round, run.wins, run.lives)}
+            </p>
+          )}
         </section>
         <section className={styles.decor} aria-label={m.lastKingdom}>
           <div className={styles.tilt}>

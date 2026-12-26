@@ -1,0 +1,130 @@
+.modes {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 var(--kp-space-sm);
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 2px solid var(--kp-color-ui-parchment-rule);
+  border-radius: 8px;
+  background: var(--kp-color-ui-parchment-inset);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mode input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mode:has(:checked) {
+  border-color: var(--kp-color-ui-ink);
+  background: var(--kp-color-ui-brass);
+}
+
+.mode:has(:focus-visible) {
+  outline: 2px solid var(--kp-color-ui-ink);
+  outline-offset: 2px;
+}
+
+.pitch {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--kp-font-size-small);
+}
+
+.hp {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 2px solid var(--kp-color-ui-ink);
+  border-radius: 8px;
+  background: var(--kp-color-ui-parchment);
+  color: var(--kp-color-ui-ink);
+  text-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--kp-font-size-small);
+  font-weight: 700;
+}
+
+.bar {
+  width: 90px;
+  height: 12px;
+  overflow: hidden;
+  border: 2px solid var(--kp-color-ui-ink);
+  border-radius: 6px;
+  background: var(--kp-color-ui-parchment);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--kp-color-stat-damage);
+}
+
+.forecast {
+  flex-shrink: 0;
+  margin-bottom: var(--kp-space-md);
+}
+
+.foe + .foe {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--kp-color-ui-parchment-rule);
+}
+
+.foe h3,
+.foe p {
+  margin: 0;
+}
+
+.foe h3 {
+  font-size: var(--kp-font-size-body);
+}
+
+.foe p {
+  margin-bottom: 4px;
+  font-size: var(--kp-font-size-small);
+}
+
+.camp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border: 2px solid var(--kp-color-ui-ink);
+  border-radius: 10px;
+  background: var(--kp-color-ui-parchment);
+  color: var(--kp-color-ui-ink);
+  text-align: center;
+}
+
+.camp h2,
+.camp p {
+  margin: 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}

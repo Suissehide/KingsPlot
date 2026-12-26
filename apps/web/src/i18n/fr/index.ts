@@ -1,6 +1,7 @@
 import { cityStats, combat, errors, game, preview, recipes, sandbox } from './game'
 import { labels } from './labels'
 import {
+  bastion,
   chooseKingdom,
   codex,
   common,
@@ -37,4 +38,5 @@ export const fr = {
   options,
   shop,
   event,
+  bastion,
 }

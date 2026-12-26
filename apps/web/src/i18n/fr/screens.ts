@@ -323,3 +323,42 @@ export const event = {
     eliteDetail: 'Un adversaire plus fort ; une relique si tu gagnes',
   },
 }
+
+/** Le bastion (G-23) et le choix du mode. */
+export const bastion = {
+  mode: 'Mode de jeu',
+  modes: {
+    classic: {
+      name: 'Campagne',
+      pitch: 'Gagne 10 combats avant de perdre toutes tes vies.',
+    },
+    bastion: {
+      name: 'Le bastion',
+      pitch:
+        'Tiens 10 vagues. Les PV perdus ne reviennent pas tous, et une seule chute est permise.',
+    },
+  },
+  round: (round: number) => `Vague ${round}`,
+  goal: 'Vagues à tenir',
+  hp: 'PV du bastion',
+  boss: 'Boss',
+  incoming: 'La vague qui arrive',
+  bossNow: 'Le boss est là',
+  bossAt: (round: number) => `Boss de la vague ${round}`,
+  subtitle: (round: number, boss: boolean, opponent: string) =>
+    `Vague ${round}, ${boss ? 'boss' : 'contre'} ${opponent}`,
+  waves: (n: number, of: number) =>
+    `${n} vague${n > 1 ? 's' : ''} repoussée${n > 1 ? 's' : ''} sur ${of}`,
+  camp: 'Avant la prochaine vague',
+  holds: (percent: number) =>
+    `Le bastion tient à ${percent} %. Tu n'as le temps que pour une chose.`,
+  lastChance: 'La prochaine chute sera la dernière.',
+  repair: (percent: number) => `Réparer jusqu'à ${percent} %`,
+  relic: 'Chercher une relique',
+  seals: (n: number) => `Prendre ${n} Sceaux`,
+  next: 'Vague suivante',
+  triumphLine: (wins: number) => `${wins} vagues repoussées : le bastion tient bon.`,
+  fallenLine: (round: number) => `Le bastion est tombé à la vague ${round}.`,
+  status: (round: number, wins: number, lives: number) =>
+    `Bastion en cours : vague ${round}, ${wins} repoussée${wins > 1 ? 's' : ''}, ${lives > 1 ? 'une chute permise' : 'dernière chance'}`,
+}

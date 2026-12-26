@@ -6,12 +6,16 @@ import {
   PLAYABLE_FACTIONS,
   type PlayableFaction,
   RUN_RULES,
+  type RunMode,
+  runGoal,
   STARTING_PLOT,
+  startingLives,
 } from '@kingsplot/engine'
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { ModePicker } from '@/game/bastion'
 import { plotDef } from '@/game/catalog'
-import { formatNumber, useContent, useLocale, useT } from '@/i18n'
-import { useGame } from '@/state/store'
+import { formatNumber, roundTitle, useContent, useLocale, useT } from '@/i18n'
+import { ctxOf, useGame } from '@/state/store'
 import { useHydrated } from '@/state/use-hydrated'
 import { Panel, PlateButton, RibbonButton } from '@/ui/components'
 import { Icon, SpriteSymbol } from '@/ui/icon'
@@ -36,6 +40,7 @@ export function ChooseKingdomScreen() {
   const newRun = useGame((s) => s.newRun)
   const buyFaction = useGame((s) => s.buyFaction)
   const [chosen, setChosen] = useState<PlayableFaction>('crown')
+  const [mode, setMode] = useState<RunMode>('classic')
   const [confirmReplace, setConfirmReplace] = useState(false)
   const initialised = useRef(false)
   const bannerRefs = useRef<Partial<Record<PlayableFaction, HTMLButtonElement | null>>>({})
@@ -64,7 +69,7 @@ export function ChooseKingdomScreen() {
   const rank = (id: keyof typeof META_RULES.bonuses) =>
     (meta.bonuses[id] ?? 0) * META_RULES.bonuses[id].perRank
   const seals = RUN_RULES.startingSeals + rank('seals')
-  const lives = RUN_RULES.lives + rank('lives')
+  const lives = startingLives(ctxOf(meta), mode)
   const plot = plotDef(STARTING_PLOT)
   const [plotW, plotH] = plot.shape.split('x').map(Number) as [number, number]
   const cost = META_RULES.factionCost
@@ -82,7 +87,11 @@ export function ChooseKingdomScreen() {
       setConfirmReplace(true)
       return
     }
-    go('/run', { before: () => newRun(chosen), title: t.run.round(1), faction: chosen })
+    go('/run', {
+      before: () => newRun(chosen, mode),
+      title: roundTitle(t, 1, mode),
+      faction: chosen,
+    })
   }
 
   const unlock = () => {
@@ -177,6 +186,7 @@ export function ChooseKingdomScreen() {
               </>
             ) : (
               <>
+                <ModePicker mode={mode} onMode={setMode} />
                 <SectionRule>{c.start}</SectionRule>
                 <StartRow icon={<SpriteSymbol id="c-seal" width={28} />} label={t.labels.seals}>
                   {seals}
@@ -190,8 +200,11 @@ export function ChooseKingdomScreen() {
                 >
                   {plotW}×{plotH}
                 </StartRow>
-                <StartRow icon={<SpriteSymbol id="c-trophy" width={28} />} label={c.winsToWin}>
-                  {RUN_RULES.winsToWin}
+                <StartRow
+                  icon={<SpriteSymbol id="c-trophy" width={28} />}
+                  label={mode === 'bastion' ? t.bastion.goal : c.winsToWin}
+                >
+                  {runGoal(ctxOf(meta), mode)}
                 </StartRow>
 
                 <SectionRule>{c.stock}</SectionRule>
