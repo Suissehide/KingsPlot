@@ -106,35 +106,37 @@ pnpm --filter @kingsplot/balance lab                        # page jouable : too
 pnpm --filter @kingsplot/balance lab:measure -- --runs 400  # comparaison par joueurs automatiques
 ```
 
-Prototype séparé du jeu (`src/lab/`) : la règle actuelle et six autres styles, avec les mêmes
+Prototype séparé du jeu (`src/lab/`) : la règle actuelle et cinq autres styles, avec les mêmes
 bâtiments et les mêmes combats. Les réglages sont dans `TUNING` (`src/lab/modes.ts`). Le moteur a
 deux entrées facultatives pour lui : `orders` (ordres en plein combat) et `hpRatio` (royaume déjà
 blessé).
 
-**Recettes** et **Le bastion** jouent avec les 14 évolutions du tableur (`src/lab/recipes.ts`) :
-deux ingrédients qui se touchent fusionnent après le combat. Coûts, précision et critiques n'y sont
-pas : ceux du labo sont provisoires, repris des ingrédients. Ils ont aussi des offres à moitié prix
-(10 %) et une chance sur deux que la caravane apporte l'ingrédient d'une recette commencée.
+Tous les styles jouent avec les recettes et les soldes du jeu (G-21, G-22) : le moteur s'en charge,
+le labo n'ajoute rien. L'ancien style « Recettes » est donc devenu la règle actuelle.
 
-Mesures du 2026-12-25, 400 parties par ligne. « Réfléchi » achète avec une méthode simple et fait
-les choix propres au style avec soin ; les deux autres tirent ces choix, ou tout, au sort.
+Mesures du 2026-12-26, 400 parties par ligne, réserve d'adversaires réenregistrée avec les soldes et
+les recettes. « Réfléchi » achète avec une méthode simple et fait les choix propres au style avec
+soin ; les deux autres tirent ces choix, ou tout, au sort.
 
-| Style | Réussites ou score : réfléchi | Choix du style au hasard | Tout au hasard | Échecs de justesse (réfléchi) |
-| --- | --- | --- | --- | --- |
-| Règle actuelle | 39 % | — | 49 % | 21 % |
-| Recettes | 56 % | 54 % | 57 % | 17 % |
-| La route | 41 % | 12 % | 15 % | 55 % |
-| Quitte ou double | 8,2 couronnes | 3,7 | 3,7 | — |
-| Ordres de guerre | 39 % | 26 % | 30 % | 15 % |
-| Le bastion | 43 % | 38 % | 35 % | 16 % |
-| Pioche royale | 31 % | — | 37 % | 18 % |
+| Style | Réussites ou score : réfléchi | Choix du style au hasard | Tout au hasard | Échecs de justesse (réfléchi) | Recettes par partie (réfléchi) |
+| --- | --- | --- | --- | --- | --- |
+| Règle actuelle | 44 % | — | 45 % | 17 % | 1,4 |
+| La route | 43 % | 12 % | 12 % | 53 % | 1,2 |
+| Quitte ou double | 8,7 couronnes | 3,3 | 3,8 | — | 0,4 |
+| Ordres de guerre | 36 % | 20 % | 24 % | 9 % | 0,7 |
+| Le bastion | 29 % | 28 % | 28 % | 18 % | 0,8 |
+| Pioche royale | 23 % | — | 26 % | 16 % | 0,0 |
 
-Au bastion, réparer sous 70 % de PV et chercher une relique au-dessus réussit 43 % du temps, contre
+Effet de chaque ajout sur la règle actuelle (réfléchi / au hasard, contre l'ancienne réserve) : rien
+39 / 49 %, soldes 53 / 61 %, recettes 43 / 50 %, les deux 57 / 61 %, avec l'ingrédient attendu
+60 / 57 %. Contre la réserve réenregistrée : 44 / 45 %.
+
+Au bastion (mesuré le 2026-12-25, avant ces changements), réparer sous 70 % de PV et chercher une relique au-dessus réussit 43 % du temps, contre
 28 % en ne réparant presque jamais et 35 % en réparant toujours (400 parties chacun).
 
 Un bâtiment évolué au niveau de ses ingrédients ne gagne pas plus de combats que les deux séparés
-(13 recettes mesurées, aucune à plus de 1 point au-dessus, jusqu'à 11 points en dessous). Le labo le
-donne donc un niveau au-dessus : 10 recettes sur 13 passent alors devant. À revoir à l'équilibrage.
+(13 recettes mesurées, aucune à plus de 1 point au-dessus, jusqu'à 11 points en dessous). Il
+arrive donc un niveau au-dessus : 10 recettes sur 13 passent alors devant. À revoir à l'équilibrage.
 
 Un échec de justesse atteint au moins 70 % de l'objectif. Un grand écart entre les joueurs montre
 que les décisions comptent ; il ne montre pas que le style est amusant. La méthode d'achat du

@@ -39,36 +39,37 @@ export const ResourceRate = z.strictObject({
 })
 export type ResourceRate = z.infer<typeof ResourceRate>
 
+/** Chiffres communs aux bâtiments et à leurs évolutions. */
+const buildingStats = {
+  name,
+  effectText: text,
+  price,
+  /** Coût payé à chaque déclenchement (0, 1 ou 2 ressources distinctes). */
+  costs: z.array(ResourceAmount).max(2),
+  shape: BuildingShape,
+  rarity: Rarity,
+  faction: Faction,
+  tags: z.array(Tag).min(1),
+  trigger: Trigger,
+  /** En secondes. */
+  cooldown: positive.nullable(),
+  damageMin: z.number().nonnegative().nullable(),
+  damageMax: z.number().nonnegative().nullable(),
+  /** Probabilité de toucher, entre 0 et 1. */
+  accuracy: ratio.nullable(),
+  /** Probabilité de critique, entre 0 et 1. */
+  critChance: ratio.nullable(),
+  heal: positive.nullable(),
+  armor: positive.nullable(),
+  maxHp: positive.nullable(),
+  /** Production à taux fixe ; les productions conditionnelles restent dans `productionText`. */
+  production: z.array(ResourceRate),
+  /** Texte brut de la colonne « Production (combat) ». */
+  productionText: text.nullable(),
+}
+
 export const Building = z
-  .strictObject({
-    id: id('B'),
-    name,
-    effectText: text,
-    price,
-    /** Coût payé à chaque déclenchement (0, 1 ou 2 ressources distinctes). */
-    costs: z.array(ResourceAmount).max(2),
-    shape: BuildingShape,
-    rarity: Rarity,
-    faction: Faction,
-    tags: z.array(Tag).min(1),
-    trigger: Trigger,
-    /** En secondes. */
-    cooldown: positive.nullable(),
-    damageMin: z.number().nonnegative().nullable(),
-    damageMax: z.number().nonnegative().nullable(),
-    /** Probabilité de toucher, entre 0 et 1. */
-    accuracy: ratio.nullable(),
-    /** Probabilité de critique, entre 0 et 1. */
-    critChance: ratio.nullable(),
-    heal: positive.nullable(),
-    armor: positive.nullable(),
-    maxHp: positive.nullable(),
-    /** Production à taux fixe ; les productions conditionnelles restent dans `productionText`. */
-    production: z.array(ResourceRate),
-    /** Texte brut de la colonne « Production (combat) ». */
-    productionText: text.nullable(),
-    unlock: Unlock,
-  })
+  .strictObject({ id: id('B'), ...buildingStats, unlock: Unlock })
   .superRefine((b, ctx) => {
     if ((b.damageMin === null) !== (b.damageMax === null)) {
       ctx.addIssue({
@@ -134,9 +135,9 @@ export const Evolution = z.strictObject({
   id: id('E'),
   /** Les deux bâtiments (IDs) qui fusionnent quand ils sont adjacents. */
   ingredients: z.tuple([id('B'), id('B')]),
-  resultName: name,
-  shape: BuildingShape,
-  effectText: text,
+  ...buildingStats,
+  /** Jamais proposée en boutique : on l'obtient par sa recette. */
+  unlock: Unlock,
 })
 export type Evolution = z.infer<typeof Evolution>
 

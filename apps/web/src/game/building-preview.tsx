@@ -9,6 +9,7 @@ import styles from './building-preview.module.css'
 import { ShapeLoad } from './caravan'
 import { plotColor } from './catalog'
 import { type BonusArea, type EffectLine, effectLines } from './effect-lines'
+import { RecipeLines, useRecipes } from './recipes'
 
 /*
  * Fiche d'une pièce (DESIGN.md §4.1) : vitrine du modèle, nom, rareté, faction, forme, prix ;
@@ -234,12 +235,15 @@ export function BuildingPreview({
 }) {
   const t = useT()
   const p_ = t.preview
+  const recipes = useRecipes(b.id)
   const content = useContent()
   const locale = useLocale()
   const fmt = (n: number) => formatNumber(n, locale)
   const pct = (n: number) => pctOf(t, n)
   const damage =
-    b.damageMin !== null && b.damageMax !== null ? `${b.damageMin}–${b.damageMax}` : undefined
+    b.damageMin !== null && b.damageMax !== null
+      ? [...new Set([b.damageMin, b.damageMax])].join('–')
+      : undefined
   const tiles = [
     damage && (
       <Stat
@@ -388,6 +392,12 @@ export function BuildingPreview({
               </Line>
             ))}
           </ul>
+        </Section>
+      )}
+
+      {recipes.length > 0 && (
+        <Section title={t.recipes.title}>
+          <RecipeLines recipes={recipes} />
         </Section>
       )}
     </Card>

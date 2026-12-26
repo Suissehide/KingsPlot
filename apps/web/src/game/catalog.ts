@@ -2,6 +2,7 @@ import {
   type Building,
   buildings,
   events,
+  evolutions,
   opponents,
   type Plot,
   plots,
@@ -13,7 +14,7 @@ import { isSupported, type RunCatalog } from '@kingsplot/engine'
 /** Bâtiments que le moteur sait simuler (les autres lèveraient une erreur en combat). */
 export const playableBuildings: readonly Building[] = buildings.filter((b) => isSupported(b.id))
 
-const byId = new Map(buildings.map((b) => [b.id, b]))
+const byId = new Map<string, Building>([...buildings, ...evolutions].map((b) => [b.id, b]))
 
 export function buildingById(id: string): Building {
   const building = byId.get(id)
@@ -37,7 +38,14 @@ export const TRIGGER_COLORS = {
  * Contenu de la run (bâtiments, parcelles, reliques, adversaires prêts, événements) tel que le
  * moteur l'attend.
  */
-export const runCatalog: RunCatalog = { buildings, plots, relics, opponents, events }
+export const runCatalog: RunCatalog = {
+  buildings,
+  evolutions,
+  plots,
+  relics,
+  opponents,
+  events,
+}
 
 const plotById = new Map(plots.map((p) => [p.id, p]))
 export function plotDef(id: string): Plot {

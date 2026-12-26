@@ -25,6 +25,13 @@ export interface RunRules {
   plotOffers: readonly { chance: number; neutral: boolean }[]
   /** Parcelles sans bonus, tirées dans les emplacements `neutral`. */
   neutralPlots: readonly string[]
+  /** Chance que chaque offre tirée soit à moitié prix, arrondi au Sceau supérieur (G-21). */
+  saleChance: number
+  /**
+   * Chance qu'une caravane apporte un ingrédient qui complète une recette commencée (G-22) :
+   * parmi plus de 60 bâtiments, il passerait sinon trop rarement.
+   */
+  recipeOfferChance: number
   rerollBase: number
   /** Coût d'une réservation (GDD §2.2 : 1 Sceau ; le design la montre gratuite, §10). */
   pinCost: number
@@ -69,6 +76,8 @@ export const RUN_RULES: RunRules = {
     { chance: 0.5, neutral: false },
   ],
   neutralPlots: ['P01', 'P19', 'P20', 'P21', 'P22'],
+  saleChance: 0.1,
+  recipeOfferChance: 0.5,
   rerollBase: 1,
   pinCost: 1,
   sellRatio: 0.5,

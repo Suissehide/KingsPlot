@@ -38,6 +38,7 @@ import {
 import { buildingById, plotColor, plotDef, relicDef } from '@/game/catalog'
 import { CityStats, ProjectionLine } from '@/game/city-stats'
 import { MiniKingdom } from '@/game/mini-kingdom'
+import { RecipeNews } from '@/game/recipes'
 import { type BoardPreview, type BoardReach, boardIndex, cellKey, RunBoard } from '@/game/run-board'
 import { useContent, useT } from '@/i18n'
 import { sfx } from '@/lib/sfx'
@@ -770,6 +771,7 @@ export function ShopScreen({ run, onPause }: { run: RunState; onPause: () => voi
               s_.hint
             )}
           </p>
+          <RecipeNews run={projected ?? run} ctx={ctx} />
         </main>
 
         <aside className={styles.right}>

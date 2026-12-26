@@ -1,5 +1,5 @@
 import type { Messages } from '../messages'
-import { cityStats, combat, errors, game, preview, sandbox } from './game'
+import { cityStats, combat, errors, game, preview, recipes, sandbox } from './game'
 import { labels } from './labels'
 import {
   chooseKingdom,
@@ -27,6 +27,7 @@ export const en: Messages = {
   sandbox,
   errors,
   preview,
+  recipes,
   menu,
   chooseKingdom,
   kingdom,

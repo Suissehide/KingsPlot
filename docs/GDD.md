@@ -36,6 +36,8 @@ Les Sceaux se gagnent hors combat : à chaque victoire, en moindre quantité à 
 | Réserver un objet | 1 ; il reste en boutique à la manche suivante, au même prix |
 | Revendre | rapporte 50 % du prix |
 
+Chaque offre nouvelle (bâtiment ou parcelle) a 10 % de chance d'être **en solde**, à moitié prix, arrondi au Sceau supérieur (G-21).
+
 Valeurs à équilibrer (gains par victoire et par défaite, Sceaux de départ, taille de la boutique) : voir §9.
 
 ### 2.3 Plateau, parcelles et placement
@@ -129,7 +131,7 @@ Règle de conception (G-15) : chaque bâtiment fait quelque chose seul (attaque,
 
 ## 4. Progression dans la run
 - **Niveaux par fusion** : deux bâtiments identiques donnent un niveau 2, trois un niveau 3 (+50 % de stats par niveau, à équilibrer). Les réservations prennent alors de la valeur.
-- **Évolutions** : une recette de deux bâtiments adjacents différents se combine en un bâtiment évolué. Les recettes sont cachées jusqu'à leur découverte (la relique Architect's Blueprint les révèle).
+- **Évolutions** : une recette de deux bâtiments adjacents différents fusionne après le combat en un bâtiment évolué, un niveau au-dessus du meilleur des deux, s'il y a la place pour sa forme (G-22). La fiche de chaque bâtiment montre ses recettes. Une évolution n'apparaît jamais en boutique ; quand on possède un des deux ingrédients, la caravane apporte l'autre plus souvent.
 - **Reliques** : gagnées tous les ~3 combats, contre des élites ou des boss, ou achetées.
 - **Modificateurs** : un bâtiment en boutique a une chance de porter un modificateur.
 - **Événements aléatoires** (G-18) : au début de la boutique d'une manche non élite, à partir de la manche 2, 35 % de chance qu'un événement survienne (jamais deux manches de suite, environ 3 par run). Une courte situation propose 2 ou 3 choix, dont toujours un choix sûr : dépenser des Sceaux contre un bâtiment ou une parcelle, risquer une vie contre une relique, un bonus ou un malus pour le prochain combat… Certains événements sont propres à une faction. Les 19 événements, leurs effets codés et leur valeur estimée sont dans l'onglet Événements du tableur ; le vocabulaire des effets est dans la Légende. Pas de carte ni de carrefour : la run reste une suite de combats.

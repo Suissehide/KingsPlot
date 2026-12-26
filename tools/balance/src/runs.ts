@@ -15,7 +15,7 @@
  * part des déclenchements sautés faute de ressources (« famine ») et défaites par manche.
  */
 import { pathToFileURL } from 'node:url'
-import { buildings, opponents, plots, relics } from '@kingsplot/data'
+import { buildings, evolutions, opponents, plots, relics } from '@kingsplot/data'
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -88,12 +88,9 @@ export interface Config {
   opponents: OpponentMode
 }
 
-const byId = new Map(buildings.map((b) => [b.id, b]))
-/** Ajoute des bâtiments hors tableur (recettes du laboratoire). */
-export function addBuildings(defs: readonly RunCatalog['buildings'][number][]): void {
-  for (const d of defs) byId.set(d.id, d as unknown as (typeof buildings)[number])
-  ;(catalog as { buildings: RunCatalog['buildings'] }).buildings = [...catalog.buildings, ...defs]
-}
+const byId = new Map(
+  [...buildings, ...evolutions].map((b) => [b.id as string, b as (typeof buildings)[number]]),
+)
 export const def = (id: string) => {
   const d = byId.get(id)
   if (!d) throw new Error(id)
@@ -105,7 +102,7 @@ const meta = {
   levels: {},
   bonuses: {},
 }
-export const catalog = { buildings, plots, relics } as unknown as RunCatalog
+export const catalog = { buildings, plots, relics, evolutions } as unknown as RunCatalog
 export const ctx: RunContext = { catalog, meta, rules: RUN_RULES }
 
 /** Branche une réserve d'adversaires prêts (mode `pool`). */

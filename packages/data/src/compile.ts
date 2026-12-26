@@ -267,6 +267,36 @@ function readPriceRanges(
   return ranges
 }
 
+/** Coûts, déclenchement et stats de combat d'une ligne (onglets Bâtiments et Évolutions). */
+function readStats(row: Row, issues: Issues) {
+  const costs: ResourceAmount[] = []
+  for (const n of [1, 2]) {
+    const resource = row.optEnumOf(`Ressource ${n}`, resourceFromSheet)
+    const amount = row.optNum(`Coût ${n}`)
+    if (resource === null && amount === null) continue
+    if (resource === null || amount === null) {
+      issues.add('error', row.sheet, row.ref, `Ressource ${n} et Coût ${n} doivent aller ensemble`)
+      continue
+    }
+    costs.push({ resource, amount })
+  }
+  const productionText = row.optStr('Production (combat)')
+  return {
+    costs,
+    trigger: row.enumOf('Déclenchement', triggerFromSheet),
+    cooldown: row.optNum('Cooldown (s)'),
+    damageMin: row.optNum('Dégâts min'),
+    damageMax: row.optNum('Dégâts max'),
+    accuracy: row.optNum('Précision'),
+    critChance: row.optNum('Critique'),
+    heal: row.optNum('Soin'),
+    armor: row.optNum('Armure'),
+    maxHp: row.optNum('PV max'),
+    production: productionText === null ? [] : (parseFixedProduction(productionText) ?? []),
+    productionText,
+  }
+}
+
 function compileBuildings(workbook: Workbook, issues: Issues) {
   const sheet = SHEETS.buildings
   const rows = readSheet(
@@ -303,39 +333,16 @@ function compileBuildings(workbook: Workbook, issues: Issues) {
   const buildings: Building[] = []
   const evolutionColumn = new Map<string, string | null>()
   for (const row of rows) {
-    const costs: ResourceAmount[] = []
-    for (const n of [1, 2]) {
-      const resource = row.optEnumOf(`Ressource ${n}`, resourceFromSheet)
-      const amount = row.optNum(`Coût ${n}`)
-      if (resource === null && amount === null) continue
-      if (resource === null || amount === null) {
-        issues.add('error', sheet, row.ref, `Ressource ${n} et Coût ${n} doivent aller ensemble`)
-        continue
-      }
-      costs.push({ resource, amount })
-    }
-    const productionText = row.optStr('Production (combat)')
     const candidate = {
       id: row.str('ID'),
       name: row.str('Nom'),
       effectText: row.str('Effet'),
       price: row.num('Prix (Sceaux)'),
-      costs,
+      ...readStats(row, issues),
       shape: row.str('Forme'),
       rarity: row.enumOf('Rareté', rarityFromSheet),
       faction: row.enumOf('Faction', factionFromSheet),
       tags: row.listOf('Tags', tagFromSheet),
-      trigger: row.enumOf('Déclenchement', triggerFromSheet),
-      cooldown: row.optNum('Cooldown (s)'),
-      damageMin: row.optNum('Dégâts min'),
-      damageMax: row.optNum('Dégâts max'),
-      accuracy: row.optNum('Précision'),
-      critChance: row.optNum('Critique'),
-      heal: row.optNum('Soin'),
-      armor: row.optNum('Armure'),
-      maxHp: row.optNum('PV max'),
-      production: productionText === null ? [] : (parseFixedProduction(productionText) ?? []),
-      productionText,
       unlock: row.enumOf('Déblocage', unlockFromSheet),
     }
     const building = validate(Building, candidate, row, issues)
@@ -468,21 +475,29 @@ function compileModifiers(workbook: Workbook, issues: Issues) {
   return modifiers
 }
 
+const RARITY_ORDER: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary']
+
 function compileEvolutions(workbook: Workbook, buildings: readonly Building[], issues: Issues) {
   const sheet = SHEETS.evolutions
-  const rows = readSheet(workbook, sheet, ['ID', 'Recette', 'Résultat', 'Forme', 'Effet'], issues)
-  const idByName = new Map(buildings.map((b) => [b.name, b.id]))
+  const rows = readSheet(
+    workbook,
+    sheet,
+    ['ID', 'Recette', 'Résultat', 'Forme', 'Effet', 'Déclenchement'],
+    issues,
+  )
+  const byName = new Map(buildings.map((b) => [b.name, b]))
   const evolutions: Evolution[] = []
   for (const row of rows) {
     const recipe = row.str('Recette')
     const names = recipe.split('+').map((n) => n.trim())
     const ingredients = names.map((name) => {
-      const id = idByName.get(name)
+      const id = byName.get(name)?.id
       if (id === undefined) {
         issues.add('error', sheet, row.ref, `recette : bâtiment « ${name} » introuvable`)
       }
       return id ?? name
     })
+    const parts = names.flatMap((name) => byName.get(name) ?? [])
     if (names.length !== 2) {
       issues.add('error', sheet, row.ref, `recette « ${recipe} » : deux bâtiments attendus`)
     } else if (ingredients[0] === ingredients[1]) {
@@ -491,15 +506,25 @@ function compileEvolutions(workbook: Workbook, buildings: readonly Building[], i
     const candidate = {
       id: row.str('ID'),
       ingredients,
-      resultName: row.str('Résultat'),
+      name: row.str('Résultat'),
       shape: row.str('Forme'),
       effectText: row.str('Effet'),
+      ...readStats(row, issues),
+      // Le reste se déduit des ingrédients : prix cumulé, tags réunis, une rareté au-dessus.
+      price: parts.reduce((sum, b) => sum + b.price, 0),
+      tags: [...new Set(parts.flatMap((b) => b.tags))],
+      rarity:
+        RARITY_ORDER[
+          Math.min(3, Math.max(0, ...parts.map((b) => RARITY_ORDER.indexOf(b.rarity))) + 1)
+        ],
+      faction: parts.find((b) => b.faction !== 'neutral')?.faction ?? 'neutral',
+      unlock: 'start',
     }
     const evolution = validate(Evolution, candidate, row, issues)
     if (evolution !== null) evolutions.push(evolution)
   }
   checkUnique(evolutions, (e) => e.id, 'ID', sheet, issues)
-  checkUnique(evolutions, (e) => e.resultName, 'résultat', sheet, issues)
+  checkUnique(evolutions, (e) => e.name, 'résultat', sheet, issues)
   checkUnique(evolutions, (e) => [...e.ingredients].sort().join('+'), 'recette', sheet, issues)
   return evolutions
 }
@@ -818,13 +843,13 @@ function checkEvolutionLinks(
   const byName = new Map(buildings.map((b) => [b.name, b]))
 
   for (const e of evolutions) {
-    const homonym = byName.get(e.resultName)
+    const homonym = byName.get(e.name)
     if (homonym !== undefined) {
       issues.add(
         'warning',
         SHEETS.evolutions,
         e.id,
-        `le résultat « ${e.resultName} » porte le même nom que le bâtiment ${homonym.id}, avec un effet différent`,
+        `le résultat « ${e.name} » porte le même nom que le bâtiment ${homonym.id}, avec un effet différent`,
       )
     }
   }
@@ -843,21 +868,21 @@ function checkEvolutionLinks(
     for (const e of actual) {
       const partnerId = e.ingredients.find((id) => id !== b.id)
       const partner = partnerId === undefined ? undefined : byId.get(partnerId)
-      if (!listed.has(e.resultName)) {
+      if (!listed.has(e.name)) {
         issues.add(
           'warning',
           SHEETS.buildings,
           b.id,
-          `${b.name} : la colonne Évolution ne mentionne pas ${e.resultName} (${e.id}, avec ${partner?.name})`,
+          `${b.name} : la colonne Évolution ne mentionne pas ${e.name} (${e.id}, avec ${partner?.name})`,
         )
-      } else if (listed.get(e.resultName) === null) {
-        withoutPartner.push(e.resultName)
-      } else if (listed.get(e.resultName) !== partner?.name) {
+      } else if (listed.get(e.name) === null) {
+        withoutPartner.push(e.name)
+      } else if (listed.get(e.name) !== partner?.name) {
         issues.add(
           'warning',
           SHEETS.buildings,
           b.id,
-          `${b.name} : la colonne Évolution donne ${e.resultName} avec ${listed.get(e.resultName)}, l'onglet Évolutions avec ${partner?.name}`,
+          `${b.name} : la colonne Évolution donne ${e.name} avec ${listed.get(e.name)}, l'onglet Évolutions avec ${partner?.name}`,
         )
       }
     }
@@ -870,7 +895,7 @@ function checkEvolutionLinks(
       )
     }
     for (const resultName of listed.keys()) {
-      if (!actual.some((e) => e.resultName === resultName)) {
+      if (!actual.some((e) => e.name === resultName)) {
         issues.add(
           'warning',
           SHEETS.buildings,
@@ -897,7 +922,7 @@ export function compileWorkbook(workbook: Workbook): CompileResult {
   checkEvolutionLinks(buildings, evolutionColumn, evolutions, issues)
 
   const sources: SourceText[] = [
-    ...buildings.map((b) => ({
+    ...[...buildings, ...evolutions].map((b) => ({
       id: b.id,
       name: b.name,
       effect: b.effectText,
@@ -907,12 +932,6 @@ export function compileWorkbook(workbook: Workbook): CompileResult {
       id: c.id,
       name: c.name,
       effect: c.effectText,
-      production: null,
-    })),
-    ...evolutions.map((e) => ({
-      id: e.id,
-      name: e.resultName,
-      effect: e.effectText,
       production: null,
     })),
   ]
