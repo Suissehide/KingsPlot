@@ -11,6 +11,11 @@ export interface CatalogBuilding extends BuildingDef {
   unlock: Unlock
 }
 
+/** Bâtiment évolué : il ne s'achète pas, il naît de ses deux ingrédients en contact (G-22). */
+export interface CatalogEvolution extends CatalogBuilding {
+  ingredients: readonly [string, string]
+}
+
 export interface CatalogPlot {
   id: string
   name: string
@@ -45,6 +50,8 @@ export interface OpponentBoard {
 
 export interface RunCatalog {
   buildings: readonly CatalogBuilding[]
+  /** Recettes (G-22) ; sans elles, rien ne fusionne par contact. */
+  evolutions?: readonly CatalogEvolution[]
   plots: readonly CatalogPlot[]
   relics: readonly CatalogRelic[]
   /** Réserve d'adversaires prêts ; sans elle, les adversaires sont générés au hasard. */
@@ -140,6 +147,8 @@ export interface RunState {
   shopRolls: number
   rebirthUsed: boolean
   nextUid: number
+  /** Bâtiments évolués obtenus au dernier changement de manche (absent des vieilles sauvegardes). */
+  evolved?: string[]
   /** Reliques proposées après une victoire d'élite. */
   relicChoices: string[]
   history: RoundRecord[]

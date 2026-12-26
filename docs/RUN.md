@@ -12,6 +12,10 @@ Le GDD laisse à l'équilibrage les valeurs de la run et de la méta (§9) et le
 | Égalité | ni victoire ni vie perdue | non fixé |
 | Caravane | 5 bâtiments (faction choisie + neutres, débloqués) et 1 parcelle | GDD §7 : 5 emplacements |
 | Rareté par manche | Communs surtout au début, Légendaires à partir de la manche 6 (`rarityWeights`) | non fixé |
+| Soldes | 10 % de chance par offre nouvelle, moitié prix arrondie au Sceau supérieur (`saleChance`) ; une offre épinglée garde son prix | G-21 |
+| Recettes | au début de la manche suivante, deux ingrédients posés qui se touchent deviennent leur évolution, un niveau au-dessus du meilleur (3 au plus), à la place qui recouvre le plus leurs cases ; sans place, rien ne change (`evolve`) | GDD §4, G-22 |
+| Ingrédient attendu | une chance sur deux par caravane que la dernière offre de bâtiment complète une recette commencée (`recipeOfferChance`) | G-22 |
+| Évolution : prix, niveau permanent, fragments | prix cumulé des ingrédients (pour la revente) ; meilleur niveau permanent des deux ; ses fragments vont à ses ingrédients | non fixé |
 | Relance | 1 Sceau, +1 par relance dans la manche | GDD §2.2 |
 | Épingler | 1 Sceau, l'offre reste une manche au même prix | GDD §2.2 (le design la montre gratuite) |
 | Réserve royale | 2 emplacements hors plateau, +1 avec le bonus permanent | design (le GDD parle d'un bonus « +1 emplacement de réserve ») |
@@ -25,9 +29,9 @@ Le GDD laisse à l'équilibrage les valeurs de la run et de la méta (§9) et le
 | PV de base | 40 en manche 1, +10 par manche, 100 au plus (`kingdomHp`) | G-20 |
 | Bosquets | un Bosquet posé grandit d'une case par manche, sur place (4 au plus) ; ×2 près d'une Moon Spring, +1 case max par Elven Gardens adjacent | G-20 |
 
-Reliques prises en charge : 23 sur 33 (`effects/relics.ts`). Les autres ne sont pas proposées tant que leur mécanique manque : Kingdom Map (grille plus large), Cornerstone, Eternal Torch, Architect's Blueprint (évolutions), Moonstone, Hunting Horn, Mortar and Pestle, Veteran's Medallion, Censer, Golden Bell.
+Reliques prises en charge : 23 sur 33 (`effects/relics.ts`). Les autres ne sont pas proposées tant que leur mécanique manque : Kingdom Map (grille plus large), Cornerstone, Eternal Torch, Architect's Blueprint (les recettes sont déjà visibles), Moonstone, Hunting Horn, Mortar and Pestle, Veteran's Medallion, Censer, Golden Bell.
 
-Pas encore dans la run : évolutions, modificateurs, aménagements, paliers de tags, boss.
+Pas encore dans la run : modificateurs, aménagements, paliers de tags, boss.
 
 ## Méta
 

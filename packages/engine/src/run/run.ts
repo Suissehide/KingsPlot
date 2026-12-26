@@ -5,10 +5,13 @@ import { plotHasRunEffect } from '../effects/plots.js'
 import { RELICS, relicCombatEffects, relicSupported } from '../effects/relics.js'
 import type { GlobalEffect } from '../effects/types.js'
 import {
+  BOARD_HEIGHT,
+  BOARD_WIDTH,
   type Cell,
   footprint,
   inBounds,
   isBottomRowCell,
+  manhattan,
   type Placement,
   type Rotation,
 } from '../grid/grid.js'
@@ -82,7 +85,8 @@ const fail = (reason: RunError): RunOutcome => ({ ok: false, reason })
 const done = (state: RunState): RunOutcome => ({ ok: true, state })
 
 function buildingOf(ctx: RunContext, id: string): CatalogBuilding {
-  const b = ctx.catalog.buildings.find((x) => x.id === id)
+  const same = (x: CatalogBuilding) => x.id === id
+  const b = ctx.catalog.buildings.find(same) ?? ctx.catalog.evolutions?.find(same)
   if (!b) throw new Error(`Bâtiment inconnu : ${id}`)
   return b
 }
@@ -175,6 +179,7 @@ function roll(state: RunState, ctx: RunContext, keep: boolean, unpin = false): R
     round: state.round,
     relics: state.relics,
     kept: keep ? state.shop.filter((o) => !o.gift) : [],
+    wanted: missingIngredients(state, ctx),
     rng: rng(state, 'shop', state.shopRolls),
   })
   const shop = unpin ? rolled.map((o) => ({ ...o, pinned: false })) : rolled
@@ -526,6 +531,12 @@ export function isEliteRound(state: RunState, ctx: RunContext): boolean {
   return isElite(rulesOf(ctx), state.round) || state.eliteRound === state.round
 }
 
+/** Niveau permanent ; une évolution garde le meilleur de ses deux ingrédients. */
+function permanentLevel(ctx: RunContext, id: string): number {
+  const recipe = ctx.catalog.evolutions?.find((e) => e.id === id)
+  return Math.max(...(recipe?.ingredients ?? [id]).map((x) => ctx.meta.levels[x] ?? 1))
+}
+
 /** Ce que le joueur envoie au combat : placements, niveaux, reliques, bonus de départ. */
 export function playerKingdom(
   state: RunState,
@@ -541,7 +552,7 @@ export function playerKingdom(
     origin: b.origin,
     rotation: b.rotation,
     level: b.level,
-    permanentLevel: ctx.meta.levels[b.buildingId] ?? 1,
+    permanentLevel: permanentLevel(ctx, b.buildingId),
     ...(b.size ? { size: b.size } : {}),
   }))
   const effects: GlobalEffect[] = [
@@ -742,11 +753,101 @@ export function growGroves(state: RunState, ctx: RunContext, steps = 1): RunStat
   return { ...state, buildings }
 }
 
-/** Manche suivante : Bosquets, nouvelle caravane, événement éventuel. */
+/** Deux ingrédients posés qui se touchent, et la place du bâtiment évolué. */
+export interface RecipePair {
+  recipe: string
+  a: PlacedBuilding
+  b: PlacedBuilding
+  /** `null` : pas assez de place, la recette attend. */
+  spot: { origin: Cell; rotation: Rotation } | null
+}
+
+/** Recettes en place sur le domaine (G-22). Un bâtiment ne sert qu'à une recette à la fois. */
+export function recipePairs(state: RunState, ctx: RunContext): RecipePair[] {
+  const used = new Set<string>()
+  const pairs: RecipePair[] = []
+  for (const { id, ingredients } of ctx.catalog.evolutions ?? []) {
+    for (const a of state.buildings) {
+      if (a.buildingId !== ingredients[0] || used.has(a.uid)) continue
+      const cells = buildingCells(ctx, a)
+      const b = state.buildings.find(
+        (x) =>
+          x.buildingId === ingredients[1] &&
+          !used.has(x.uid) &&
+          buildingCells(ctx, x).some((c) => cells.some((d) => manhattan(c, d) === 1)),
+      )
+      if (!b) continue
+      used.add(a.uid).add(b.uid)
+      pairs.push({ recipe: id, a, b, spot: evolutionSpot(state, ctx, id, a, b) })
+    }
+  }
+  return pairs
+}
+
+/** La place du bâtiment évolué : celle qui recouvre le plus de cases de ses ingrédients. */
+function evolutionSpot(
+  state: RunState,
+  ctx: RunContext,
+  id: string,
+  a: PlacedBuilding,
+  b: PlacedBuilding,
+): RecipePair['spot'] {
+  const free = { ...state, buildings: state.buildings.filter((x) => x !== a && x !== b) }
+  const old = new Set([...buildingCells(ctx, a), ...buildingCells(ctx, b)].map(key))
+  const { shape } = buildingOf(ctx, id)
+  let best: RecipePair['spot'] = null
+  let most = 0
+  for (let y = 0; y < BOARD_HEIGHT; y++) {
+    for (let x = 0; x < BOARD_WIDTH; x++) {
+      for (const rotation of [0, 1, 2, 3] as const) {
+        const origin = { x, y }
+        const kept = footprint(shape, origin, rotation).filter((c) => old.has(key(c))).length
+        if (kept <= most || canPlace(free, ctx, id, origin, rotation)) continue
+        most = kept
+        best = { origin, rotation }
+      }
+    }
+  }
+  return best
+}
+
+/**
+ * Après un combat, les recettes en place deviennent leur bâtiment évolué, un niveau au-dessus du
+ * meilleur ingrédient : à niveau égal, il ne vaudrait pas mieux que les deux séparés (mesuré).
+ */
+export function evolve(state: RunState, ctx: RunContext): RunState {
+  const rules = rulesOf(ctx)
+  let next: RunState = { ...state, evolved: [] }
+  for (;;) {
+    const pair = recipePairs(next, ctx).find((p) => p.spot)
+    if (!pair?.spot) return next
+    const { recipe, a, b, spot } = pair
+    const [uid, s] = nextUid(next, 'A')
+    const level = Math.min(rules.maxLevel, Math.max(a.level, b.level) + 1)
+    next = {
+      ...s,
+      evolved: [...(s.evolved ?? []), recipe],
+      buildings: [
+        ...s.buildings.filter((x) => x.uid !== a.uid && x.uid !== b.uid),
+        { uid, buildingId: recipe, level, ...spot },
+      ],
+    }
+  }
+}
+
+/** Ingrédients qui manquent aux recettes dont on possède l'autre moitié. */
+export function missingIngredients(state: RunState, ctx: RunContext): string[] {
+  const own = new Set([...state.buildings, ...state.reserve].map((b) => b.buildingId))
+  return (ctx.catalog.evolutions ?? []).flatMap(({ ingredients: [a, b] }) =>
+    own.has(a) === own.has(b) ? [] : [own.has(a) ? b : a],
+  )
+}
+
+/** Manche suivante : recettes, Bosquets, nouvelle caravane, événement éventuel. */
 export function startRound(state: RunState, ctx: RunContext): RunState {
   const rolled = roll(
     {
-      ...growGroves(state, ctx),
+      ...growGroves(evolve(state, ctx), ctx),
       phase: 'shop',
       round: state.round + 1,
       rerolls: 0,

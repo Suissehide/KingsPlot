@@ -1245,6 +1245,162 @@
       "en": "+0.2 Gold/s; every 8 s: trades 3 of your most abundant resource for 3 of the scarcest."
     }
   },
+  "E01": {
+    "name": {
+      "en": "Farming Estate",
+      "fr": "Grand domaine agricole"
+    },
+    "effect": {
+      "fr": "+1 Nourriture/s.",
+      "en": "+1 Food/s."
+    },
+    "production": {
+      "fr": "+1 Nourriture/s",
+      "en": "+1 Food/s"
+    }
+  },
+  "E02": {
+    "name": {
+      "en": "Holy Fountain",
+      "fr": "Fontaine sacrée"
+    },
+    "effect": {
+      "fr": "Toutes les 4 s : soigne 5 PV ; Habitats adjacents +3 PV max.",
+      "en": "Every 4 s: heals 5 HP; adjacent Housing +3 max HP."
+    }
+  },
+  "E03": {
+    "name": {
+      "en": "Merchant Guild",
+      "fr": "Guilde marchande"
+    },
+    "effect": {
+      "fr": "+0,1 Or/s par Commerce ou Habitat dans un rayon de 1 ; début de combat : +1 Moral global.",
+      "en": "+0.1 Gold/s per Commerce or Housing within radius 1; combat start: +1 global Morale."
+    },
+    "production": {
+      "fr": "+0,3 Or/s",
+      "en": "+0.3 Gold/s"
+    }
+  },
+  "E04": {
+    "name": {
+      "en": "Arbalest Tower",
+      "fr": "Tour à arbalète"
+    },
+    "effect": {
+      "fr": "Toutes les 2 s : 7 dégâts, ignore 2 Armure.",
+      "en": "Every 2 s: 7 damage, ignores 2 Armor."
+    }
+  },
+  "E05": {
+    "name": {
+      "en": "Arcane Tower",
+      "fr": "Tour des arcanes"
+    },
+    "effect": {
+      "fr": "Toutes les 3 s : 10 dégâts magiques + 1 Brûlure.",
+      "en": "Every 3 s: 10 magic damage + 1 Burn."
+    }
+  },
+  "E06": {
+    "name": {
+      "en": "Cavalry Barracks",
+      "fr": "Caserne de cavalerie"
+    },
+    "effect": {
+      "fr": "Toutes les 2,5 s : 7 dégâts ; une attaque sur trois frappe deux fois.",
+      "en": "Every 2.5 s: 7 damage; one attack in three hits twice."
+    }
+  },
+  "E07": {
+    "name": {
+      "en": "War Citadel",
+      "fr": "Citadelle de guerre"
+    },
+    "effect": {
+      "fr": "Toutes les 6 s : 25 dégâts + 3 Brûlure.",
+      "en": "Every 6 s: 25 damage + 3 Burn."
+    }
+  },
+  "E08": {
+    "name": {
+      "en": "Great Wall",
+      "fr": "Grande muraille"
+    },
+    "effect": {
+      "fr": "Début de combat : +14 Armure ; toutes les 4 s : +3 Armure.",
+      "en": "Combat start: +14 Armor; every 4 s: +3 Armor."
+    }
+  },
+  "E09": {
+    "name": {
+      "en": "Plague Doctor's House",
+      "fr": "Maison du médecin de peste"
+    },
+    "effect": {
+      "fr": "Toutes les 5 s : soigne 4 PV et applique 1 Peste.",
+      "en": "Every 5 s: heals 4 HP and applies 1 Plague."
+    }
+  },
+  "E10": {
+    "name": {
+      "en": "Academy",
+      "fr": "Académie"
+    },
+    "effect": {
+      "fr": "Arcanes dans un rayon de 2 : −20 % de cooldown ; toutes les 4 s : 6 dégâts magiques.",
+      "en": "Arcane within radius 2: −20% cooldown; every 4 s: 6 magic damage."
+    }
+  },
+  "E11": {
+    "name": {
+      "en": "Signal Tower",
+      "fr": "Tour des signaux"
+    },
+    "effect": {
+      "fr": "Toutes les 2 s : 5 dégâts ; Tours dans un rayon de 2 : −10 % de cooldown.",
+      "en": "Every 2 s: 5 damage; Towers within radius 2: −10% cooldown."
+    }
+  },
+  "E12": {
+    "name": {
+      "en": "Artisan Quarter",
+      "fr": "Quartier des artisans"
+    },
+    "effect": {
+      "fr": "+10 PV max ; +0,4 Nourriture/s.",
+      "en": "+10 max HP; +0.4 Food/s."
+    },
+    "production": {
+      "fr": "+0,4 Nourriture/s",
+      "en": "+0.4 Food/s"
+    }
+  },
+  "E13": {
+    "name": {
+      "en": "Miner's Forge",
+      "fr": "Forge du mineur"
+    },
+    "effect": {
+      "fr": "Militaires adjacents : +3 dégâts ; +0,2 Or/s.",
+      "en": "Adjacent Military: +3 damage; +0.2 Gold/s."
+    },
+    "production": {
+      "fr": "+0,2 Or/s",
+      "en": "+0.2 Gold/s"
+    }
+  },
+  "E14": {
+    "name": {
+      "en": "Abbey",
+      "fr": "Abbaye"
+    },
+    "effect": {
+      "fr": "Toutes les 5 s : soigne 6 PV ; début de combat : +2 Moral global.",
+      "en": "Every 5 s: heals 6 HP; combat start: +2 global Morale."
+    }
+  },
   "A01": {
     "name": {
       "en": "Statue",
@@ -2173,146 +2329,6 @@
     "effect": {
       "fr": "+10 % de critique ; les critiques font ×2,5.",
       "en": "+10% crit; crits deal ×2.5."
-    }
-  },
-  "E01": {
-    "name": {
-      "en": "Farming Estate",
-      "fr": "Grand domaine agricole"
-    },
-    "effect": {
-      "fr": "+1 Nourriture/s.",
-      "en": "+1 Food/s."
-    }
-  },
-  "E02": {
-    "name": {
-      "en": "Holy Fountain",
-      "fr": "Fontaine sacrée"
-    },
-    "effect": {
-      "fr": "Toutes les 4 s : soigne 5 PV ; Habitats adjacents +3 PV max.",
-      "en": "Every 4 s: heals 5 HP; adjacent Housing +3 max HP."
-    }
-  },
-  "E03": {
-    "name": {
-      "en": "Merchant Guild",
-      "fr": "Guilde marchande"
-    },
-    "effect": {
-      "fr": "+0,1 Or/s par Commerce ou Habitat dans un rayon de 1 ; début de combat : +1 Moral global.",
-      "en": "+0.1 Gold/s per Commerce or Housing within radius 1; combat start: +1 global Morale."
-    }
-  },
-  "E04": {
-    "name": {
-      "en": "Arbalest Tower",
-      "fr": "Tour à arbalète"
-    },
-    "effect": {
-      "fr": "Toutes les 2 s : 7 dégâts, ignore 2 Armure.",
-      "en": "Every 2 s: 7 damage, ignores 2 Armor."
-    }
-  },
-  "E05": {
-    "name": {
-      "en": "Arcane Tower",
-      "fr": "Tour des arcanes"
-    },
-    "effect": {
-      "fr": "Toutes les 3 s : 10 dégâts magiques + 1 Brûlure.",
-      "en": "Every 3 s: 10 magic damage + 1 Burn."
-    }
-  },
-  "E06": {
-    "name": {
-      "en": "Cavalry Barracks",
-      "fr": "Caserne de cavalerie"
-    },
-    "effect": {
-      "fr": "Toutes les 2,5 s : 7 dégâts ; une attaque sur trois frappe deux fois.",
-      "en": "Every 2.5 s: 7 damage; one attack in three hits twice."
-    }
-  },
-  "E07": {
-    "name": {
-      "en": "War Citadel",
-      "fr": "Citadelle de guerre"
-    },
-    "effect": {
-      "fr": "Toutes les 6 s : 25 dégâts + 3 Brûlure.",
-      "en": "Every 6 s: 25 damage + 3 Burn."
-    }
-  },
-  "E08": {
-    "name": {
-      "en": "Great Wall",
-      "fr": "Grande muraille"
-    },
-    "effect": {
-      "fr": "Début de combat : +14 Armure ; toutes les 4 s : +3 Armure.",
-      "en": "Combat start: +14 Armor; every 4 s: +3 Armor."
-    }
-  },
-  "E09": {
-    "name": {
-      "en": "Plague Doctor's House",
-      "fr": "Maison du médecin de peste"
-    },
-    "effect": {
-      "fr": "Toutes les 5 s : soigne 4 PV et applique 1 Peste.",
-      "en": "Every 5 s: heals 4 HP and applies 1 Plague."
-    }
-  },
-  "E10": {
-    "name": {
-      "en": "Academy",
-      "fr": "Académie"
-    },
-    "effect": {
-      "fr": "Arcanes dans un rayon de 2 : −20 % de cooldown ; toutes les 4 s : 6 dégâts magiques.",
-      "en": "Arcane within radius 2: −20% cooldown; every 4 s: 6 magic damage."
-    }
-  },
-  "E11": {
-    "name": {
-      "en": "Signal Tower",
-      "fr": "Tour des signaux"
-    },
-    "effect": {
-      "fr": "Toutes les 2 s : 5 dégâts ; Tours dans un rayon de 2 : −10 % de cooldown.",
-      "en": "Every 2 s: 5 damage; Towers within radius 2: −10% cooldown."
-    }
-  },
-  "E12": {
-    "name": {
-      "en": "Artisan Quarter",
-      "fr": "Quartier des artisans"
-    },
-    "effect": {
-      "fr": "+10 PV max ; +0,4 Nourriture/s.",
-      "en": "+10 max HP; +0.4 Food/s."
-    }
-  },
-  "E13": {
-    "name": {
-      "en": "Miner's Forge",
-      "fr": "Forge du mineur"
-    },
-    "effect": {
-      "fr": "Militaires adjacents : +3 dégâts ; +0,2 Or/s.",
-      "en": "Adjacent Military: +3 damage; +0.2 Gold/s."
-    }
-  },
-  "E14": {
-    "name": {
-      "en": "Abbey",
-      "fr": "Abbaye"
-    },
-    "effect": {
-      "fr": "Toutes les 5 s : soigne 6 PV ; début de combat : +2 Moral global.",
-      "en": "Every 5 s: heals 6 HP; combat start: +2 global Morale."
     }
   },
   "V01": {

@@ -97,8 +97,16 @@ function workbook(buildings: BuildingRow[], overrides: Partial<Record<string, Ce
     Reliques: [['ID', 'Nom', 'Effet', 'Rareté', 'Source', 'Catégorie']],
     Modificateurs: [['ID', 'Nom', 'Effet', 'Rareté']],
     Évolutions: [
-      ['ID', 'Recette', 'Résultat', 'Forme', 'Effet'],
-      ['E01', 'Farm + Windmill', 'Farming Estate', '2x2', '+1 Nourriture/s.'],
+      ['ID', 'Recette', 'Résultat', 'Forme', 'Effet', 'Déclenchement', 'Production (combat)'],
+      [
+        'E01',
+        'Farm + Windmill',
+        'Farming Estate',
+        '2x2',
+        '+1 Nourriture/s.',
+        'Production',
+        '+1 Nourriture/s',
+      ],
     ],
     Événements: [
       [
@@ -143,7 +151,14 @@ describe('compileWorkbook', () => {
       unlock: 'start',
     })
     expect(result.data?.buildings[0]?.production).toEqual([{ resource: 'food', perSecond: 0.5 }])
-    expect(result.data?.evolutions[0]?.ingredients).toEqual(['B01', 'B02'])
+    expect(result.data?.evolutions[0]).toMatchObject({
+      ingredients: ['B01', 'B02'],
+      name: 'Farming Estate',
+      price: 6,
+      rarity: 'rare',
+      tags: ['food', 'economy'],
+      production: [{ resource: 'food', perSecond: 1 }],
+    })
   })
 
   it('refuse une ressource inconnue', () => {
@@ -179,8 +194,8 @@ describe('compileWorkbook', () => {
     const result = compileWorkbook(
       workbook([farm, windmill], {
         Évolutions: [
-          ['ID', 'Recette', 'Résultat', 'Forme', 'Effet'],
-          ['E01', 'Farm + Mill', 'Farming Estate', '2x2', '+1 Nourriture/s.'],
+          ['ID', 'Recette', 'Résultat', 'Forme', 'Effet', 'Déclenchement'],
+          ['E01', 'Farm + Mill', 'Farming Estate', '2x2', '+1 Nourriture/s.', 'Production'],
         ],
       }),
     )
@@ -261,7 +276,7 @@ describe('onglet Traductions', () => {
     const warnings = messages(result, 'warning').join('\n')
     expect(warnings).toContain('B01 « Effet (FR) » ne correspond plus')
     expect(warnings).toContain('B01 « Production (EN) » vide')
-    expect(warnings).toContain('pas de traduction pour B02, P00, E01')
+    expect(warnings).toContain('pas de traduction pour B02, E01, P00')
   })
 
   it('signale un texte français qui cite un contenu par son nom anglais', () => {

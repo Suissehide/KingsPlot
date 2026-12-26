@@ -28,6 +28,10 @@ export const WEAPONS: Readonly<Record<string, Weapon>> = {
   B87: 'cannon', // Thunder Cannon
   B100: 'trunk', // Ancient Treant
   B111: 'blade', // Pikemen Square
+  E04: 'bolt', // Arbalest Tower
+  E06: 'charge', // Cavalry Barracks
+  E07: 'boulder', // War Citadel
+  E11: 'bow', // Signal Tower
 }
 
 /** Arme d'un bâtiment : celle qu'on lui a donnée, sinon d'après ses tags. */

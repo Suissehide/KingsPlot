@@ -335,7 +335,7 @@ function purchases(state: RunState, player: Player, index: number): RunState[] {
   return out
 }
 const priceOf = (ctx: RunContext, id: string) =>
-  ctx.catalog.buildings.find((b) => b.id === id)?.price ?? 0
+  [...ctx.catalog.buildings, ...(ctx.catalog.evolutions ?? [])].find((b) => b.id === id)?.price ?? 0
 
 /** Fusionne les paires de même niveau créées par un achat (deux niveaux 2 font un niveau 3). */
 function climb(state: RunState, ctx: RunContext): RunState {

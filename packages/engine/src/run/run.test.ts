@@ -1,8 +1,9 @@
-import { buildings, plots, relics } from '@kingsplot/data'
+import { buildings, evolutions, plots, relics } from '@kingsplot/data'
 import { describe, expect, it } from 'vitest'
 import { generateOpponent, opponentBudget } from '../ai/opponent.js'
 import { EFFECTS } from '../effects/library.js'
 import type { Rotation } from '../grid/grid.js'
+import { Rng } from '../rng/rng.js'
 import { DEFAULT_RULES } from '../rules.js'
 import { computeKingdom } from '../stats/stats.js'
 import { defs } from '../test-support/data.js'
@@ -20,21 +21,25 @@ import {
   canPlace,
   chooseRelic,
   createRun,
+  evolve,
   fight,
   growGroves,
+  missingIngredients,
   move,
   movePlot,
   playerKingdom,
   type RunContext,
+  recipePairs,
   reroll,
   sell,
   sellValue,
+  startRound,
   togglePin,
 } from './run.js'
-import { buildingPool, rerollCost } from './shop.js'
+import { buildingPool, rerollCost, rollOffers } from './shop.js'
 import type { RunCatalog, RunState } from './types.js'
 
-const catalog: RunCatalog = { buildings, plots, relics }
+const catalog: RunCatalog = { buildings, plots, relics, evolutions }
 const ctx: RunContext = { catalog, meta: initialMeta() }
 
 function ok(outcome: ReturnType<typeof buy>): RunState {
@@ -319,6 +324,99 @@ describe('Bosquets (G-20)', () => {
     }
     expect(heal(1)).toEqual([5, 3920])
     expect(heal(4)).toEqual([8, 3680])
+  })
+})
+
+describe('soldes (G-21)', () => {
+  const roll = (seed: number, kept: RunState['shop'] = []) =>
+    rollOffers({
+      rules: RUN_RULES,
+      catalog,
+      faction: 'crown',
+      meta: ctx.meta,
+      round: 1,
+      relics: [],
+      kept,
+      rng: new Rng(seed),
+    })
+  const full = (o: RunState['shop'][number]) =>
+    [...buildings, ...plots].find((x) => x.id === o.id)?.price ?? 0
+
+  it('mettent environ une offre sur dix à moitié prix, arrondi au Sceau supérieur', () => {
+    const offers = Array.from({ length: 2000 }, (_, i) => roll(i)).flat()
+    const sales = offers.filter((o) => o.price !== full(o))
+    for (const o of sales) expect(o.price).toBe(Math.ceil(full(o) / 2))
+    expect(sales.length / offers.length).toBeGreaterThan(0.08)
+    expect(sales.length / offers.length).toBeLessThan(0.12)
+  })
+
+  it('ne touchent pas une offre épinglée', () => {
+    const kept = [{ kind: 'building' as const, id: 'B11', price: 4, pinned: true, sold: false }]
+    for (let i = 0; i < 200; i++) expect(roll(i, kept)[0]?.price).toBe(4)
+  })
+})
+
+describe('recettes (G-22)', () => {
+  const plot = { uid: 'P', plotId: 'P00', origin: { x: 2, y: 2 }, rotation: 0 } as const
+  const at = (uid: string, buildingId: string, x: number, y: number, level = 1) =>
+    ({ uid, buildingId, level, origin: { x, y }, rotation: 0 }) as const
+  const base: RunState = { ...createRun({ seed: 2, faction: 'crown' }, ctx), plots: [plot] }
+  const names = (s: RunState) => s.buildings.map((b) => `${b.buildingId}:${b.level}`)
+
+  it('au contact, les deux ingrédients deviennent l’évolution, un niveau au-dessus', () => {
+    // Archery Tower + Blacksmith → Arbalest Tower
+    const [a, b] = evolutions.find((e) => e.id === 'E04')?.ingredients ?? ['', '']
+    const s = { ...base, buildings: [at('x', a, 2, 2, 2), at('y', b, 3, 2)] }
+    const next = startRound(s, ctx)
+    expect(names(next)).toEqual(['E04:3'])
+    expect(next.evolved).toEqual(['E04'])
+    expect(startRound(next, ctx).evolved).toEqual([])
+    expect(
+      names(startRound({ ...s, buildings: [at('x', a, 2, 2), at('y', b, 4, 2)] }, ctx)),
+    ).toEqual([`${a}:1`, `${b}:1`])
+  })
+
+  it('sans place pour l’évolution, les ingrédients restent en place', () => {
+    // Library + Wizard Tower → Academy : on entoure les ingrédients de Maisons.
+    const small: RunState = {
+      ...base,
+      buildings: [
+        at('x', 'B01', 2, 2),
+        at('y', 'B02', 4, 2),
+        at('z', 'B03', 2, 3),
+        at('t', 'B03', 4, 3),
+      ],
+    }
+    expect(recipePairs(small, ctx)).toMatchObject([{ recipe: 'E01', spot: null }])
+    expect(names(evolve(small, ctx))).toHaveLength(4)
+    const free = { ...small, buildings: small.buildings.slice(0, 3) }
+    expect(names(evolve(free, ctx))).toEqual(['B03:1', 'E01:2'].sort())
+  })
+
+  it('un bâtiment ne sert qu’une fois, et l’évolution se joue, se vend et rapporte des fragments', () => {
+    const [a, b] = evolutions.find((e) => e.id === 'E04')?.ingredients ?? ['', '']
+    const s = evolve(
+      { ...base, buildings: [at('x', a, 2, 2), at('y', b, 3, 2), at('z', a, 4, 2)] },
+      ctx,
+    )
+    expect(names(s).sort()).toEqual([`${a}:1`, 'E04:2'])
+    expect(() => fight(s, ctx, defs)).not.toThrow()
+    const evolved = s.buildings.filter((x) => x.buildingId === 'E04')
+    expect(evolved.map((x) => sellValue(ctx, x) > 0)).toEqual([true])
+    const rewards = runRewards({ ...s, wins: 3, phase: 'over' }, initialMeta(), catalog)
+    expect(Object.keys(rewards.fragments).every((id) => id === a || id === b)).toBe(true)
+  })
+
+  it('l’ingrédient qui manque vient plus souvent, et une évolution ne se vend jamais en boutique', () => {
+    const [a, b] = evolutions.find((e) => e.id === 'E01')?.ingredients ?? ['', '']
+    expect(missingIngredients({ ...base, buildings: [at('x', a, 2, 2)] }, ctx)).toContain(b)
+    const seen = (buildings: RunState['buildings']) =>
+      Array.from({ length: 300 }, (_, i) => startRound({ ...base, seed: i, buildings }, ctx).shop)
+    const share = (shops: RunState['shop'][]) =>
+      shops.filter((shop) => shop.some((o) => o.id === b)).length / shops.length
+    const helped = seen([at('x', a, 2, 2)])
+    expect(share(helped)).toBeGreaterThan(share(seen([])) * 1.5)
+    expect(helped.flat().some((o) => o.id.startsWith('E'))).toBe(false)
   })
 })
 

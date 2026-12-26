@@ -75,7 +75,11 @@ export function runRewards(run: RunState, meta: MetaState, catalog: RunCatalog):
     run.wins * META_RULES.renownPerWin +
     (run.outcome === 'victory' ? META_RULES.renownForVictory : 0)
   const fragments: Record<string, number> = {}
-  const owned = [...new Set([...run.buildings, ...run.reserve].map((b) => b.buildingId))]
+  // Une évolution n'a pas de niveau permanent : ses fragments vont à ses ingrédients.
+  const partsOf = (id: string) => catalog.evolutions?.find((e) => e.id === id)?.ingredients ?? [id]
+  const owned = [
+    ...new Set([...run.buildings, ...run.reserve].flatMap((b) => partsOf(b.buildingId))),
+  ]
   const total = run.wins * META_RULES.fragmentsPerWin
   if (owned.length > 0) {
     for (let i = 0; i < total; i++) {

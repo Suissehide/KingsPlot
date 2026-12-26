@@ -1,9 +1,9 @@
 /**
- * Laboratoire de règles : six façons de jouer avec les briques existantes (bâtiments, parcelles,
+ * Laboratoire de règles : cinq façons de jouer avec les briques existantes (bâtiments, parcelles,
  * reliques, combat), plus la règle actuelle comme témoin. Logique pure, partagée par la page
  * jouable (`play.ts`) et les mesures (`measure.ts`). Le jeu lui-même ne s'en sert pas.
  */
-import { buildings, opponents, plots, relics } from '@kingsplot/data'
+import { buildings, evolutions, opponents, plots, relics } from '@kingsplot/data'
 import {
   buildingPool,
   type CombatOrder,
@@ -11,6 +11,7 @@ import {
   chooseRelic,
   createRun,
   deriveSeed,
+  EFFECTS,
   income,
   kingdomHp,
   type Offer,
@@ -31,9 +32,8 @@ import {
   simulateCombat,
   startRound,
 } from '@kingsplot/engine'
-import { evolved, fuse, library, RECIPES } from './recipes.js'
 
-export type ModeId = 'temoin' | 'recettes' | 'route' | 'pari' | 'ordres' | 'bastion' | 'cartes'
+export type ModeId = 'temoin' | 'route' | 'pari' | 'ordres' | 'bastion' | 'cartes'
 
 export interface Mode {
   id: ModeId
@@ -75,10 +75,6 @@ export const TUNING = {
     seals: 6,
     foeShift: -1,
   },
-  /** Chance qu'un bâtiment de la caravane soit à moitié prix (Recettes, Le bastion). */
-  sale: 0.1,
-  /** Chance que la caravane apporte l'ingrédient qui manque à une recette commencée. */
-  partner: 0.5,
   cartes: { lives: 3, goal: 7, picks: 3, foeShift: 1 },
 } as const
 
@@ -87,14 +83,8 @@ export const MODES: readonly Mode[] = [
     id: 'temoin',
     name: 'Règle actuelle',
     promise: 'Le témoin, pour comparer.',
-    rules: '5 vies, 10 victoires. L’adversaire est imposé et reste caché jusqu’au combat.',
-  },
-  {
-    id: 'recettes',
-    name: 'Recettes',
-    promise: 'La règle actuelle, avec les deux surprises qui lui manquaient.',
     rules:
-      '5 vies, 10 victoires. Deux bâtiments compatibles qui se touchent deviennent un bâtiment évolué après le combat. Une offre sur dix est à moitié prix.',
+      '5 vies, 10 victoires. L’adversaire est imposé et reste caché jusqu’au combat. Recettes et soldes, comme dans tous les styles.',
   },
   {
     id: 'route',
@@ -122,7 +112,7 @@ export const MODES: readonly Mode[] = [
     name: 'Le bastion',
     promise: 'Tenir encore une vague avec un royaume blessé.',
     rules:
-      'Repousse 10 vagues. Tes PV perdus le restent, et tu vois la vague qui arrive. Boss aux vagues 5 et 10, connus dès le départ. Avec recettes et soldes. Une seule chute permise.',
+      'Repousse 10 vagues. Tes PV perdus le restent, et tu vois la vague qui arrive. Boss aux vagues 5 et 10, connus dès le départ. Une seule chute permise.',
   },
   {
     id: 'cartes',
@@ -176,8 +166,6 @@ export interface LabState {
   /** Éclaireurs restants (La route). */
   scouts: number
   won: boolean
-  /** Bâtiments évolués obtenus au dernier combat. */
-  made: string[]
   /** La seule chute permise est déjà passée (Le bastion). */
   fallen: boolean
   /** Issue de la partie. `score` : points, couronnes ou vagues selon le style. */
@@ -185,7 +173,8 @@ export interface LabState {
 }
 
 export const catalog = {
-  buildings: [...buildings, ...evolved],
+  buildings,
+  evolutions,
   plots,
   relics,
   opponents,
@@ -200,7 +189,7 @@ export const ctx: RunContext = {
   },
   rules: RUN_RULES,
 }
-const byId = new Map(catalog.buildings.map((b) => [b.id, b]))
+const byId = new Map([...catalog.buildings, ...evolutions].map((b) => [b.id, b]))
 export const defOf = (id: string) => {
   const b = byId.get(id)
   if (!b) throw new Error(`Bâtiment inconnu : ${id}`)
@@ -217,9 +206,6 @@ export function foeAt(run: RunState, round: number, elite: boolean, salt: number
   return foe
 }
 
-/** Recettes et soldes, comme dans les jeux de sac à dos. */
-export const hasRecipes = (mode: ModeId) => mode === 'recettes' || mode === 'bastion'
-
 export const isBoss = (wave: number) => wave % TUNING.bastion.bossEvery === 0
 /** Boss du bastion : tiré une fois pour toute la partie, donc connu dès la première vague. */
 export function bossAt(run: RunState, wave: number): Opponent {
@@ -229,39 +215,13 @@ export function bossAt(run: RunState, wave: number): Opponent {
   return foe
 }
 
-/** Une caravane qui vient d'être tirée : parfois un ingrédient attendu, parfois des soldes. */
-export function dressShop(s: LabState): LabState {
-  if (!hasRecipes(s.mode)) return s
-  const rng = new Rng(deriveSeed(s.run.seed, 'sale', s.run.round, s.run.shopRolls))
-  const own = new Set([...s.run.buildings, ...s.run.reserve].map((b) => b.buildingId))
-  const missing = RECIPES.flatMap(({ parts: [a = '', b = ''] }) =>
-    own.has(a) === own.has(b) ? [] : [own.has(a) ? b : a],
-  ).filter((id) => !s.run.shop.some((o) => o.id === id))
-  const wanted =
-    missing.length > 0 && rng.chance(TUNING.partner)
-      ? missing[rng.int(0, missing.length - 1)]
-      : undefined
-  const slot = s.run.shop.findIndex((o) => o.kind === 'building' && !o.sold && !o.pinned)
-  const stock = s.run.shop.map((o, i) =>
-    wanted && i === slot ? { ...o, id: wanted, price: defOf(wanted).price } : o,
-  )
-  const shop = stock.map((o) =>
-    rng.chance(TUNING.sale) && o.kind === 'building' && !o.sold
-      ? { ...o, price: Math.ceil(o.price / 2) }
-      : o,
-  )
-  return { ...s, run: { ...s.run, shop } }
-}
-
 const ROUTE_NAMES = ['Pierrefeu', 'Val-Doré', 'Sombreval', 'Hautepierre', 'Brumecombe', 'Clairbois']
 const shiftOf = (mode: ModeId) =>
   mode === 'ordres' || mode === 'bastion' || mode === 'cartes' ? TUNING[mode].foeShift : 0
 
 /** Prépare la manche courante de `s.run` : adversaires, puis route ou boutique. */
 function prepare(before: LabState): LabState {
-  const { mode } = before
-  const { run, made } = hasRecipes(mode) ? fuse(before.run, ctx) : { run: before.run, made: [] }
-  const s = { ...before, run, made }
+  const { mode, run } = before
   const elite = run.round % RUN_RULES.eliteEvery === 0
   const foes =
     mode === 'route'
@@ -273,7 +233,7 @@ function prepare(before: LabState): LabState {
         ? [bossAt(run, run.round)]
         : [foeAt(run, run.round + shiftOf(mode), elite && mode !== 'bastion', 0)]
   const next: LabState = {
-    ...s,
+    ...before,
     foes,
     foe: 0,
     picked: 0,
@@ -281,14 +241,12 @@ function prepare(before: LabState): LabState {
     scouts: mode === 'route' ? TUNING.route.scouts : 0,
     phase: mode === 'route' ? 'path' : 'shop',
   }
-  return mode === 'cartes'
-    ? { ...next, run: { ...run, seals: 0, shop: draw(next) } }
-    : dressShop(next)
+  return mode === 'cartes' ? { ...next, run: { ...run, seals: 0, shop: draw(next) } } : next
 }
 
 export function start(mode: ModeId, faction: PlayableFaction, seed: number): LabState {
   const run = createRun({ seed, faction }, ctx)
-  const lives = mode === 'temoin' || mode === 'recettes' ? RUN_RULES.lives : mode === 'pari' ? 2 : 3
+  const lives = mode === 'temoin' ? RUN_RULES.lives : mode === 'pari' ? 2 : 3
   return prepare({
     mode,
     phase: 'shop',
@@ -302,7 +260,6 @@ export function start(mode: ModeId, faction: PlayableFaction, seed: number): Lab
     redrawn: false,
     scouts: 0,
     won: false,
-    made: [],
     fallen: false,
     result: null,
   })
@@ -360,7 +317,7 @@ export function battle(
   return simulateCombat({
     seed: deriveSeed(s.run.seed, 'combat', s.run.round, salt),
     defs: defOf,
-    library,
+    library: EFFECTS,
     rules: { baseHp: kingdomHp(RUN_RULES, s.run.round), snapshotEveryTicks },
     orders,
     a: { ...playerKingdom(s.run, ctx), ...(s.mode === 'bastion' ? { hpRatio: s.hp } : {}) },
@@ -421,8 +378,7 @@ export function settle(s: LabState, combat: CombatResult): LabState {
       return boss ? offerRelic(at) : at
     }
     default: {
-      const goal =
-        s.mode === 'temoin' || s.mode === 'recettes' ? RUN_RULES.winsToWin : TUNING.ordres.goal
+      const goal = s.mode === 'temoin' ? RUN_RULES.winsToWin : TUNING.ordres.goal
       if (run.wins >= goal) return over(next, true, run.wins)
       if (run.lives <= 0) return over(next, false, run.wins)
       return won && s.foes[s.foe]?.elite ? offerRelic(next) : next

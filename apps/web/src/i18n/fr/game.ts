@@ -156,3 +156,13 @@ export const preview = {
   plotPending:
     "Cet effet n'est pas encore pris en charge : la parcelle donne seulement de la place.",
 }
+
+export const recipes = {
+  title: 'Recettes',
+  owned: 'possédé',
+  made: (result: string) => `Nouveau bâtiment : ${result}`,
+  ready: (a: string, b: string, result: string) =>
+    `${a} + ${b} : fusion en ${result} après le combat`,
+  noRoom: (a: string, b: string, result: string) =>
+    `${a} + ${b} : pas assez de place pour ${result}`,
+}

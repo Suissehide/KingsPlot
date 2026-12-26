@@ -5,9 +5,34 @@
       "B01",
       "B02"
     ],
-    "resultName": "Farming Estate",
+    "name": "Farming Estate",
+    "effectText": "+1 Nourriture/s.",
+    "price": 6,
+    "costs": [],
     "shape": "2x2",
-    "effectText": "+1 Nourriture/s."
+    "rarity": "rare",
+    "faction": "neutral",
+    "tags": [
+      "food",
+      "economy"
+    ],
+    "trigger": "production",
+    "cooldown": null,
+    "damageMin": null,
+    "damageMax": null,
+    "accuracy": null,
+    "critChance": null,
+    "heal": null,
+    "armor": null,
+    "maxHp": null,
+    "production": [
+      {
+        "resource": "food",
+        "perSecond": 1
+      }
+    ],
+    "productionText": "+1 Nourriture/s",
+    "unlock": "start"
   },
   {
     "id": "E02",
@@ -15,9 +40,29 @@
       "B22",
       "B04"
     ],
-    "resultName": "Holy Fountain",
+    "name": "Holy Fountain",
+    "effectText": "Toutes les 4 s : soigne 5 PV ; Habitats adjacents +3 PV max.",
+    "price": 6,
+    "costs": [],
     "shape": "1x1",
-    "effectText": "Toutes les 4 s : soigne 5 PV ; Habitats adjacents +3 PV max."
+    "rarity": "rare",
+    "faction": "neutral",
+    "tags": [
+      "holy",
+      "housing"
+    ],
+    "trigger": "active",
+    "cooldown": 4,
+    "damageMin": null,
+    "damageMax": null,
+    "accuracy": null,
+    "critChance": null,
+    "heal": 5,
+    "armor": null,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   },
   {
     "id": "E03",
@@ -25,9 +70,35 @@
       "B07",
       "B08"
     ],
-    "resultName": "Merchant Guild",
+    "name": "Merchant Guild",
+    "effectText": "+0,1 Or/s par Commerce ou Habitat dans un rayon de 1 ; début de combat : +1 Moral global.",
+    "price": 11,
+    "costs": [],
     "shape": "2x2",
-    "effectText": "+0,1 Or/s par Commerce ou Habitat dans un rayon de 1 ; début de combat : +1 Moral global."
+    "rarity": "epic",
+    "faction": "neutral",
+    "tags": [
+      "commerce",
+      "economy",
+      "housing"
+    ],
+    "trigger": "production",
+    "cooldown": null,
+    "damageMin": null,
+    "damageMax": null,
+    "accuracy": null,
+    "critChance": null,
+    "heal": null,
+    "armor": null,
+    "maxHp": null,
+    "production": [
+      {
+        "resource": "gold",
+        "perSecond": 0.3
+      }
+    ],
+    "productionText": "+0,3 Or/s",
+    "unlock": "start"
   },
   {
     "id": "E04",
@@ -35,9 +106,34 @@
       "B10",
       "B12"
     ],
-    "resultName": "Arbalest Tower",
+    "name": "Arbalest Tower",
+    "effectText": "Toutes les 2 s : 7 dégâts, ignore 2 Armure.",
+    "price": 7,
+    "costs": [
+      {
+        "resource": "wood",
+        "amount": 1
+      }
+    ],
     "shape": "1x1",
-    "effectText": "Toutes les 2 s : 7 dégâts, ignore 2 Armure."
+    "rarity": "rare",
+    "faction": "neutral",
+    "tags": [
+      "military",
+      "defense"
+    ],
+    "trigger": "active",
+    "cooldown": 2,
+    "damageMin": 7,
+    "damageMax": 7,
+    "accuracy": 0.9,
+    "critChance": 0.1,
+    "heal": null,
+    "armor": null,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   },
   {
     "id": "E05",
@@ -45,9 +141,35 @@
       "B10",
       "B28"
     ],
-    "resultName": "Arcane Tower",
+    "name": "Arcane Tower",
+    "effectText": "Toutes les 3 s : 10 dégâts magiques + 1 Brûlure.",
+    "price": 9,
+    "costs": [
+      {
+        "resource": "gold",
+        "amount": 2
+      }
+    ],
     "shape": "1x1",
-    "effectText": "Toutes les 3 s : 10 dégâts magiques + 1 Brûlure."
+    "rarity": "epic",
+    "faction": "neutral",
+    "tags": [
+      "military",
+      "defense",
+      "arcane"
+    ],
+    "trigger": "active",
+    "cooldown": 3,
+    "damageMin": 10,
+    "damageMax": 10,
+    "accuracy": 1,
+    "critChance": 0,
+    "heal": null,
+    "armor": null,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   },
   {
     "id": "E06",
@@ -55,9 +177,33 @@
       "B11",
       "B14"
     ],
-    "resultName": "Cavalry Barracks",
+    "name": "Cavalry Barracks",
+    "effectText": "Toutes les 2,5 s : 7 dégâts ; une attaque sur trois frappe deux fois.",
+    "price": 9,
+    "costs": [
+      {
+        "resource": "food",
+        "amount": 2
+      }
+    ],
     "shape": "2x1",
-    "effectText": "Toutes les 2,5 s : 7 dégâts ; une attaque sur trois frappe deux fois."
+    "rarity": "epic",
+    "faction": "neutral",
+    "tags": [
+      "military"
+    ],
+    "trigger": "active",
+    "cooldown": 2.5,
+    "damageMin": 7,
+    "damageMax": 7,
+    "accuracy": 0.9,
+    "critChance": 0.1,
+    "heal": null,
+    "armor": null,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   },
   {
     "id": "E07",
@@ -65,9 +211,38 @@
       "B17",
       "B12"
     ],
-    "resultName": "War Citadel",
+    "name": "War Citadel",
+    "effectText": "Toutes les 6 s : 25 dégâts + 3 Brûlure.",
+    "price": 13,
+    "costs": [
+      {
+        "resource": "wood",
+        "amount": 1
+      },
+      {
+        "resource": "gold",
+        "amount": 1
+      }
+    ],
     "shape": "L",
-    "effectText": "Toutes les 6 s : 25 dégâts + 3 Brûlure."
+    "rarity": "legendary",
+    "faction": "neutral",
+    "tags": [
+      "military",
+      "siege"
+    ],
+    "trigger": "active",
+    "cooldown": 6,
+    "damageMin": 25,
+    "damageMax": 25,
+    "accuracy": 0.8,
+    "critChance": 0,
+    "heal": null,
+    "armor": null,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   },
   {
     "id": "E08",
@@ -75,9 +250,33 @@
       "B18",
       "B20"
     ],
-    "resultName": "Great Wall",
+    "name": "Great Wall",
+    "effectText": "Début de combat : +14 Armure ; toutes les 4 s : +3 Armure.",
+    "price": 7,
+    "costs": [
+      {
+        "resource": "stone",
+        "amount": 1
+      }
+    ],
     "shape": "3x1",
-    "effectText": "Début de combat : +14 Armure ; toutes les 4 s : +3 Armure."
+    "rarity": "epic",
+    "faction": "neutral",
+    "tags": [
+      "defense"
+    ],
+    "trigger": "active",
+    "cooldown": 4,
+    "damageMin": null,
+    "damageMax": null,
+    "accuracy": null,
+    "critChance": null,
+    "heal": null,
+    "armor": 3,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   },
   {
     "id": "E09",
@@ -85,9 +284,30 @@
       "B26",
       "B23"
     ],
-    "resultName": "Plague Doctor's House",
+    "name": "Plague Doctor's House",
+    "effectText": "Toutes les 5 s : soigne 4 PV et applique 1 Peste.",
+    "price": 10,
+    "costs": [],
     "shape": "2x1",
-    "effectText": "Toutes les 5 s : soigne 4 PV et applique 1 Peste."
+    "rarity": "epic",
+    "faction": "neutral",
+    "tags": [
+      "arcane",
+      "holy",
+      "housing"
+    ],
+    "trigger": "active",
+    "cooldown": 5,
+    "damageMin": null,
+    "damageMax": null,
+    "accuracy": null,
+    "critChance": null,
+    "heal": 4,
+    "armor": null,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   },
   {
     "id": "E10",
@@ -95,9 +315,34 @@
       "B27",
       "B28"
     ],
-    "resultName": "Academy",
+    "name": "Academy",
+    "effectText": "Arcanes dans un rayon de 2 : −20 % de cooldown ; toutes les 4 s : 6 dégâts magiques.",
+    "price": 11,
+    "costs": [
+      {
+        "resource": "gold",
+        "amount": 1
+      }
+    ],
     "shape": "2x1",
-    "effectText": "Arcanes dans un rayon de 2 : −20 % de cooldown ; toutes les 4 s : 6 dégâts magiques."
+    "rarity": "epic",
+    "faction": "neutral",
+    "tags": [
+      "arcane",
+      "military"
+    ],
+    "trigger": "active",
+    "cooldown": 4,
+    "damageMin": 6,
+    "damageMax": 6,
+    "accuracy": 1,
+    "critChance": 0,
+    "heal": null,
+    "armor": null,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   },
   {
     "id": "E11",
@@ -105,9 +350,35 @@
       "B10",
       "B33"
     ],
-    "resultName": "Signal Tower",
+    "name": "Signal Tower",
+    "effectText": "Toutes les 2 s : 5 dégâts ; Tours dans un rayon de 2 : −10 % de cooldown.",
+    "price": 6,
+    "costs": [
+      {
+        "resource": "wood",
+        "amount": 1
+      }
+    ],
     "shape": "1x1",
-    "effectText": "Toutes les 2 s : 5 dégâts ; Tours dans un rayon de 2 : −10 % de cooldown."
+    "rarity": "rare",
+    "faction": "neutral",
+    "tags": [
+      "military",
+      "defense",
+      "housing"
+    ],
+    "trigger": "active",
+    "cooldown": 2,
+    "damageMin": 5,
+    "damageMax": 5,
+    "accuracy": 0.9,
+    "critChance": 0.1,
+    "heal": null,
+    "armor": null,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   },
   {
     "id": "E12",
@@ -115,9 +386,35 @@
       "B03",
       "B31"
     ],
-    "resultName": "Artisan Quarter",
+    "name": "Artisan Quarter",
+    "effectText": "+10 PV max ; +0,4 Nourriture/s.",
+    "price": 7,
+    "costs": [],
     "shape": "2x1",
-    "effectText": "+10 PV max ; +0,4 Nourriture/s."
+    "rarity": "epic",
+    "faction": "neutral",
+    "tags": [
+      "housing",
+      "food",
+      "commerce"
+    ],
+    "trigger": "production",
+    "cooldown": null,
+    "damageMin": null,
+    "damageMax": null,
+    "accuracy": null,
+    "critChance": null,
+    "heal": null,
+    "armor": null,
+    "maxHp": 10,
+    "production": [
+      {
+        "resource": "food",
+        "perSecond": 0.4
+      }
+    ],
+    "productionText": "+0,4 Nourriture/s",
+    "unlock": "start"
   },
   {
     "id": "E13",
@@ -125,9 +422,34 @@
       "B05",
       "B12"
     ],
-    "resultName": "Miner's Forge",
+    "name": "Miner's Forge",
+    "effectText": "Militaires adjacents : +3 dégâts ; +0,2 Or/s.",
+    "price": 8,
+    "costs": [],
     "shape": "1x1",
-    "effectText": "Militaires adjacents : +3 dégâts ; +0,2 Or/s."
+    "rarity": "rare",
+    "faction": "neutral",
+    "tags": [
+      "economy",
+      "military"
+    ],
+    "trigger": "production",
+    "cooldown": null,
+    "damageMin": null,
+    "damageMax": null,
+    "accuracy": null,
+    "critChance": null,
+    "heal": null,
+    "armor": null,
+    "maxHp": null,
+    "production": [
+      {
+        "resource": "gold",
+        "perSecond": 0.2
+      }
+    ],
+    "productionText": "+0,2 Or/s",
+    "unlock": "start"
   },
   {
     "id": "E14",
@@ -135,8 +457,28 @@
       "B22",
       "B34"
     ],
-    "resultName": "Abbey",
+    "name": "Abbey",
+    "effectText": "Toutes les 5 s : soigne 6 PV ; début de combat : +2 Moral global.",
+    "price": 8,
+    "costs": [],
     "shape": "2x1",
-    "effectText": "Toutes les 5 s : soigne 6 PV ; début de combat : +2 Moral global."
+    "rarity": "epic",
+    "faction": "neutral",
+    "tags": [
+      "holy",
+      "defense"
+    ],
+    "trigger": "active",
+    "cooldown": 5,
+    "damageMin": null,
+    "damageMax": null,
+    "accuracy": null,
+    "critChance": null,
+    "heal": 6,
+    "armor": null,
+    "maxHp": null,
+    "production": [],
+    "productionText": null,
+    "unlock": "start"
   }
 ]

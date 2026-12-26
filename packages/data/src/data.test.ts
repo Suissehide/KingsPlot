@@ -29,7 +29,7 @@ describe('données générées', () => {
       .flat()
       .map((c) => c.id)
     expect(Object.keys(texts).sort()).toEqual([...ids].sort())
-    for (const b of buildings)
+    for (const b of [...buildings, ...evolutions])
       expect(texts[b.id]?.production !== undefined).toBe(b.productionText !== null)
   })
 

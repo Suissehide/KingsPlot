@@ -111,6 +111,8 @@ export interface RollInput {
   relics: readonly string[]
   /** Offres épinglées gardées (même prix). */
   kept: readonly Offer[]
+  /** Ingrédients qui complèteraient une recette commencée. */
+  wanted?: readonly string[]
   rng: Rng
 }
 
@@ -155,7 +157,25 @@ export function rollOffers(input: RollInput): Offer[] {
     if (!p) continue
     plotOffers.push({ kind: 'plot', id: p.id, price: p.price, pinned: false, sold: false })
   }
-  return [...offers, ...plotOffers]
+  // L'ingrédient attendu prend la place de la dernière offre de bâtiment, si elle est nouvelle.
+  const last = offers.length - 1
+  const wanted = pool.filter(
+    (b) => input.wanted?.includes(b.id) && !offers.some((o) => o.id === b.id),
+  )
+  if (wanted.length > 0 && last >= keptBuildings.length && rng.chance(rules.recipeOfferChance)) {
+    const b = wanted[rng.int(0, wanted.length - 1)] as CatalogBuilding
+    offers[last] = {
+      kind: 'building',
+      id: b.id,
+      price: buildingPrice(b, relics),
+      pinned: false,
+      sold: false,
+    }
+  }
+  // Soldes tirées en dernier, sur les offres nouvelles : une offre épinglée garde son prix.
+  return [...offers, ...plotOffers].map((o) =>
+    !o.pinned && rng.chance(rules.saleChance) ? { ...o, price: Math.ceil(o.price / 2) } : o,
+  )
 }
 
 /** Coût de la prochaine relance. */

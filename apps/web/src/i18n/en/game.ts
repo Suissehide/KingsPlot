@@ -146,3 +146,11 @@ export const preview: typeof fr.preview = {
   plotNote: 'The bonus applies to buildings placed entirely on the plot.',
   plotPending: 'This effect is not supported yet: the plot only gives room to build.',
 }
+
+export const recipes: typeof fr.recipes = {
+  title: 'Recipes',
+  owned: 'owned',
+  made: (result) => `New building: ${result}`,
+  ready: (a, b, result) => `${a} + ${b}: merges into ${result} after the fight`,
+  noRoom: (a, b, result) => `${a} + ${b}: not enough room for ${result}`,
+}

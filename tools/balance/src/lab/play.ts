@@ -1,5 +1,5 @@
 /** Page jouable du laboratoire de règles (assemblée par `build.ts`). */
-import { contentEffect, contentName, contentProduction } from '@kingsplot/data'
+import { contentEffect, contentName, contentProduction, evolutions } from '@kingsplot/data'
 import {
   buildingCells,
   buy,
@@ -19,6 +19,7 @@ import {
   type Rotation,
   RUN_RULES,
   type RunOutcome,
+  recipePairs,
   reroll,
   rerollCost,
   type Side,
@@ -35,8 +36,6 @@ import {
   chooseFoe,
   ctx,
   defOf,
-  dressShop,
-  hasRecipes,
   isBoss,
   type LabState,
   MODES,
@@ -53,7 +52,6 @@ import {
   TUNING,
   takeRelic,
 } from './modes.js'
-import { pairs, RECIPES } from './recipes.js'
 
 const app = document.getElementById('app') as HTMLElement
 const FACTIONS: Record<PlayableFaction, string> = {
@@ -103,9 +101,11 @@ if (saved.version !== 2) {
   if (saved.notes.bastion) saved.notes.bastion1 = saved.notes.bastion
   delete saved.notes.bastion
   if (saved.game)
-    saved.game = saved.game.mode === 'bastion' ? null : { ...saved.game, made: [], fallen: false }
+    saved.game = saved.game.mode === 'bastion' ? null : { ...saved.game, fallen: false }
   saved.version = 2
 }
+// L'ancien style « Recettes » est devenu la règle du jeu.
+if ((saved.game?.mode as string) === 'recettes' && saved.game) saved.game.mode = 'temoin'
 const save = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(saved))
@@ -211,10 +211,9 @@ function describe(id: string): string {
 
 /** Les recettes d'un bâtiment. En gras, celles dont on possède déjà l'autre ingrédient. */
 function recipesOf(id: string): string {
-  const { run, mode } = game()
-  if (!hasRecipes(mode)) return ''
+  const { run } = game()
   const own = new Set([...run.buildings, ...run.reserve].map((b) => b.buildingId))
-  const list = RECIPES.flatMap(({ id: result, parts: [a = '', b = ''] }) => {
+  const list = evolutions.flatMap(({ id: result, ingredients: [a, b] }) => {
     const other = a === id ? b : b === id ? a : ''
     if (!other) return []
     const text = `avec ${esc(nameOf(other))} : ${esc(nameOf(result))}`
@@ -225,11 +224,10 @@ function recipesOf(id: string): string {
 /** Recettes prêtes à prendre au prochain combat, et celles qui viennent d'aboutir. */
 function recipeNews(): string {
   const s = game()
-  if (!hasRecipes(s.mode)) return ''
-  const made = s.made.map(
+  const made = (s.run.evolved ?? []).map(
     (id) => `<p class="hot">Nouveau : <b>${esc(nameOf(id))}</b>. ${describe(id)}</p>`,
   )
-  const ready = pairs(s.run, ctx).map((p) => {
+  const ready = recipePairs(s.run, ctx).map((p) => {
     const names = `${esc(nameOf(p.a.buildingId))} et ${esc(nameOf(p.b.buildingId))}`
     return p.spot
       ? `<p>${names} se touchent : ils deviendront <b>${esc(nameOf(p.recipe))}</b> après le combat.</p>`
@@ -295,7 +293,7 @@ function status(): string {
     bits.push(`PV du bastion <b>${Math.round(s.hp * 100)} %</b>`, s.fallen ? 'Dernière chance' : '')
   else
     bits.push(
-      `Victoires <b>${run.wins}/${mode === 'temoin' || mode === 'recettes' ? RUN_RULES.winsToWin : TUNING.ordres.goal}</b>`,
+      `Victoires <b>${run.wins}/${mode === 'temoin' ? RUN_RULES.winsToWin : TUNING.ordres.goal}</b>`,
     )
   if (mode !== 'bastion') bits.push(`Vies <b>${run.lives}</b>`)
   if (mode !== 'cartes') bits.push(`Sceaux <b>${run.seals}</b>`)
@@ -316,7 +314,7 @@ function home(): string {
   }).join('')
   const resume = saved.game && saved.game.phase !== 'over'
   const rated = MODES.some((m) => saved.notes[m.id]?.again)
-  return `<header><h1>Sept façons de régner</h1><p>Les mêmes bâtiments et les mêmes combats, sept jeux de règles. Essaie-les, puis note l’envie d’y revenir.</p></header>
+  return `<header><h1>Six façons de régner</h1><p>Les mêmes bâtiments et les mêmes combats, six jeux de règles. Essaie-les, puis note l’envie d’y revenir.</p></header>
   <div class="row"><label for="faction">Royaume</label><select id="faction">${PLAYABLE_FACTIONS.map((f) => `<option value="${f}"${f === saved.faction ? ' selected' : ''}>${FACTIONS[f]}</option>`).join('')}</select>${resume ? '<button class="ok" data-do="resume">Reprendre la partie en cours</button>' : ''}${rated ? '<button class="calm" data-do="copy">Copier mes notes</button>' : ''}<span role="status">${message}</span></div>
   <div class="cards">${cards}</div>`
 }
@@ -354,7 +352,7 @@ function shop(): string {
       const p = ctx.catalog.plots.find((x) => x.id === o.id)
       const isHeld = held?.from === 'shop' && held.index === n
       const size = (b ?? p)?.shape ?? ''
-      const onSale = hasRecipes(mode) && b && b.price > 1 && o.price <= Math.ceil(b.price / 2)
+      const onSale = !cards && b && b.price > 1 && o.price <= Math.ceil(b.price / 2)
       return `<button class="offer${isHeld ? ' held' : ''}" data-offer="${n}" style="--c:var(--${b?.faction ?? 'plot'})"${o.price > run.seals ? ' disabled' : ''}><b>${esc(nameOf(o.id))}${cards ? '' : ` : ${plural(o.price, 'Sceau').replace('Sceaus', 'Sceaux')}`}</b><span>${b ? describe(o.id) : `Parcelle. ${contentEffect(o.id, 'fr')}`}</span>${b ? recipesOf(o.id) : ''}<small>${size}${onSale ? '. <b class="hot">Moitié prix</b>' : ''}</small></button>`
     })
     .join('')
@@ -478,7 +476,6 @@ function relic(): string {
 
 const SCORE: Record<ModeId, (n: number) => string> = {
   temoin: (n) => `${plural(n, 'victoire')} sur ${RUN_RULES.winsToWin}`,
-  recettes: (n) => `${plural(n, 'victoire')} sur ${RUN_RULES.winsToWin}`,
   route: (n) => `${plural(n, 'point')} sur ${TUNING.route.goal}`,
   pari: (n) => `${plural(n, 'couronne')} dans le coffre`,
   ordres: (n) => `${plural(n, 'victoire')} sur ${TUNING.ordres.goal}`,
@@ -740,7 +737,7 @@ function click(ev: Event): void {
   } else if (d.do === 'sell' && held?.from === 'owned') {
     const r = sell(s.run, ctx, held.uid)
     act(r, s.mode === 'cartes' ? (n) => ({ ...n, run: { ...n.run, seals: 0 } }) : undefined)
-  } else if (d.do === 'reroll') act(reroll(s.run, ctx), dressShop)
+  } else if (d.do === 'reroll') act(reroll(s.run, ctx))
   else if (d.do === 'redraw') go(redraw(s))
   else if (d.do === 'skip') go(nextCard(s, s.run))
   else if (d.do === 'scout') {

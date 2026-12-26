@@ -7,6 +7,7 @@
  * (mêmes achats, choix du style tirés au sort) et « tout au hasard ». L'écart entre eux dit si les
  * décisions comptent. Ces chiffres ne disent pas si un style est amusant : il faut y jouer.
  */
+import { evolutions } from '@kingsplot/data'
 import {
   buy,
   type CombatOrder,
@@ -19,9 +20,10 @@ import {
   type PlayableFaction,
   Rng,
   type RunState,
+  recipePairs,
   sell,
 } from '@kingsplot/engine'
-import { addBuildings, bestSpot, offerScore, plotSpot, shopPhase } from '../runs.js'
+import { bestSpot, offerScore, plotSpot, shopPhase } from '../runs.js'
 import {
   battle,
   camp,
@@ -29,7 +31,6 @@ import {
   chooseFoe,
   ctx,
   foeAt,
-  hasRecipes,
   type LabState,
   MODES,
   type ModeId,
@@ -42,9 +43,6 @@ import {
   TUNING,
   takeRelic,
 } from './modes.js'
-import { evolved, pairs, RECIPES } from './recipes.js'
-
-addBuildings(evolved)
 
 const i = process.argv.indexOf('--runs')
 const RUNS = i > 0 ? Number(process.argv[i + 1]) : 200
@@ -142,8 +140,8 @@ function seekRecipes(run: RunState): RunState {
             out.push({ to: 'board', origin: { x, y }, rotation })
     return out
   }
-  const ready = (r: RunState) => pairs(r, ctx).filter((p) => p.spot).length
-  for (const { parts } of RECIPES) {
+  const ready = (r: RunState) => recipePairs(r, ctx).filter((p) => p.spot).length
+  for (const { ingredients: parts } of evolutions) {
     for (const [have, want] of [parts, [...parts].reverse()]) {
       if (!have || !want || !s.buildings.some((b) => b.buildingId === have)) continue
       const index = s.shop.findIndex((o) => o.id === want && !o.sold && o.price <= s.seals)
@@ -192,7 +190,7 @@ function play(mode: ModeId, faction: PlayableFaction, seed: number, player: Play
   const dice = player !== 'smart'
   let s = start(mode, faction, seed)
   while (s.phase !== 'over') {
-    if (s.phase === 'shop') t.made += s.made.length
+    if (s.phase === 'shop') t.made += (s.run.evolved ?? []).length
     if (s.phase === 'path') {
       let pick = rng.int(0, 2)
       if (!dice) {
@@ -210,7 +208,7 @@ function play(mode: ModeId, faction: PlayableFaction, seed: number, player: Play
       if (mode === 'cartes') s = cards(s, player === 'random', rng)
       else if (player === 'random') s = { ...s, run: randomShop(s.run, rng) }
       else {
-        const seek = (r: RunState) => (hasRecipes(mode) && !dice ? seekRecipes(r) : r)
+        const seek = (r: RunState) => (!dice ? seekRecipes(r) : r)
         const bought = shopPhase(seek(s.run), { name: '', opponents: 'pool' })
         const plan = { ...s, run: seek(bought) }
         // La route : deux éclaireurs pour comparer deux plans d'achat.
@@ -262,7 +260,7 @@ function play(mode: ModeId, faction: PlayableFaction, seed: number, player: Play
     const goal =
       mode === 'route'
         ? TUNING.route.goal
-        : mode === 'temoin' || mode === 'recettes' || mode === 'bastion'
+        : mode === 'temoin' || mode === 'bastion'
           ? 10
           : TUNING.ordres.goal
     if (score >= goal * 0.7) t.nearMiss++
@@ -301,7 +299,7 @@ for (const m of MODES.filter((x) => only < 0 || process.argv[only + 1]?.includes
     }
     const endless = m.id === 'pari'
     console.log(
-      `| ${m.name} | ${label} | ${pct(t.success, t.runs)} | ${(t.score / t.runs).toFixed(1)} | ${(t.rounds / t.runs).toFixed(1)} | ${pct(t.tight, t.fights)} | ${pct(t.swings, t.fights)} | ${endless ? '—' : pct(t.nearMiss, t.failed)} | ${hasRecipes(m.id) ? (t.made / t.runs).toFixed(1) : '—'} |`,
+      `| ${m.name} | ${label} | ${pct(t.success, t.runs)} | ${(t.score / t.runs).toFixed(1)} | ${(t.rounds / t.runs).toFixed(1)} | ${pct(t.tight, t.fights)} | ${pct(t.swings, t.fights)} | ${endless ? '—' : pct(t.nearMiss, t.failed)} | ${(t.made / t.runs).toFixed(1)} |`,
     )
   }
 }

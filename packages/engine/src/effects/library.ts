@@ -4,7 +4,19 @@ import type { Effect, EffectLibrary, Selector } from './types.js'
  * « Tours » des textes d'effet : le tableur n'a pas de tag Tour, on les reconnaît à leur nom
  * (… Tower). À remplacer par un tag si l'équilibrage en ajoute un.
  */
-export const TOWERS = ['B10', 'B13', 'B16', 'B28', 'B66', 'B70', 'B75', 'B110'] as const
+export const TOWERS = [
+  'B10',
+  'B13',
+  'B16',
+  'B28',
+  'B66',
+  'B70',
+  'B75',
+  'B110',
+  'E04',
+  'E05',
+  'E11',
+] as const
 
 const GROVE = 'B57'
 const GRAVEYARD = 'B64'
@@ -29,7 +41,7 @@ const morale = (amount: number): Effect & { kind: 'combatStart' } => ({
  * Un bâtiment sans effet propre (attaque de base, soin simple…) est déclaré avec `[]`.
  * Un bâtiment absent de la bibliothèque n'est pas encore pris en charge par le moteur.
  *
- * Les 113 bâtiments du tableur sont couverts. Les effets de run (reroll gratuit, coût en
+ * Les 113 bâtiments et les 14 évolutions du tableur sont couverts. Les effets de run (reroll gratuit, coût en
  * Sceaux, corruption de cases) ne jouent pas en combat : ils sont notés « hors combat ». La
  * croissance des Bosquets est dans `run/run.ts` (`growGroves`). Les choix d'interprétation sont
  * listés dans `packages/engine/README.md`.
@@ -725,6 +737,78 @@ export const EFFECTS: EffectLibrary = {
     { kind: 'production', resource: 'gold', perSecond: 0.2 },
     { kind: 'onTrigger', action: { type: 'exchange', amount: 3 } },
   ],
+  // ── Évolutions (recettes, G-22) ─────────────────────────────────────────────
+
+  // Farming Estate — « +1 Nourriture/s. » (production fixe du tableur)
+  E01: [],
+  // Holy Fountain — « Toutes les 4 s : soigne 5 PV ; Habitats adjacents +3 PV max. »
+  E02: [{ kind: 'maxHp', value: 3, per: adjacent({ tag: 'housing' }) }],
+  // Merchant Guild — « +0,1 Or/s par Commerce ou Habitat dans un rayon de 1 ; début de combat :
+  // +1 Moral global. »
+  E03: [
+    {
+      kind: 'production',
+      resource: 'gold',
+      perSecond: 0.1,
+      per: { area: 'radius', radius: 1, anyTag: ['commerce', 'housing'] },
+    },
+    morale(1),
+  ],
+  // Arbalest Tower — « Toutes les 2 s : 7 dégâts, ignore 2 Armure. » Le moteur ignore une part de
+  // l'Armure, pas un nombre fixe : 2 dégâts sur 7, soit 30 %.
+  E04: [{ kind: 'damageType', armorPierce: 0.3 }],
+  // Arcane Tower — « Toutes les 3 s : 10 dégâts magiques + 1 Brûlure. »
+  E05: [
+    { kind: 'damageType', magic: true },
+    { kind: 'onHit', action: { type: 'applyStatus', status: 'burn', amount: 1, target: 'enemy' } },
+  ],
+  // Cavalry Barracks — « Toutes les 2,5 s : 7 dégâts ; une attaque sur trois frappe deux fois. »
+  E06: [
+    { kind: 'onHit', action: { type: 'chance', p: 1 / 3, success: [{ type: 'extraAttack' }] } },
+  ],
+  // War Citadel — « Toutes les 6 s : 25 dégâts + 3 Brûlure. »
+  E07: [
+    { kind: 'onHit', action: { type: 'applyStatus', status: 'burn', amount: 3, target: 'enemy' } },
+  ],
+  // Great Wall — « Début de combat : +14 Armure ; toutes les 4 s : +3 Armure. »
+  E08: [{ kind: 'combatStart', action: { type: 'gainArmor', amount: 14 } }],
+  // Plague Doctor's House — « Toutes les 5 s : soigne 4 PV et applique 1 Peste. »
+  E09: [
+    {
+      kind: 'onTrigger',
+      action: { type: 'applyStatus', status: 'plague', amount: 1, target: 'enemy' },
+    },
+  ],
+  // Academy — « Arcanes dans un rayon de 2 : −20 % de cooldown ; toutes les 4 s : 6 dégâts
+  // magiques. »
+  E10: [
+    { kind: 'damageType', magic: true },
+    {
+      kind: 'aura',
+      target: { area: 'radius', radius: 2, tag: 'arcane' },
+      mod: { stat: 'cooldownPct', value: -0.2 },
+    },
+  ],
+  // Signal Tower — « Toutes les 2 s : 5 dégâts ; Tours dans un rayon de 2 : −10 % de cooldown. »
+  E11: [
+    {
+      kind: 'aura',
+      target: { area: 'radius', radius: 2, buildingIds: TOWERS },
+      mod: { stat: 'cooldownPct', value: -0.1 },
+    },
+  ],
+  // Artisan Quarter — « +10 PV max ; +0,4 Nourriture/s. » (stats du tableur)
+  E12: [],
+  // Miner's Forge — « Militaires adjacents : +3 dégâts ; +0,2 Or/s. »
+  E13: [
+    {
+      kind: 'aura',
+      target: adjacent({ tag: 'military' }),
+      mod: { stat: 'damageFlat', value: 3 },
+    },
+  ],
+  // Abbey — « Toutes les 5 s : soigne 6 PV ; début de combat : +2 Moral global. »
+  E14: [morale(2)],
 }
 
 export function isSupported(buildingId: string, library: EffectLibrary = EFFECTS): boolean {
